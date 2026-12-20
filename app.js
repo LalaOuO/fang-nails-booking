@@ -496,6 +496,7 @@ var EXP_THEMES={
   pink:{name:'粉紅',bg:'#C79FA4',bg2:'#DDBFC2',card:'rgba(226,200,202,.62)',frame:'rgba(255,255,255,.9)',title:'#B55F5D',sub:'#C26F6A',note:'#B5485A',line:'#8E5A5E',date:'#B8676A',time:'#7B5A5D',side:['rgba(150,104,110,.6)','rgba(190,150,155,.25)'],foot:'#FFFFFF'}
 };
 function expOpt(){if(!S.exp)S.exp={theme:'beige',note:'#不定期休假，請提前預約',foot:'固定休：週日晚上時段',spill:true,wm:false};return S.exp;}
+function spillN(){var o=expOpt(),Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),max=6-((first+days-1)%7);if(o.spillN==null)return o.spill===false?0:max;return Math.min(o.spillN,max);}
 function exportDialog(){
   var o=expOpt(),seg=function(v){var on=o.theme===v;return '<button type="button" data-act="expTheme" data-v="'+v+'" aria-pressed="'+on+'" style="flex: 1; height: 34px; border-radius: 9px; border: 1.5px '+(on?'solid #3F3833; background: #3F3833; color: #FFFDF9; font-weight: 600':'dashed #CDBFAF; background: transparent; color: #75695F')+'; font-size: 14px">'+EXP_THEMES[v].name+'</button>';};
   var inp='width: 100%; box-sizing: border-box; height: 40px; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; padding: 0 10px; font-size: 16px; color: #3F3833; margin-top: 6px; '+F.hand;
@@ -504,7 +505,8 @@ function exportDialog(){
     label('顏色','margin: 14px 0 6px')+'<div style="display: flex; gap: 8px">'+seg('beige')+seg('pink')+'</div>'+
     '<label style="display: block; margin-top: 12px">'+label('上方提醒（紅字）')+'<input data-f="expNote" value="'+esc(o.note)+'" autocomplete="off" style="'+inp+'"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('右下備註')+'<input data-f="expFoot" value="'+esc(o.foot)+'" autocomplete="off" style="'+inp+'"></label>'+
-    '<div class="row" style="margin-top: 6px"><span style="font-size: 14px">最後一週帶入下個月</span><span style="margin-left: auto">'+sw('expSpill','',o.spill,'最後一週帶入下個月','ink')+'</span></div>'+
+    (function(){var Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),last=(first+days-1)%7,max=6-last,nm=(Y.m%12)+1,cur=spillN(),opts='<option value="0"'+(cur===0?' selected':'')+'>不帶入</option>';for(var i=1;i<=max;i++)opts+='<option value="'+i+'"'+(cur===i?' selected':'')+'>帶到 '+nm+'/'+i+'</option>';
+      return max>0?'<div class="row" style="margin-top: 6px"><span style="font-size: 14px">最後一週帶入下個月</span><select data-f="expSpill" style="margin-left: auto; height: 36px; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; padding: 0 8px; font-size: 16px; color: #3F3833">'+opts+'</select></div>':'';})()+
     '<div class="row"><span style="font-size: 14px">加上「尚未開放」浮水印</span><span style="margin-left: auto">'+sw('expWm','',o.wm,'尚未開放浮水印','rose')+'</span></div>'+
     '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="bgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(bgImg?lightBtn('bgClear','','移除背景','height: 36px; font-size: 13px'):'')+'</div>'+
     '<p style="font-size: 12px; color: #8C7F74; margin: 10px 0 0">按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
@@ -553,7 +555,7 @@ function drawExportNow(){
   WD.forEach(function(w,i){g.fillText(w,gx+cw*i+cw/2,hy+33*k);});
   var first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),cells=[];
   for(var dd=1;dd<=days;dd++)cells.push({d:Y.y+'-'+pad(Y.m)+'-'+pad(dd),lab:String(dd)});
-  if(o.spill){var last=(first+days-1)%7,nm=new Date(Y.y,Y.m,1);for(var e=1;e<=6-last;e++){var nd=new Date(nm.getFullYear(),nm.getMonth(),e);cells.push({d:nd.getFullYear()+'-'+pad(nd.getMonth()+1)+'-'+pad(e),lab:(nd.getMonth()+1)+'/'+e});}}
+  var nSp=spillN();if(nSp){var nm=new Date(Y.y,Y.m,1);for(var e=1;e<=nSp;e++){var nd=new Date(nm.getFullYear(),nm.getMonth(),e);cells.push({d:nd.getFullYear()+'-'+pad(nd.getMonth()+1)+'-'+pad(e),lab:(nd.getMonth()+1)+'/'+e});}}
   cells.forEach(function(cell,i){
     var idx=first+i,r=Math.floor(idx/7),col=idx%7;if(r>=rows)return;
     var x=gx+col*cw,y=top+r*rh,cx=x+cw/2;
@@ -874,7 +876,7 @@ document.addEventListener('input',function(e){
   else if(f==='name'){d.name=e.target.value;d.nameTouched=true;}
   else if(f==='note'){d.note=e.target.value;}
 });
-document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='bgFile'){readBg(e.target.files&&e.target.files[0]);e.target.value='';}});
+document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='expSpill'){expOpt().spillN=+e.target.value;save();drawExport();return;}if(e.target.dataset&&e.target.dataset.f==='bgFile'){readBg(e.target.files&&e.target.files[0]);e.target.value='';}});
 document.addEventListener('compositionend',function(e){if(current==='entry'&&e.target.dataset&&e.target.dataset.f==='msg'){onDraftMsg(e.target.value);refreshEntry();}});
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(modalState&&modalState.kind==='export')drawExport();});
