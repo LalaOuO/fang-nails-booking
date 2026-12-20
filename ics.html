@@ -16,9 +16,12 @@ li{padding:12px 16px;border-top:1px dashed #E3D9CC;font-size:15px}
 li:first-child{border-top:0}
 li b{font-family:'LXGW WenKai TC',serif;font-size:17px}
 li span{display:block;font-family:Sora,sans-serif;font-size:13px;color:#75695F;margin-top:2px}
-button{display:block;width:100%;height:50px;border-radius:14px;border:1.5px solid #3F3833;background:#FFFDF9;color:#3F3833;font-family:'LXGW WenKai TC',serif;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
-button.primary{background:#3F3833;color:#FFFDF9;box-shadow:0 3px 0 #251F1B}
+button{display:block;width:100%;height:50px;border-radius:14px;border:1px solid #D6CBBE;background:#FFFDF9;color:#3F3833;font-family:'LXGW WenKai TC',serif;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
+button.primary{background:#3F3833;color:#FFFDF9}
 .small{font-size:12px;margin-top:14px}
+details{margin-top:18px;background:#FFFDF9;border:1px solid #E3D9CC;border-radius:14px;padding:12px 16px}
+summary{font-size:15px;font-weight:600;cursor:pointer}
+ol{font-size:14px;line-height:1.7;color:#5E544B;padding-left:20px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -27,8 +30,16 @@ button.primary{background:#3F3833;color:#FFFDF9;box-shadow:0 3px 0 #251F1B}
 <p id="lead">按下面的按鈕，會出現行事曆的預覽，再按「全部加入」。</p>
 <ul id="list"></ul>
 <button class="primary" id="add" type="button">加入行事曆</button>
-<button id="share" type="button">用「分享」存成檔案</button>
-<p class="small">如果加入後行事曆裡沒有出現：按「用分享存成檔案」，選「儲存到檔案」，再到「檔案」App 點開它，按「全部加入」。加完可以關掉這頁回到小幫手。</p>
+<p class="small">加完可以關掉這頁回到小幫手。</p>
+<details>
+<summary>加入後行事曆裡沒有出現？用備用方法</summary>
+<ol>
+<li>按下面的「存成檔案」，分享選單往下滑，選「儲存到檔案」，選「我的 iPhone」，再按右上角「儲存」。</li>
+<li>回到主畫面，打開「檔案」App（藍色資料夾圖示），點下方「瀏覽」，再點「我的 iPhone」。</li>
+<li>點檔名是 <b id="fname">fang-nails.ics</b> 的檔案，出現預約清單後按「全部加入」，再選要放的行事曆。</li>
+</ol>
+<button id="share" type="button">存成檔案</button>
+</details>
 </main>
 <script>
 (function(){
@@ -50,7 +61,7 @@ button.primary{background:#3F3833;color:#FFFDF9;box-shadow:0 3px 0 #251F1B}
       var t=new Date(d.getTime()+480*60000);when=(t.getUTCMonth()+1)+'/'+t.getUTCDate()+' '+String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');}
     var li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=sum;s.textContent=when;li.appendChild(b);li.appendChild(s);list.appendChild(li);
   });
-  var file=new File([text],'fang-nails.ics',{type:'text/calendar'});
+  var fname=(cal?cal.replace(/[\\\/:*?"<>|]/g,''):'fang-nails')+'.ics';document.getElementById('fname').textContent=fname;var file=new File([text],fname,{type:'text/calendar'});
   document.getElementById('add').addEventListener('click',function(){
     var url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));location.href=url;
   });

@@ -217,15 +217,15 @@ function svcPills(c){return c.parts.map(function(p){return pill(p,'#F1ECE4','#5E
 function baseKind(c){if(c.types.indexOf('卸甲/保養')>-1&&c.types.length===1)return 'remove';if(!c.isNew)return 'old';return c.paid?'newPaid':'newUnpaid';}
 function icsKind(c){return c.st==='done'?baseKind(c):'pending';}
 function kindColor(c){return S.colors[baseKind(c)];}
-function stamp(text,color){return '<span style="'+F.title+'; font-size: 14px; color: '+color+'; font-weight: 700; border: 1.5px solid '+color+'; border-radius: 6px; padding: 0 6px; transform: rotate(4deg); white-space: nowrap; display: inline-block">'+text+'</span>';}
+function stamp(text,color){return '<span style="'+F.title+'; font-size: 14px; color: '+color+'; font-weight: 700; border: 1.5px solid '+color+'; border-radius: 6px; padding: 0 6px; white-space: nowrap; display: inline-block">'+text+'</span>';}
 function roundBtn(act,id,icon,label,on,extra){return '<button type="button" data-act="'+act+'" data-id="'+id+'" aria-label="'+label+'"'+(on!=null?' aria-pressed="'+!!on+'"':'')+' style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px '+(on?'solid #3F3833':'dashed #8C7F74')+'; background: '+(on?'#F1C978':'#FFFDF9')+'; color: #3F3833; display: flex; align-items: center; justify-content: center; flex: none; '+(extra||'')+'">'+icon+'</button>';}
-function darkBtn(act,id,text,extra){return '<button type="button" data-act="'+act+'" data-id="'+id+'" style="height: 36px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #3F3833; background: #3F3833; color: #FFFDF9; '+F.hand+'; font-size: 14px; font-weight: 700; box-shadow: 2px 2px 0 #251F1B; display: flex; align-items: center; gap: 6px; white-space: nowrap; '+(extra||'')+'">'+text+'</button>';}
-function lightBtn(act,id,text,extra){return '<button type="button" data-act="'+act+'" data-id="'+id+'" style="height: 36px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; '+F.hand+'; font-size: 14px; font-weight: 700; box-shadow: 2px 2px 0 #3F3833; display: flex; align-items: center; gap: 6px; white-space: nowrap; '+(extra||'')+'">'+text+'</button>';}
+function darkBtn(act,id,text,extra){return '<button type="button" data-act="'+act+'" data-id="'+id+'" style="height: 36px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #3F3833; background: #3F3833; color: #FFFDF9; '+F.hand+'; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; white-space: nowrap; '+(extra||'')+'">'+text+'</button>';}
+function lightBtn(act,id,text,extra){return '<button type="button" data-act="'+act+'" data-id="'+id+'" style="height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid #D6CBBE; background: #FFFDF9; color: #3F3833; '+F.hand+'; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; '+(extra||'')+'">'+text+'</button>';}
 function linkBtn(act,id,text,color){return '<button type="button" data-act="'+act+'" data-id="'+id+'" style="height: 34px; padding: 0 4px; border: 0; background: none; color: '+(color||'#8E4A4A')+'; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px">'+text+'</button>';}
 function hiliteT(c,prefix,size){return hilite('<span data-time-of="'+c.id+'" data-prefix="'+esc(prefix)+'">'+prefix+c.a.t+'</span>',size);}
 function hilite(text,size){return '<span style="'+F.hand+'; font-size: '+(size||18)+'px; font-weight: 700; color: #3F3833; white-space: nowrap; background: linear-gradient(transparent 52%, rgba(241,201,120,.75) 52%, rgba(241,201,120,.75) 90%, transparent 90%); padding: 0 6px; margin-left: -6px; border-radius: 2px">'+text+'</span>';}
 function sw(act,id,on,label,tone){return '<button type="button" class="sw" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+esc(label)+'" data-act="'+act+'" data-id="'+esc(id)+'" data-tone="'+(tone||'ink')+'"><span class="knob"></span></button>';}
-function chip(act,v,text,on){return '<button type="button" data-act="'+act+'" data-v="'+esc(v)+'" aria-pressed="'+!!on+'" style="height: 34px; padding: 0 13px; border-radius: 99px; border: 1.5px '+(on?'solid #3F3833; background: #FFFDF9; color: #3F3833; font-weight: 600; box-shadow: 1.5px 2px 0 #3F3833':'dashed #CDBFAF; background: transparent; color: #75695F')+'; font-size: 14px; white-space: nowrap">'+(on?'✓ ':'')+esc(text)+'</button>';}
+function chip(act,v,text,on){return '<button type="button" data-act="'+act+'" data-v="'+esc(v)+'" aria-pressed="'+!!on+'" style="height: 34px; padding: 0 13px; border-radius: 99px; border: 1.5px '+(on?'solid #3F3833; background: #FFFDF9; color: #3F3833; font-weight: 600':'dashed #CDBFAF; background: transparent; color: #75695F')+'; font-size: 14px; white-space: nowrap">'+(on?'✓ ':'')+esc(text)+'</button>';}
 function label(text,extra){return '<div style="'+F.asap+'; font-size: 11px; letter-spacing: 0.18em; color: #75695F; font-weight: 600; '+(extra||'')+'">'+text+'</div>';}
 function stepper(act,id,t){
   return '<div role="group" aria-label="微調時間" style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 7px; border: 1.5px solid #3F3833; border-radius: 14px; background: #FFFDF9">'+
@@ -257,7 +257,7 @@ function initWheels(root){
 }
 function wheelCommit(w){
   if(!w)return;var h=+w.querySelector('[data-col="h"]').dataset.v,m=+w.querySelector('[data-col="m"]').dataset.v,t=pad(h)+':'+pad(m),kind=w.dataset.kind,id=w.dataset.id;
-  if(kind==='edit'){if(ui.edit&&ui.edit.a)ui.edit.a.t=t;return;}
+  if(kind==='edit'){if(ui.edit&&ui.edit.a){ui.edit.a.t=t;var et=dlg.querySelector('[data-edit-time]');if(et)et.textContent=t;}return;}
   var c=byId(id);if(!c||!c.a||c.a.t===t)return;
   if(ui.wheelSnap!==id){snap('微調 '+c.name+' 時間');ui.wheelSnap=id;}
   c.a.t=t;save();
@@ -273,42 +273,30 @@ function addCandRow(prefix,defD){
 
 // ================= 卡片 =================
 function cardHead(c,right){
-  return '<div data-act="detail" data-id="'+c.id+'" style="display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; cursor: pointer; padding-right: '+(right?'0':'0')+'"><span style="'+F.sora+'; font-size: 13px; color: #75695F; font-weight: 600">No.'+pad(c.no)+'</span><b style="'+F.hand+'; font-size: 21px; font-weight: 700; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline dotted #CDBFAF; text-underline-offset: 5px">'+esc(c.name)+'</b>'+kindPill(c)+(right?'<span style="margin-left: auto">'+right+'</span>':'')+'</div>'+
-    '<div data-act="detail" data-id="'+c.id+'" style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; cursor: pointer">'+svcPills(c)+'</div>';
+  return '<div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="'+F.sora+'; font-size: 12px; color: #8C7F74; font-weight: 600; flex: none">'+pad(c.no)+'</span><b style="font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0">'+esc(c.name)+'</b>'+kindPill(c)+(right||'')+'</div>';
 }
-function cardWrap(c,k,inner,ring){
-  return '<article style="position: relative; flex: none; background: #FFFFFF; border: 1px solid #EAE1D5; border-radius: 14px; padding: 15px 15px 10px; transform: rotate('+ROT[k%ROT.length]+'deg); box-shadow: '+(ring?'0 0 0 1.5px '+ring+', ':'')+'0 8px 16px -10px rgba(60,48,38,.35)"><div aria-hidden="true" style="position: absolute; top: -9px; width: 56px; height: 16px; '+TAPE[k%2]+'"></div>'+inner+'</article>';
+function cardWrap(c,inner,icons,ring){
+  return '<article data-act="detail" data-id="'+c.id+'" style="flex: none; display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid '+(ring||'#EAE1D5')+'; border-radius: 14px; padding: 10px 10px 10px 14px; cursor: pointer; box-shadow: 0 6px 14px -12px rgba(60,48,38,.4)"><div style="flex: 1; min-width: 0">'+inner+'</div><div style="display: flex; gap: 6px; flex: none">'+icons+'</div></article>';
 }
-function noteLine(c){return c.note?'<div data-act="detail" data-id="'+c.id+'" style="font-size: 12px; color: #75695F; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">'+esc(c.note)+'</div>':'';}
-function adjRow(c){return ui.open===c.id?'<div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 10px 0 2px">'+wheel('live',c.id,c.a.t)+darkBtn('closeAdj',c.id,'好')+'</div>':'';}
-function cardTodo(c,k){
-  var h;
-  if(!c.a){
-    var fail=c.tried||c.released;
-    h=cardHead(c,fail?stamp(c.released?'已釋出':'未排到','#A2564C'):stamp('待排','#8C7F74'))+
-      '<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px">'+(c.cands.length?c.cands.map(function(x,i){var st=candState(c,x);return st.k==='free'?'<span style="'+F.hand+'; font-size: 15px; padding: 1px 8px; border-radius: 8px; border: 1px dashed #BFB2A3">'+candLabel(c,x,i)+'</span>':'<span style="'+F.hand+'; font-size: 14px; color: #A99D92; text-decoration: line-through">'+candLabel(c,x,i)+'</span>';}).join(''):'<span style="font-size: 13px; color: #8C7F74">還沒有候選時段，點名字補上</span>')+'</div>'+noteLine(c)+
-      '<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px">'+(fail?'<span style="margin-right: auto; font-size: 12px; color: #A2564C">給的時段都沒空</span>'+roundBtn('copyFull',c.id,I.copy,'複製時段已滿回覆',null,'border-color: #A2564C; border-style: solid; color: #A2564C; background: #FBEFEC'):'<span style="margin-right: auto; font-size: 12px; color: #8C7F74">按上面「全部排定」</span>')+lightBtn('detail',c.id,'編輯')+'</div>';
-    return cardWrap(c,k,h);
-  }
-  h=cardHead(c)+'<div style="display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding-left: 6px">'+hiliteT(c,(CIRC[c.a.i]||'')+' '+fmtD(c.a.d,true))+'</div>'+adjRow(c)+noteLine(c)+
-    '<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px">'+(c.isNew&&!c.paid?'<span style="margin-right: auto">'+linkBtn('paid',c.id,'收到訂金')+'</span>':'<span style="margin-right: auto"></span>')+
-    roundBtn('toggleAdj',c.id,I.clock,'微調時間',ui.open===c.id)+roundBtn('copyConfirm',c.id,I.copy,'複製確認訊息',null)+darkBtn('toWait',c.id,'已傳給客人 →')+'</div>';
-  return cardWrap(c,k,h);
+function timeLine(c,extra){
+  if(!c.a)return '<div style="margin-top: 4px; font-size: 13px; color: '+(c.tried||c.released?'#A2564C':'#8C7F74')+'">'+(c.released?'已釋出，':'')+(c.tried||c.released?'給的時段都沒空':'待排・'+c.cands.length+' 個候選時段')+'</div>';
+  return '<div style="margin-top: 4px; display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; background: linear-gradient(transparent 55%, rgba(241,201,120,.7) 55%, rgba(241,201,120,.7) 92%, transparent 92%); padding: 0 4px; margin-left: -4px">'+fmtD(c.a.d,true)+c.a.t+'</span>'+(extra||'')+'</div>';
 }
-function cardWait(c,k){
+function iconBtn(act,id,icon,label,tone){
+  var st=tone==='dark'?'background: #3F3833; color: #FFFDF9; border: 0':tone==='rose'?'background: #FBEFEC; color: #A2564C; border: 0':'background: #F3EEE6; color: #3F3833; border: 0';
+  return '<button type="button" data-act="'+act+'" data-id="'+id+'" aria-label="'+label+'" title="'+label+'" style="width: 38px; height: 38px; border-radius: 50%; '+st+'; display: flex; align-items: center; justify-content: center; flex: none">'+icon+'</button>';
+}
+function cardTodo(c){
+  if(!c.a)return cardWrap(c,cardHead(c)+timeLine(c),(c.tried||c.released?iconBtn('copyFull',c.id,I.copy,'複製時段已滿回覆','rose'):''),c.tried||c.released?'#E7C3BC':null);
+  return cardWrap(c,cardHead(c)+timeLine(c),iconBtn('copyConfirm',c.id,I.copy,'複製確認訊息')+iconBtn('toWait',c.id,I.check,'已傳給客人，移到等客人回','dark'));
+}
+function cardWait(c){
   var hrs=c.sent?Math.floor((Date.now()-c.sent)/3600000):0,over=hrs>=24;
-  var h=cardHead(c,over?stamp('逾時 '+hrs+'h','#A2564C'):'<span style="font-size: 12px; color: #8C7F74">已等 '+hrs+'h</span>')+
-    '<div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">'+hiliteT(c,fmtD(c.a.d,true),17)+'</div>'+adjRow(c)+noteLine(c)+
-    '<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px"><span style="margin-right: auto; display: flex; gap: 6px">'+linkBtn('toTodo',c.id,I.back+'退回','#5E544B')+linkBtn('release',c.id,'釋出','#A2564C')+'</span>'+
-    roundBtn('toggleAdj',c.id,I.clock,'微調時間',ui.open===c.id)+darkBtn('toDone',c.id,I.check+'客人確認了')+'</div>';
-  return cardWrap(c,k,h,over?'#D9A79E':null);
+  return cardWrap(c,cardHead(c)+timeLine(c,'<span style="font-size: 12px; color: '+(over?'#A2564C; font-weight: 600':'#8C7F74')+'">'+(over?'逾時 ':'已等 ')+hrs+'h</span>'),
+    iconBtn('toTodo',c.id,I.back,'退回我要處理')+(over?iconBtn('release',c.id,I.close,'釋出時段','rose'):'')+iconBtn('toDone',c.id,I.check,'客人確認了，移到已約好','dark'),over?'#E7C3BC':null);
 }
-function cardDone(c,k){
-  var h=cardHead(c,stamp('OK 已約','#4F6B4C'))+
-    '<div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">'+hiliteT(c,fmtD(c.a.d,true),17)+'</div>'+adjRow(c)+noteLine(c)+
-    '<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px"><span style="margin-right: auto; display: flex; gap: 6px">'+linkBtn('toWaitBack',c.id,I.back+'退回','#5E544B')+(c.isNew&&!c.paid?linkBtn('paid',c.id,'收到訂金'):'')+'</span>'+
-    roundBtn('icsOne',c.id,I.cal,'加入行事曆',null)+roundBtn('toggleAdj',c.id,I.clock,'微調時間',ui.open===c.id)+'</div>';
-  return cardWrap(c,k,h);
+function cardDone(c){
+  return cardWrap(c,cardHead(c)+timeLine(c),iconBtn('toWaitBack',c.id,I.back,'退回等客人回')+iconBtn('icsOne',c.id,I.cal,'加入行事曆'));
 }
 
 // ================= 畫面外框 =================
@@ -330,9 +318,9 @@ function renderList(){
   var tabs=[['main','我要處理',n.todo],['wait','等客人回',n.wait],['done','已約好',n.done]].map(function(t){var on=t[0]===tab;
     return on?'<button type="button" data-act="tab" data-v="'+t[0]+'" aria-pressed="true" style="flex: 1; height: 52px; border: 1.5px solid #3F3833; border-bottom: 0; border-radius: 14px 14px 0 0; background: #FFFDF9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; top: 1.5px; color: #3F3833"><span style="'+F.hand+'; font-size: 16px; font-weight: 700">'+t[1]+'</span><span style="'+F.sora+'; font-size: 12px; color: #B5736A; font-weight: 600">'+t[2]+'</span></button>'
     :'<button type="button" data-act="tab" data-v="'+t[0]+'" aria-pressed="false" style="flex: 1; height: 46px; margin-top: 6px; border: 1.5px solid #D6CBBE; border-bottom: 0; border-radius: 14px 14px 0 0; background: #ECE5DB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #6E6258"><span style="'+F.hand+'; font-size: 15px">'+t[1]+'</span><span style="'+F.sora+'; font-size: 12px">'+t[2]+'</span></button>';}).join('');
-  var body=list.length?list.map(function(c,k){return key==='todo'?cardTodo(c,k):key==='wait'?cardWait(c,k):cardDone(c,k);}).join(''):
+  var body=list.length?list.map(function(c){return key==='todo'?cardTodo(c):key==='wait'?cardWait(c):cardDone(c);}).join(''):
     '<div style="margin: auto; text-align: center; color: #8C7F74; '+F.hand+'; font-size: 17px; line-height: 1.8">'+(key==='todo'?'還沒有客人<br>按右下角 ＋ 貼上 LINE 訊息':key==='wait'?'沒有在等回覆的客人':'還沒有約好的客人')+'</div>';
-  var right=undoBtn()+(key==='done'?lightBtn('icsAll','',I.cal+'行事曆','height: 38px'):'<button type="button" data-act="autoAll" aria-label="全部排定" style="height: 38px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; '+F.hand+'; font-size: 15px; font-weight: 700; box-shadow: 2px 2px 0 #3F3833; display: flex; align-items: center; gap: 6px; white-space: nowrap">'+I.list+'全部排定</button>');
+  var right=undoBtn()+(key==='done'?lightBtn('icsAll','',I.cal+'行事曆','height: 38px'):'<button type="button" data-act="autoAll" aria-label="自動排定" style="height: 38px; padding: 0 12px; border-radius: 12px; border: 0; background: #3F3833; color: #FFFDF9; '+F.hand+'; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap">'+I.list+'自動排定</button>');
   return '<div class="scr">'+headerBlock(monthTitle('月名單'),right)+
     '<nav aria-label="狀態" style="flex: none; display: flex; gap: 6px; padding: 16px 24px 0; position: relative; z-index: 2">'+tabs+'</nav>'+
     '<main class="body list-body"><div class="paper">'+body+'</div></main>'+
@@ -348,11 +336,11 @@ function entrySlots(){
   var chips=d.cands.map(function(x,i){
     var st=candState(c,x),on=d.pick===i&&st.k==='free',lab=candLabel(c,x,i);
     var base='flex: none; height: 40px; padding: 0 10px; border-radius: 10px; '+F.hand+'; white-space: nowrap; ';
-    if(on)return '<button type="button" data-act="dpick" data-i="'+i+'" style="'+base+'border: 1.5px solid #4F6B4C; background: #E3ECE0; color: #3C5639; font-size: 15px; font-weight: 700; box-shadow: 2px 2px 0 #4F6B4C">'+lab+' ✓</button>';
+    if(on)return '<button type="button" data-act="dpick" data-i="'+i+'" style="'+base+'border: 1.5px solid #4F6B4C; background: #E3ECE0; color: #3C5639; font-size: 15px; font-weight: 700">'+lab+' ✓</button>';
     if(st.k==='free')return '<button type="button" data-act="dpick" data-i="'+i+'" style="'+base+'border: 1.5px dashed #8C7F74; background: #FFFDF9; color: #3F3833; font-size: 15px">'+lab+'</button>';
     return '<button type="button" data-act="dremove" data-i="'+i+'" style="'+base+'border: 1.5px dashed #D9CBB8; background: transparent; color: #8C7F74; font-size: 14px"><s>'+lab+'</s> '+stateText(st)+'</button>';
   }).join('');
-  return label('候選時段'+(d.cands.length?'<span style="letter-spacing: 0; margin-left: 8px; font-family: inherit; font-weight: 400; color: #8C7F74">點一下指定；不指定就等「全部排定」</span>':''),'margin: 18px 22px 0')+
+  return label('候選時段'+(d.cands.length?'<span style="letter-spacing: 0; margin-left: 8px; font-family: inherit; font-weight: 400; color: #8C7F74">點一下指定；不指定就等「自動排定」</span>':''),'margin: 18px 22px 0')+
     '<div class="scroll-x" style="display: flex; gap: 8px; margin: 10px 0 0; padding: 0 22px 4px; overflow-x: auto">'+chips+'<button type="button" data-act="dAddOpen" aria-label="新增時段" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px dashed #BFB2A3; background: transparent; color: #75695F; display: flex; align-items: center; justify-content: center">'+I.plus+'</button></div>'+
     (d.addOpen?'<div style="margin: 0 22px">'+addCandRow('d',d.cands.length?d.cands[d.cands.length-1].d:S.month+'-01')+'</div>':'');
 }
@@ -369,7 +357,7 @@ function entryOpts(){
 }
 function toggleBtn(act,v,text,on,color){
   color=color||['#3F3833','#FFFDF9','#3F3833'];
-  return on?'<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="true" style="flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid '+color[0]+'; background: '+color[1]+'; color: '+color[2]+'; '+F.hand+'; font-size: 16px; font-weight: 700; box-shadow: 2px 3px 0 '+color[0]+'">'+text+'</button>'
+  return on?'<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="true" style="flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid '+color[0]+'; background: '+color[1]+'; color: '+color[2]+'; '+F.hand+'; font-size: 16px; font-weight: 700'+color[0]+'">'+text+'</button>'
     :'<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="false" style="flex: 1; height: 44px; border-radius: 12px; border: 1.5px dashed #CDBFAF; background: transparent; color: #75695F; '+F.hand+'; font-size: 16px">'+text+'</button>';
 }
 function renderEntry(){
@@ -384,7 +372,7 @@ function renderEntry(){
     '<label style="display: block; margin: 18px 22px 0">'+label('名字')+'<input data-f="name" value="'+esc(d.name)+'" placeholder="客人名字" autocomplete="off" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; height: 46px; border: 0; border-bottom: 2px solid #3F3833; border-radius: 0; background: transparent; '+F.hand+'; font-size: 22px; font-weight: 700; color: #3F3833; padding: 0 2px; outline: none"></label>'+
     '<div data-part="opts">'+entryOpts()+'</div>'+
     '<label style="display: block; margin: 18px 22px 0">'+label('備註')+'<input data-f="note" value="'+esc(d.note)+'" placeholder="例如：想做跟上次一樣的款" autocomplete="off" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; height: 40px; border: 0; border-bottom: 1.5px dashed #BFB2A3; border-radius: 0; background: transparent; '+F.hand+'; font-size: 17px; color: #3F3833; padding: 0 2px; outline: none"></label>'+
-    '</div><footer class="ft"><button type="button" data-act="saveDone" style="width: 96px; height: 46px; border-radius: 14px; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; '+F.hand+'; font-size: 16px; font-weight: 700">完成</button><button type="button" data-act="saveNext" style="flex: 1; height: 46px; border-radius: 14px; border: 0; background: #3F3833; color: #FFFDF9; '+F.hand+'; font-size: 16px; font-weight: 700; box-shadow: 0 3px 0 #251F1B; display: flex; align-items: center; justify-content: center; gap: 10px">存好，下一位'+I.arrow+'</button></footer></div>';
+    '</div><footer class="ft"><button type="button" data-act="saveDone" style="width: 96px; height: 46px; border-radius: 14px; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; '+F.hand+'; font-size: 16px; font-weight: 700">完成</button><button type="button" data-act="saveNext" style="flex: 1; height: 46px; border-radius: 14px; border: 0; background: #3F3833; color: #FFFDF9; '+F.hand+'; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px">存好，下一位'+I.arrow+'</button></footer></div>';
 }
 
 // ================= 月曆 =================
@@ -475,10 +463,11 @@ function dayDialog(d){
 function detailDialog(){
   var e=ui.edit,orig=byId(e.id);
   var cands=e.cands.map(function(x,i){
-    var st=candState(e,x),cur=e.a&&e.a.i===i;
-    return '<div class="row" style="gap: 8px"><span style="'+F.hand+'; font-size: 16px; '+(cur?'font-weight: 700; background: linear-gradient(transparent 52%, rgba(241,201,120,.75) 52%, rgba(241,201,120,.75) 90%, transparent 90%)':st.k==='free'?'':'color: #A99D92; text-decoration: line-through')+'">'+candLabel(e,x,i)+'</span>'+
-      (cur?'<span style="font-size: 12px; color: #4F6B4C">排在這</span>':st.k!=='free'?'<span style="font-size: 12px; color: #A99D92">'+stateText(st)+'</span>':'')+
-      '<span style="margin-left: auto; display: flex; gap: 4px">'+(!cur&&st.k==='free'?linkBtn('ePick',String(i),'排這個','#3F3833'):'')+(cur?linkBtn('eUnassign','','取消排定','#8C7F74'):'')+linkBtn('eDelCand',String(i),'刪','#A2564C')+'</span></div>';
+    var st=candState(e,x),cur=e.a&&e.a.i===i,lab=cur?(CIRC[i]||(i+1))+' '+fmtD(x.d,true)+'<span data-edit-time>'+e.a.t+'</span>':candLabel(e,x,i);
+    return '<div class="row" style="gap: 8px; flex-wrap: wrap">'+(cur?'<span style="font-size: 16px; font-weight: 700; background: linear-gradient(transparent 52%, rgba(241,201,120,.8) 52%, rgba(241,201,120,.8) 90%, transparent 90%); padding: 0 4px; margin-left: -4px">'+lab+'</span>':
+      (st.k==='free'?'<button type="button" data-act="ePick" data-id="'+i+'" style="border: 0; background: none; padding: 0; font-size: 16px; color: #3F3833">'+lab+'</button>':'<span style="font-size: 16px; color: #A99D92; text-decoration: line-through">'+lab+'</span><span style="font-size: 12px; color: #A99D92">'+stateText(st)+'</span>'))+
+      '<span style="margin-left: auto; display: flex; gap: 2px">'+(cur?linkBtn('eUnassign','','取消','#8C7F74'):(st.k==='free'?linkBtn('ePick',String(i),'選這個','#3F3833'):''))+linkBtn('eDelCand',String(i),'刪','#A2564C')+'</span>'+
+      (cur?'<div style="flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 4px 0 2px"><span style="font-size: 12px; color: #8C7F74">微調時間</span>'+wheel('edit',e.id,e.a.t)+'</div>':'')+'</div>';
   }).join('');
   var stBtns=[['todo','我要處理'],['wait','等客人回'],['done','已約好']].map(function(s){var on=e.st===s[0],dis=s[0]!=='todo'&&!e.a;return '<button type="button" data-act="eSt" data-v="'+s[0]+'" aria-pressed="'+on+'"'+(dis?' disabled':'')+' style="flex: 1; height: 38px; border-radius: 10px; border: 1.5px '+(on?'solid #3F3833; background: #3F3833; color: #FFFDF9; font-weight: 700':'dashed #CDBFAF; background: transparent; color: '+(dis?'#CFC4B6':'#75695F'))+'; '+F.hand+'; font-size: 14px">'+s[1]+'</button>';}).join('');
   var body='<label style="display: block">'+label('名字')+'<input data-f="eName" value="'+esc(e.name)+'" autocomplete="off" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; height: 44px; border: 0; border-bottom: 2px solid #3F3833; border-radius: 0; background: transparent; '+F.hand+'; font-size: 21px; font-weight: 700; color: #3F3833; padding: 0 2px; outline: none"></label>'+
@@ -486,10 +475,9 @@ function detailDialog(){
     (e.isNew?'<div class="row" style="border: 0; padding: 10px 0 0"><span style="font-size: 14px; color: #8E4A4A">已收訂金</span><span style="margin-left: auto">'+sw('ePaid','',e.paid,'已收訂金','rose')+'</span></div>':'')+
     label('服務（可以多選）','margin: 16px 0 8px')+svcEditor(e,'e')+
     label('狀態','margin: 16px 0 8px')+'<div style="display: flex; gap: 6px">'+stBtns+'</div>'+
-    (e.a?label('排定時間','margin: 16px 0 8px')+'<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span style="'+F.hand+'; font-size: 17px; font-weight: 700">'+fmtD(e.a.d,true)+'</span>'+wheel('edit',e.id,e.a.t)+'</div>':'')+
-    label('候選時段','margin: 16px 0 2px')+(cands||'<div style="font-size: 13px; color: #8C7F74; padding: 8px 0">還沒有候選時段</div>')+addCandRow('e',e.cands.length?e.cands[e.cands.length-1].d:S.month+'-01')+
+    label('候選時段（螢光筆＝排在這）','margin: 16px 0 2px')+(cands||'<div style="font-size: 13px; color: #8C7F74; padding: 8px 0">還沒有候選時段</div>')+addCandRow('e',e.cands.length?e.cands[e.cands.length-1].d:S.month+'-01')+
     '<label style="display: block; margin-top: 16px">'+label('備註')+'<textarea data-f="eNote" rows="2" style="display: block; width: 100%; box-sizing: border-box; margin-top: 4px; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; '+F.hand+'; font-size: 16px; line-height: 1.6; color: #3F3833; padding: 6px 8px; outline: none; resize: vertical">'+esc(e.note)+'</textarea></label>'+
-    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px">'+(e.a?lightBtn('eCopy','',I.copy+'複製確認訊息','height: 34px; font-size: 13px')+lightBtn('eIcs','',I.cal+'加入行事曆','height: 34px; font-size: 13px'):'')+lightBtn('eDelete','','刪除','height: 34px; font-size: 13px; color: #A2564C; border-color: #A2564C; box-shadow: 2px 2px 0 #A2564C')+'</div>'+
+    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px">'+(e.a?lightBtn('eCopy','',I.copy+'複製確認訊息','height: 34px; font-size: 13px')+lightBtn('eIcs','',I.cal+'加入行事曆','height: 34px; font-size: 13px'):'')+lightBtn('eDelete','','刪除','height: 34px; font-size: 13px; color: #A2564C; border-color: #E7C3BC')+'</div>'+
     (orig&&orig.msg?'<details style="margin-top: 14px"><summary style="font-size: 13px; color: #75695F">原本的 LINE 訊息</summary><div style="white-space: pre-wrap; font-size: 14px; color: #5E544B; background: #FBF3DC; border-radius: 6px; padding: 8px 10px; margin-top: 6px">'+esc(orig.msg)+'</div></details>':'');
   return dlgShell('No.'+pad(e.no)+' '+esc(e.name),'改完按「儲存」才會生效。',body,dlgBtn('closeModal','取消')+dlgBtn('eSave','儲存',true));
 }
@@ -745,7 +733,7 @@ function saveDraft(){
   var c={id:newId(),no:no,name:d.name.trim()||('客人 '+no),isNew:d.isNew,paid:d.isNew&&d.paid,parts:d.parts.slice(),types:d.types.slice(),ext:d.types.indexOf('延甲')>-1?(d.ext||1):0,note:d.note.trim(),msg:d.msg,cands:clone(d.cands),a:null,st:'todo',created:Date.now()};
   if(d.pick!=null){var st=candState(c,c.cands[d.pick]);if(st.k==='free'){c.a={d:c.cands[d.pick].d,s:st.s,t:st.t,i:d.pick};c.tried=true;}}
   S.customers.push(c);save();
-  toast(c.a?'No.'+pad(c.no)+' '+c.name+' 排在 '+fmtD(c.a.d)+' '+c.a.t:'No.'+pad(c.no)+' '+c.name+' 存好了，等「全部排定」',true);
+  toast(c.a?'No.'+pad(c.no)+' '+c.name+' 排在 '+fmtD(c.a.d)+' '+c.a.t:'No.'+pad(c.no)+' '+c.name+' 存好了，等「自動排定」',true);
   return true;
 }
 function onDraftMsg(text){
@@ -780,7 +768,7 @@ var handlers={
   autoAll:function(){
     var todo=S.customers.filter(function(c){return c.st==='todo'&&!c.a;}).sort(function(a,b){return a.no-b.no;});
     if(!todo.length){toast('沒有還沒排的客人');return;}
-    snap('全部排定');var n=0,f=0;
+    snap('自動排定');var n=0,f=0;
     todo.forEach(function(c){c.tried=true;if(assignFirst(c)){c.released=false;n++;}else f++;});
     save();toast('排好 '+n+' 位'+(f?'，'+f+' 位都沒空':''),true);
   },
