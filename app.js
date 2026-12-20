@@ -222,7 +222,7 @@ function cntStepper(act,n){
 }
 var INP='height: 38px; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; padding: 0 8px; '+F.sora+'; font-size: 15px; color: #3F3833; min-width: 0; -webkit-appearance: none; appearance: none';
 function addCandRow(prefix,defD){
-  return '<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px"><input type="date" data-f="'+prefix+'D" value="'+defD+'" style="'+INP+'; width: 148px"><input type="time" step="900" data-f="'+prefix+'T" value="10:00" style="'+INP+'; width: 104px">'+darkBtn(prefix+'Add','','加入')+'</div>';
+  return '<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px"><input type="date" data-f="'+prefix+'D" value="'+defD+'" aria-label="日期" style="'+INP+'; flex: 1.5 1 140px"><input type="time" step="900" data-f="'+prefix+'T" value="10:00" aria-label="時間" style="'+INP+'; flex: 1 1 96px">'+darkBtn(prefix+'Add','','加入')+'</div>';
 }
 
 // ================= 卡片 =================
@@ -371,7 +371,7 @@ function renderCalendar(){
 var mask=document.getElementById('mask'),dlg=document.getElementById('dialog'),modalState=null,lastFocus=null,closeT=null;
 function openModal(kind,arg){
   clearTimeout(closeT);
-  modalState={kind:kind,arg:arg};lastFocus=document.activeElement;
+  modalState={kind:kind,arg:arg};lastFocus=document.activeElement;document.getElementById('toast').classList.remove('show');
   paintModal();
   dlg.removeAttribute('hidden');mask.removeAttribute('hidden');
   void dlg.offsetWidth;
