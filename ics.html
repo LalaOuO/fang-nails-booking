@@ -41,6 +41,7 @@ button.primary{background:#3F3833;color:#FFFDF9;box-shadow:0 3px 0 #251F1B}
   var list=document.getElementById('list');
   if(!/BEGIN:VCALENDAR/.test(text)){document.getElementById('lead').textContent='這個連結裡沒有預約資料，請回到小幫手再按一次「加入行事曆」。';list.hidden=true;document.getElementById('add').hidden=true;document.getElementById('share').hidden=true;return;}
   var un=text.replace(/\r\n[ \t]/g,'');
+  var cal=(un.match(/\nX-WR-CALNAME:(.*)/)||[])[1];if(cal)document.getElementById('lead').textContent='按下面的按鈕，會出現行事曆的預覽。iPhone 問要加到哪個行事曆時，選「'+cal.replace(/\\,/g,',')+'」，再按「全部加入」。';
   un.split('BEGIN:VEVENT').slice(1).forEach(function(ev){
     var sum=(ev.match(/\nSUMMARY:(.*)/)||[])[1]||'',st=(ev.match(/\nDTSTART:(\d{8}T\d{6})Z/)||[])[1];
     sum=sum.replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
