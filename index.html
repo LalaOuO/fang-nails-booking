@@ -80,7 +80,8 @@ details summary{cursor:pointer}
 #toast button{flex:none;height:30px;padding:0 12px;border-radius:9px;border:1.5px solid var(--honey);background:transparent;color:var(--honey);font-family:inherit;font-size:14px;font-weight:700}
 /* ---- 靜態畫面（訊息、統計） ---- */
 .static{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.static>.static-body{flex:1;min-height:0;overflow-y:auto}
+.static>.static-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.static-body::-webkit-scrollbar,.dlg-body::-webkit-scrollbar{display:none}
 .static>.static-body>div{height:auto!important;min-height:100%;padding-bottom:20px}
 .static nav[aria-label="主選單"]{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;flex:none;height:auto!important;padding:8px 0 calc(8px + env(safe-area-inset-bottom) / var(--s,1))!important}
 .static nav[aria-label="主選單"] a{height:48px}
@@ -130,6 +131,6 @@ details summary{cursor:pointer}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1797784895"></script>
+<script src="app.js?v=1797784947"></script>
 </body>
 </html>
