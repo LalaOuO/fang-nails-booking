@@ -246,6 +246,7 @@ function initWheels(root){
     if(c._init)return;c._init=true;
     var vals=c.dataset.vals.split(',').map(Number),v=+c.dataset.v,IH=32,idx=Math.max(0,vals.indexOf(v));
     c.scrollTop=idx*IH;
+    var fix=function(){if(Math.abs(c.scrollTop-idx*IH)>2&&c.dataset.v==String(v))c.scrollTop=idx*IH;};requestAnimationFrame(fix);setTimeout(fix,80);setTimeout(fix,320);
     var t=null,mark=function(i){[].forEach.call(c.children,function(el,k){if(k===i)el.setAttribute('aria-selected','true');else el.removeAttribute('aria-selected');});};
     c.addEventListener('scroll',function(){
       var i=Math.max(0,Math.min(vals.length-1,Math.round(c.scrollTop/IH)));mark(i);
