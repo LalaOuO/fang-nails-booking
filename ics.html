@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>加入 iPhone 行事曆</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&family=Sora:wght@400;600&display=swap">
+<style>
+body{margin:0;min-height:100vh;background:#F3EEE6 radial-gradient(#D8CEC1 1px,transparent 1.3px) 0 0/18px 18px;font-family:'Noto Sans TC',sans-serif;color:#3F3833;-webkit-text-size-adjust:100%}
+main{max-width:420px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+h1{font-family:'LXGW WenKai TC',serif;font-size:26px;margin:0 0 6px}
+p{font-size:14px;color:#75695F;line-height:1.6;margin:0 0 14px}
+ul{list-style:none;padding:0;margin:0 0 18px;background:#FFFDF9;border:1.5px solid #3F3833;border-radius:16px}
+li{padding:12px 16px;border-top:1px dashed #E3D9CC;font-size:15px}
+li:first-child{border-top:0}
+li b{font-family:'LXGW WenKai TC',serif;font-size:17px}
+li span{display:block;font-family:Sora,sans-serif;font-size:13px;color:#75695F;margin-top:2px}
+button{display:block;width:100%;height:50px;border-radius:14px;border:1.5px solid #3F3833;background:#FFFDF9;color:#3F3833;font-family:'LXGW WenKai TC',serif;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
+button.primary{background:#3F3833;color:#FFFDF9;box-shadow:0 3px 0 #251F1B}
+.small{font-size:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>加入 iPhone 行事曆</h1>
+<p id="lead">按下面的按鈕，會出現行事曆的預覽，再按「全部加入」。</p>
+<ul id="list"></ul>
+<button class="primary" id="add" type="button">加入行事曆</button>
+<button id="share" type="button">用「分享」存成檔案</button>
+<p class="small">如果加入後行事曆裡沒有出現：按「用分享存成檔案」，選「儲存到檔案」，再到「檔案」App 點開它，按「全部加入」。加完可以關掉這頁回到小幫手。</p>
+</main>
+<script>
+(function(){
+  var text='';
+  try{
+    var h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(h.length%4)h+='=';
+    var bin=atob(h),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    text=new TextDecoder().decode(bytes);
+  }catch(e){}
+  var list=document.getElementById('list');
+  if(!/BEGIN:VCALENDAR/.test(text)){document.getElementById('lead').textContent='這個連結裡沒有預約資料，請回到小幫手再按一次「加入行事曆」。';list.hidden=true;document.getElementById('add').hidden=true;document.getElementById('share').hidden=true;return;}
+  var un=text.replace(/\r\n[ \t]/g,'');
+  un.split('BEGIN:VEVENT').slice(1).forEach(function(ev){
+    var sum=(ev.match(/\nSUMMARY:(.*)/)||[])[1]||'',st=(ev.match(/\nDTSTART:(\d{8}T\d{6})Z/)||[])[1];
+    sum=sum.replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+    var when='';
+    if(st){var d=new Date(Date.UTC(+st.slice(0,4),+st.slice(4,6)-1,+st.slice(6,8),+st.slice(9,11),+st.slice(11,13)));
+      var t=new Date(d.getTime()+480*60000);when=(t.getUTCMonth()+1)+'/'+t.getUTCDate()+' '+String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');}
+    var li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=sum;s.textContent=when;li.appendChild(b);li.appendChild(s);list.appendChild(li);
+  });
+  var file=new File([text],'fang-nails.ics',{type:'text/calendar'});
+  document.getElementById('add').addEventListener('click',function(){
+    var url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));location.href=url;
+  });
+  document.getElementById('share').addEventListener('click',function(){
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'FANG NAILS 預約'}).catch(function(){});
+    else{var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();}
+  });
+})();
+</script>
+</body>
+</html>
