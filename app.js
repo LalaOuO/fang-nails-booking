@@ -392,7 +392,7 @@ function syncApply(text,rev,again){
   try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
   d.month=S.month;
   ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery','openAt','nos','shop'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
-  S=d;U=[];numFix();tplFix();syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
+  S=d;U=[];numFix();tplFix();themeFix();syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
   ui.open=null;if(current)render();return true;
 }
 // 正在新增客人或開著彈窗時不換資料，免得打到一半不見
@@ -896,27 +896,66 @@ var bgImg=null;
 function loadBg(){var u=null;try{u=localStorage.getItem(BGKEY);}catch(e){}if(!u){bgImg=null;return;}var im=new Image();im.onload=function(){bgImg=im;if(modalState&&modalState.kind==='export')drawExport();};im.src=u;}
 loadBg();
 var EXP_THEMES={
-  beige:{name:'米灰',bg:'#CEC6BD',bg2:'#E2DCD4',card:'rgba(241,238,234,.78)',frame:'rgba(255,255,255,.95)',title:'#6A5F59',sub:'#6A5F59',note:'#B4543B',line:'#9A5B4B',date:'#C0644C',time:'#4B3C36',side:['rgba(110,102,96,.55)','rgba(150,142,136,.25)'],foot:'#3E7DC1'},
-  pink:{name:'粉紅',bg:'#C79FA4',bg2:'#DDBFC2',card:'rgba(226,200,202,.62)',frame:'rgba(255,255,255,.9)',title:'#B55F5D',sub:'#C26F6A',note:'#B5485A',line:'#8E5A5E',date:'#B8676A',time:'#7B5A5D',side:['rgba(150,104,110,.6)','rgba(190,150,155,.25)'],foot:'#FFFFFF'},
+  beige:{name:'經典',bg:'#CEC6BD',bg2:'#E2DCD4',card:'rgba(241,238,234,.78)',frame:'rgba(255,255,255,.95)',title:'#6A5F59',sub:'#6A5F59',note:'#B4543B',line:'#9A5B4B',date:'#C0644C',time:'#4B3C36',side:['rgba(110,102,96,.55)','rgba(150,142,136,.25)'],foot:'#3E7DC1'},
   milk:{name:'奶茶',look:'milk',pal:['#DDB996','#D3A17C','#F4E8D8','#8A8259','#7A744B'],cell:['#EFEBD9','#F6E0D3','#FBF5EC','#F8EEE1'],bg:'#EBD9C3',title:'#5A3E2E',sub:'#A0623F',note:'#A0623F',line:'#EADBC8',date:'#B06B48',time:'#4A382E',full:'#B5492F',off:'#7A744B',foot:'#7D5A44',wm:'rgba(160,98,63,.2)'},
   flora:{name:'花草',look:'flora',bg:'#F5EEE2',title:'#5B5A3A',sub:'#8A8259',note:'#B0603F',line:'#DDD3BC',date:'#8A8259',time:'#4A4335',full:'#B5492F',off:'#6F7A4E',foot:'#6E6A48',wm:'rgba(122,116,75,.2)'},
   month:{name:'英文月份',look:'month',bg:'#FBF8F3',title:'#3E332C',sub:'#8B7768',note:'#A8553A',line:'#D8CBBD',date:'#9A8474',time:'#3E332C',full:'#A8432F',off:'#7E8A6A',foot:'#7B695C',wm:'rgba(90,70,56,.15)'}
 };
-var EXP_LIST=['beige','pink','milk','flora','month'],EN_MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+var EXP_LIST=['beige','milk','flora','month'],EN_MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 function expOpt(){if(!S.exp)S.exp={theme:'beige',note:'#不定期休假，請提前預約',foot:'固定休：週日晚上時段',spill:true,wm:false};return S.exp;}
 function spillN(){var o=expOpt(),Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),max=6-((first+days-1)%7);if(o.spillN==null)return o.spill===false?0:max;return Math.min(o.spillN,max);}
-// 同一款樣式的其他色系：只換顏色，版面不變。n 是預約須知用的顏色
-var TONES={milk:[
-  {k:'',name:'奶茶',dot:['#EBD9C3','#D3A17C']},
-  {k:'rose',name:'玫瑰',dot:['#F0DAD5','#CF9088'],c:{bg:'#F0DAD5',pal:['#E3B5AE','#CF9088','#FAEDE9','#A58A78','#8C7262'],cell:['#EFEBDD','#F7D9D6','#FCF5F3','#FAECE9'],title:'#6A3F3C',sub:'#AC5C56',note:'#AC5C56',line:'#F0D9D4',date:'#B5655E',time:'#54393A',full:'#A93F44',off:'#7E7A5A',foot:'#84585A',wm:'rgba(172,92,86,.2)'},n:{sub:[268,'#AC5C56'],mk:'rgba(227,160,152,.5)',leaf:'#C07F77'}},
-  {k:'sage',name:'抹茶',dot:['#DEE2CF','#98A87C'],c:{bg:'#DEE2CF',pal:['#BFC9A5','#98A87C','#F0F2E4','#7E8A5C','#6B764C'],cell:['#E3E8EA','#F5E3D2','#F8F9F2','#EFF2E4'],title:'#414A30',sub:'#66743F',note:'#66743F',line:'#DDE2CD',date:'#728050',time:'#3D4433',full:'#B5592F',off:'#5F7480',foot:'#5D6848',wm:'rgba(102,116,63,.2)'},n:{sub:[268,'#66743F'],mk:'rgba(178,194,140,.55)',leaf:'#7E8A5C'}},
-  {k:'blue',name:'霧藍',dot:['#DCE3E7','#8FA5B2'],c:{bg:'#DCE3E7',pal:['#B9C8D1','#8FA5B2','#F0F4F6','#8A9A94','#72837D'],cell:['#ECEBDD','#F5E1D8','#F7FAFB','#EDF2F5'],title:'#36454F',sub:'#55707F',note:'#55707F',line:'#D9E2E7',date:'#5F7B8B',time:'#35424A',full:'#B0523F',off:'#74793F',foot:'#536874',wm:'rgba(85,112,127,.2)'},n:{sub:[268,'#55707F'],mk:'rgba(160,188,204,.55)',leaf:'#7F96A3'}}
-]};
-function toneOf(key,o){var l=TONES[key],k=o.tone&&o.tone[key];if(!l||!k)return null;for(var i=0;i<l.length;i++)if(l[i].k===k&&l[i].c)return l[i];return null;}
-function themeOf(key,o){var t=toneOf(key,o);return t?Object.assign({},EXP_THEMES[key],t.c):EXP_THEMES[key];}
+// 同一款樣式的其他色系：版面不變，只換顏色。src 是圓點用的兩個代表色
+// c＝直接指定顏色；r＝依色相換色 [從,到,換成的色相,鮮豔度倍數]，明暗會保持一樣，字才不會變得看不清楚；keep＝不換的顏色
+var TONES={
+beige:{src:['#CEC6BD','#9A5B4B'],keep:['#3E7DC1','#D0393B'],l:[{k:'',name:'米灰'},
+  {k:'pink',name:'粉紅',dot:['#DDBFC2','#B5485A'],c:{bg:'#C79FA4',bg2:'#DDBFC2',card:'rgba(226,200,202,.62)',frame:'rgba(255,255,255,.9)',title:'#B55F5D',sub:'#C26F6A',note:'#B5485A',line:'#8E5A5E',date:'#B8676A',time:'#7B5A5D',side:['rgba(150,104,110,.6)','rgba(190,150,155,.25)'],foot:'#FFFFFF'}},
+  {k:'sage',name:'抹茶',r:[[0,360,92,1.15]]},{k:'blue',name:'霧藍',r:[[0,360,208,1.25]]}]},
+milk:{src:['#EBD9C3','#D3A17C'],l:[{k:'',name:'奶茶'},
+  {k:'rose',name:'玫瑰',c:{bg:'#F0DAD5',pal:['#E3B5AE','#CF9088','#FAEDE9','#A58A78','#8C7262'],cell:['#EFEBDD','#F7D9D6','#FCF5F3','#FAECE9'],title:'#6A3F3C',sub:'#AC5C56',note:'#AC5C56',line:'#F0D9D4',date:'#B5655E',time:'#54393A',full:'#A93F44',off:'#7E7A5A',foot:'#84585A',wm:'rgba(172,92,86,.2)'},n:{sub:[268,'#AC5C56'],mk:'rgba(227,160,152,.5)',leaf:'#C07F77'}},
+  {k:'sage',name:'抹茶',c:{bg:'#DEE2CF',pal:['#BFC9A5','#98A87C','#F0F2E4','#7E8A5C','#6B764C'],cell:['#E3E8EA','#F5E3D2','#F8F9F2','#EFF2E4'],title:'#414A30',sub:'#66743F',note:'#66743F',line:'#DDE2CD',date:'#728050',time:'#3D4433',full:'#B5592F',off:'#5F7480',foot:'#5D6848',wm:'rgba(102,116,63,.2)'},n:{sub:[268,'#66743F'],mk:'rgba(178,194,140,.55)',leaf:'#7E8A5C'}},
+  {k:'blue',name:'霧藍',c:{bg:'#DCE3E7',pal:['#B9C8D1','#8FA5B2','#F0F4F6','#8A9A94','#72837D'],cell:['#ECEBDD','#F5E1D8','#F7FAFB','#EDF2F5'],title:'#36454F',sub:'#55707F',note:'#55707F',line:'#D9E2E7',date:'#5F7B8B',time:'#35424A',full:'#B0523F',off:'#74793F',foot:'#536874',wm:'rgba(85,112,127,.2)'},n:{sub:[268,'#55707F'],mk:'rgba(160,188,204,.55)',leaf:'#7F96A3'}}]},
+flora:{src:['#E8E3CC','#E3AE93'],keep:['#B5492F'],l:[{k:'',name:'花草'},{k:'rose',name:'玫瑰',r:[[0,35,345,1]]},{k:'blue',name:'霧藍',r:[[0,35,214,.85],[35,110,165,.6]]},{k:'lilac',name:'薰衣草',r:[[0,35,272,.75],[35,110,85,.7]]}]},
+month:{src:['#FBF8F3','#A8553A'],keep:['#A8432F'],l:[{k:'',name:'暖棕'},{k:'rose',name:'玫瑰',r:[[0,60,346,1.1]]},{k:'sage',name:'抹茶',r:[[0,60,95,.9]]},{k:'blue',name:'霧藍',r:[[0,60,210,1]]}]},
+tape:{src:['#EDE7D8','#9ECDC2'],l:[{k:'',name:'薄荷'},{k:'rose',name:'玫瑰',r:[[130,200,345,1.3],[330,360,32,1],[0,20,345,1]]},{k:'blue',name:'霧藍',r:[[130,200,212,1.2],[30,75,215,.6]]},{k:'lilac',name:'薰衣草',r:[[130,200,265,1.1],[30,75,265,.5]]}]},
+plum:{src:['#EBD3C8','#C6D3B7'],l:[{k:'',name:'粉彩'},{k:'berry',name:'莓果',r:[[0,34,345,1],[34,60,18,1],[60,130,318,1],[190,260,275,1.2]]},{k:'sea',name:'海鹽',r:[[0,34,208,1],[34,60,175,.6],[60,130,190,1],[190,260,235,1.3]]},{k:'sage',name:'抹茶',r:[[0,34,75,.8],[190,260,140,.8]]}]},
+light:{src:['#CFC8C0','#8A5A48'],l:[{k:'',name:'灰棕'},{k:'rose',name:'玫瑰',r:[[0,60,350,1.4]]},{k:'sage',name:'抹茶',r:[[0,60,95,1.1]]},{k:'blue',name:'霧藍',r:[[0,60,210,1.3]]}]},
+branch:{src:['#F2EDE5','#C9B89F'],l:[{k:'',name:'晨光'},{k:'rose',name:'玫瑰',r:[[0,75,348,1]]},{k:'sage',name:'抹茶',r:[[0,75,95,.8]]},{k:'blue',name:'霧藍',r:[[0,75,210,.95]]}]},
+arch:{src:['#D3D8CB','#9DAA90'],l:[{k:'',name:'抹茶'},{k:'rose',name:'玫瑰',r:[[50,150,350,1.6]]},{k:'milk',name:'奶茶',r:[[50,150,28,1.8]]},{k:'blue',name:'霧藍',r:[[50,150,208,1.5]]}]},
+daisy:{src:['#CEDAC5','#ECA552'],l:[{k:'',name:'抹茶'},{k:'rose',name:'玫瑰',r:[[60,160,346,1.4]]},{k:'milk',name:'奶茶',r:[[60,160,32,1.5]]},{k:'blue',name:'霧藍',r:[[60,160,208,1.4]]}]},
+star:{src:['#FCF6EF','#F2A97F'],l:[{k:'',name:'蜜桃'},{k:'rose',name:'玫瑰',r:[[0,60,345,.95]]},{k:'sage',name:'抹茶',r:[[0,60,90,.6]]},{k:'blue',name:'霧藍',r:[[0,60,212,.8]]}]}
+};
+function lum(r,g,b){return .2126*Math.pow(r/255,2.2)+.7152*Math.pow(g/255,2.2)+.0722*Math.pow(b/255,2.2);}
+function hsl(h,s,l){var a=s*Math.min(l,1-l),f=function(n){var k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));};return [f(0),f(8),f(4)];}
+// 換一個顏色：找到同樣明暗的新色相
+function recolor(v,t,keep){
+  if(typeof v!=='string'||keep&&keep.indexOf(v)>-1)return v;
+  var m=v.match(/^#([0-9a-f]{6})$/i),p;if(m)p=[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16),1];
+  else{m=v.match(/^rgba\(([^)]+)\)$/);if(!m)return v;p=m[1].split(',').map(Number);}
+  var r=p[0]/255,g=p[1]/255,b=p[2]/255,x=Math.max(r,g,b),n=Math.min(r,g,b),d=x-n;if(d<.004)return v;
+  var l=(x+n)/2,s=d/(1-Math.abs(2*l-1)),h=60*(x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4);
+  for(var i=0;i<t.r.length;i++){var q=t.r[i];if(h>=q[0]&&h<=q[1]){
+    var ns=Math.min(1,s*q[3]),L=lum(p[0],p[1],p[2]),a=0,z=1,c;for(var j=0;j<14;j++){var mid=(a+z)/2;c=hsl(q[2],ns,mid);if(lum(c[0],c[1],c[2])<L)a=mid;else z=mid;}
+    return 'rgba('+c.join(',')+','+p[3]+')';
+  }}
+  return v;
+}
+// 畫的時候把畫布的顏色設定接過來換色，畫完還原；自己上傳的背景圖不受影響
+function withTone(g,key,t,fn){
+  if(!t||!t.r){fn();return;}
+  var P=CanvasRenderingContext2D.prototype,keep=TONES[key].keep,memo=t.memo||(t.memo={}),mp=function(v){return typeof v!=='string'?v:memo[v]||(memo[v]=recolor(v,t,keep));},ks=['fillStyle','strokeStyle','shadowColor'];
+  ks.forEach(function(k){var d=Object.getOwnPropertyDescriptor(P,k);Object.defineProperty(g,k,{configurable:true,get:function(){return d.get.call(g);},set:function(v){d.set.call(g,mp(v));}});});
+  g.createLinearGradient=function(){var q=P.createLinearGradient.apply(g,arguments),add=q.addColorStop;q.addColorStop=function(o,c){add.call(q,o,mp(c));};return q;};
+  try{fn();}finally{ks.forEach(function(k){delete g[k];});delete g.createLinearGradient;}
+}
+function toneDots(key,t){if(t.dot)return t.dot;var c=t.c;if(c)return [c.bg,c.pal[1]];return TONES[key].src.map(function(v){return t.r?recolor(v,t):v;});}
+// 粉紅以前是單獨一款，現在是「經典」的一種色系
+function themeFix(){[S.exp,S.notice].forEach(function(o){if(o&&o.theme==='pink'){o.theme='beige';o.tone=Object.assign({},o.tone,{beige:'pink'});}});}
+themeFix();
+function toneOf(key,o){var l=TONES[key]&&TONES[key].l,k=o.tone&&o.tone[key];if(!l||!k)return null;for(var i=0;i<l.length;i++)if(l[i].k===k)return l[i];return null;}
+function themeOf(key,o){var t=toneOf(key,o);return t&&t.c?Object.assign({},EXP_THEMES[key],t.c):EXP_THEMES[key];}
 function toneRow(act,key,o){
-  var l=TONES[key];if(!l)return '';var cur=toneOf(key,o),ck=cur?cur.k:'';
-  return label('色系','margin: 12px 0 6px')+'<div role="group" aria-label="色系" style="display: flex; gap: 14px">'+l.map(function(x){var on=x.k===ck;return '<button type="button" data-act="'+act+'" data-id="'+key+'" data-v="'+x.k+'" aria-pressed="'+on+'" style="border: 0; background: none; padding: 0; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><span aria-hidden="true" style="display: block; width: 36px; height: 36px; margin: 0 auto 3px; border-radius: 50%; border: 2.5px solid '+(on?'#A0623F':'#FFFCF7')+'; box-shadow: 0 0 0 1px #E2CDB5; background: linear-gradient(135deg, '+x.dot[0]+' 50%, '+x.dot[1]+' 50%)"></span>'+x.name+'</button>';}).join('')+'</div>';
+  var l=TONES[key]&&TONES[key].l;if(!l)return '';var cur=toneOf(key,o),ck=cur?cur.k:'';
+  return label('色系','margin: 12px 0 6px')+'<div role="group" aria-label="色系" style="display: flex; gap: 14px">'+l.map(function(x){var on=x.k===ck,dt=toneDots(key,x);return '<button type="button" data-act="'+act+'" data-id="'+key+'" data-v="'+x.k+'" aria-pressed="'+on+'" style="border: 0; background: none; padding: 0; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><span aria-hidden="true" style="display: block; width: 36px; height: 36px; margin: 0 auto 3px; border-radius: 50%; border: 2.5px solid '+(on?'#A0623F':'#FFFCF7')+'; box-shadow: 0 0 0 1px #E2CDB5; background: linear-gradient(135deg, '+dt[0]+' 50%, '+dt[1]+' 50%)"></span>'+x.name+'</button>';}).join('')+'</div>';
 }
 function setTone(o,el){o.tone=Object.assign({},o.tone);o.tone[el.dataset.id]=el.dataset.v;save();return 'modal';}
 function themeBtn(act,v,cur){var on=cur===v;return '<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'" style="flex: none; width: 74px; padding: 0; border: 0; background: none; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><canvas data-thumb="'+v+'" width="186" height="263" aria-hidden="true" style="display: block; width: 100%; height: auto; box-sizing: border-box; border-radius: 9px; border: '+(on?'2.5px solid #A0623F':'1px solid #E2CDB5')+'; margin-bottom: 4px"></canvas>'+EXP_THEMES[v].name+'</button>';}
@@ -928,7 +967,7 @@ function exportDialog(){
     label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+toneRow('expTone',cur,o)+
     '<label style="display: block; margin-top: 12px">'+label('上方提醒（紅字）')+'<input data-f="expNote" value="'+esc(o.note)+'" autocomplete="off" style="'+inp+'"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('最下面的備註')+'<input data-f="expFoot" value="'+esc(o.foot)+'" autocomplete="off" style="'+inp+'"></label>'+
-    (cur==='beige'||cur==='pink'?'':'<label style="display: block; margin-top: 12px">'+label('月曆下方說明（一行一條，最多 5 條）')+'<textarea data-f="expLines" rows="3" placeholder="例如：時段可前後微調半小時" style="'+inp.replace('height: 40px','height: 88px').replace('padding: 0 10px','padding: 8px 10px')+'; line-height: 1.5; resize: vertical">'+esc(o.lines||'')+'</textarea></label>')+
+    (cur==='beige'?'':'<label style="display: block; margin-top: 12px">'+label('月曆下方說明（一行一條，最多 5 條）')+'<textarea data-f="expLines" rows="3" placeholder="例如：時段可前後微調半小時" style="'+inp.replace('height: 40px','height: 88px').replace('padding: 0 10px','padding: 8px 10px')+'; line-height: 1.5; resize: vertical">'+esc(o.lines||'')+'</textarea></label>')+
     (function(){var Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),last=(first+days-1)%7,max=6-last,nm=(Y.m%12)+1,cur=spillN(),opts='<option value="0"'+(cur===0?' selected':'')+'>不帶入</option>';for(var i=1;i<=max;i++)opts+='<option value="'+i+'"'+(cur===i?' selected':'')+'>帶到 '+nm+'/'+i+'</option>';
       return max>0?'<div class="row" style="margin-top: 6px"><span style="font-size: 14px">最後一週帶入下個月</span><select data-f="expSpill" style="margin-left: auto; height: 36px; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 0 8px; font-size: 16px; color: #4A382E">'+opts+'</select></div>':'';})()+
     '<div style="margin-top: 12px">'+label('已約走的時段')+'<div role="group" aria-label="已約走的時段" style="display: flex; gap: 8px; margin-top: 6px">'+[['hide','不顯示'],['strike','劃掉'],['show','照常顯示']].map(function(x){var on=bookedMode(o)===x[0];return '<button type="button" data-act="expBooked" data-v="'+x[0]+'" aria-pressed="'+on+'" style="flex: 1; height: 36px; border-radius: 11px; border: 1.5px '+(on?'solid #A0623F; background: #A0623F; color: #FFFCF7; font-weight: 700':'dashed #D9C0A6; background: transparent; color: #735F50')+'; font-size: 14px">'+x[1]+'</button>';}).join('')+'</div></div>'+
@@ -966,7 +1005,7 @@ function paintExport(cv,theme){
   var g=cv.getContext('2d');if(!g)return;
   var T=themeOf(theme,expOpt())||EXP_THEMES.beige;
   g.save();g.scale(cv.width/1240,cv.height/1754);
-  if(T.tpl)drawTpl(g,T);else if(T.look)drawLook(g,T);else drawClassic(g,T);
+  withTone(g,theme,toneOf(theme,expOpt()),function(){if(T.tpl)drawTpl(g,T);else if(T.look)drawLook(g,T);else drawClassic(g,T);});
   g.restore();
 }
 // 這個月要畫的日子（含最後一週帶入的下個月）
@@ -1279,7 +1318,7 @@ function readBg(file,key,setImg){
 var NBGKEY='fang-notice-bg',noticeBg=null;
 function loadNoticeBg(){var u=null;try{u=localStorage.getItem(NBGKEY);}catch(e){}if(!u){noticeBg=null;return;}var im=new Image();im.onload=function(){noticeBg=im;if(modalState&&modalState.kind==='notice')drawNotice();};im.src=u;}
 loadNoticeBg();
-var NOTICE_DEFAULT={theme:'pink',title:'年前預約須知',
+var NOTICE_DEFAULT={theme:'beige',tone:{beige:'pink'},title:'年前預約須知',
   items:'**12/20 晚上8:00** 開放年前預約\n'+
     '年前時段 **1/16～2/3** 預約需先付定金（當天現場折抵）『單項目$500 | 手+足$1000 | 10指全延再+$500』__定金請於24小時內完成匯款，並回傳末五碼__。確認收到定金後才算完成預約，逾時未匯款恕不保留時段\n'+
     '預約請備__三個時段以上__時間給我。傳送完預約訊息後，勿再傳任何貼圖文字\n'+
@@ -1291,7 +1330,7 @@ var NOTICE_DEFAULT={theme:'pink',title:'年前預約須知',
   foot:'【年前加成服務公告】\n為維持服務品質與工作量安排，年前高峰期，單項目加收__$100 服務費__'};
 function noticeOpt(){if(!S.notice)S.notice=clone(NOTICE_DEFAULT);return S.notice;}
 function noticeDialog(){
-  var o=noticeOpt(),cur=EXP_THEMES[o.theme]?o.theme:'pink',seg=function(v){return themeBtn('noticeTheme',v,cur);};
+  var o=noticeOpt(),cur=EXP_THEMES[o.theme]?o.theme:'beige',seg=function(v){return themeBtn('noticeTheme',v,cur);};
   var box='width: 100%; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #4A382E; margin-top: 6px; resize: vertical; '+F.hand;
   return dlgShell('預約須知','改下面的字，圖會跟著變。一行一條；**兩個星號**夾住＝螢光標記，__兩個底線__夾住＝畫底線。',
     '<div style="border: 1.5px solid #A0623F; border-radius: 10px; overflow: hidden; background: #F1EBE0"><canvas id="notice-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
@@ -1358,9 +1397,12 @@ var NOTICE_LOOK=(function(){
 })();
 function paintNotice(cv,key){
   var g=cv.getContext('2d');if(!g)return;
-  if(!EXP_THEMES[key])key='pink';
+  if(!EXP_THEMES[key])key='beige';
+  withTone(g,key,toneOf(key,noticeOpt()),function(){paintNoticeIn(g,cv,key);});
+}
+function paintNoticeIn(g,cv,key){
   var o=noticeOpt(),T=themeOf(key,o),N=NOTICE_LOOK[key],W=1240,H=1754,k=W/906,SANS=SYS;
-  var tn=toneOf(key,o);if(tn)N=Object.assign({},N,{sub:tn.n.sub,mk:tn.n.mk,b:NOTICE_LOOK.leaf(tn.n.leaf)});
+  var tn=toneOf(key,o);if(tn&&tn.n)N=Object.assign({},N,{sub:tn.n.sub,mk:tn.n.mk,b:NOTICE_LOOK.leaf(tn.n.leaf)});
   g.save();g.scale(cv.width/W,cv.height/H);g.clearRect(0,0,W,H);g.textBaseline='alphabetic';
   if(noticeBg){var sc=Math.max(W/noticeBg.width,H/noticeBg.height),iw=noticeBg.width*sc,ih=noticeBg.height*sc;g.drawImage(noticeBg,(W-iw)/2,(H-ih)/2,iw,ih);}
   if(N){
