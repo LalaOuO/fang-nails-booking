@@ -209,21 +209,34 @@ function parseMsg(text){
 
 // ================= 訊息與行事曆 =================
 // ---- 訊息範本：{名字}{日期}{時間}{項目}{月} 複製時會換成那位客人的資料 ----
-var TAGS=['名字','日期','時間','項目','月','開放日','開放時間'];
-var NEW_TPL='《新客預約》\n您好～感謝您的預約♡ ྀི \n請先確認以下資料無誤再匯款噢💛\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n預約資訊៸៸\n姓名：\n電話：\n日期：/（　）\n項目：\n\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n❦ 單項目定金500$ \n    請於24小時內完成匯款完成。\n❦ 臨時預約（預約隔天）\n    請於2小時內匯款完成。\n❦ 匯款完成 請回報後五碼\n    確認收到定金 才會登記到預約表\n    當您收到「已幫您完成預約登記」\n    才表示預約成功✅\n\n🔺逾時匯款說明៸៸\n      若會延後匯款請先禮貌告知。\n      無告知 逾時將會自動取消本次預約\n      『恕不另行通知』⚠️\n\n⛔️再次提醒\n      初次預約就放鳥或取消>直入黑單\n      更改時間《 限ㄧ次 》\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n\n❦ 付款完成，表示同意工作室所有規範\n    如無故未到且無合理證明定金不退還\n    隨意取消同等惡意放鳥，定金不退還\n    請事先詳閱清楚。\n\n❦ 匯款帳號៸៸\n    （按「編輯範本」把這行換成你的匯款帳號）';
+var TAGS=['名字','日期','時間','項目','月','開放日','開放時間','地址','匯款帳號'];
+var NEW_TPL='《新客預約》\n您好～感謝您的預約♡ ྀི \n請先確認以下資料無誤再匯款噢💛\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n預約資訊៸៸\n姓名：\n電話：\n日期：{日期}\n項目：{項目}\n\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n❦ 單項目定金500$ \n    請於24小時內完成匯款完成。\n❦ 臨時預約（預約隔天）\n    請於2小時內匯款完成。\n❦ 匯款完成 請回報後五碼\n    確認收到定金 才會登記到預約表\n    當您收到「已幫您完成預約登記」\n    才表示預約成功✅\n\n🔺逾時匯款說明៸៸\n      若會延後匯款請先禮貌告知。\n      無告知 逾時將會自動取消本次預約\n      『恕不另行通知』⚠️\n\n⛔️再次提醒\n      初次預約就放鳥或取消>直入黑單\n      更改時間《 限一次 》\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n\n❦ 付款完成，表示同意工作室所有規範\n    如無故未到且無合理證明定金不退還\n    隨意取消同等惡意放鳥，定金不退還\n    請事先詳閱清楚。\n\n❦ 匯款帳號៸៸\n    {匯款帳號}';
 var DEFAULT_TPLS=[
   {k:'newcust',name:'新客預約',body:NEW_TPL},
-  {k:'open',name:'每月開放公告',body:'{月}月／開放預約囉♥\n請先詳閱本工作室預約須知，再傳預約訊息給我 ♡'},
-  {k:'month',name:'本月事宜',body:'{月}月預約 {開放日} {開放時間} 統一開放'},
+  {k:'open',name:'開放預約訊息',body:'{月}月/ 開放預約囉♥︎\n❈ 請先詳閱本工作室預約須知\n☺︎  無故放鳥/取消 往後都必需先付定金\n☻︎  新客首次預約需付定金 \n      首次預約就放鳥會直接入黑名單噢\n       ⤷〈 定金收取500$ 〉  \n——————————————————\n🔆溫馨提醒𓂃\n『 預約請多備幾個時段 』‼️‼️\n避免訊息來往等候，錯過理想時段。\n\n☼ 預約成功表示同意所有規範並願遵守\n𓂃以上預約相關問題歡迎私訊討論♡'},
+  {k:'month',name:'本月事宜',body:'🔆『本月事宜🌟 』\n。需 延甲2指以上/手繪/排鑽/複雜款\n請事先告知‼️\n請事先告知‼️\n請事先告知‼️\n\n。{月}月預約，{開放日} {開放時間}統一開放\n相關事宜這幾天會再整理一下，到時候時段會一起先發給你們參考，但『時間到才能約』蛤‼️'},
   {k:'confirm',name:'預約確認',body:'確認預約時間無誤，再回覆貼圖確認 ♡\n預約時間：{日期}{時間}\n項目：{項目}'},
-  {k:'remind',name:'前一天提醒',body:'提醒您⸝⋆. 明天有預約{時間}，收到通知請回覆貼圖 ♡'},
+  {k:'remind',name:'明日預約提醒',body:'提醒您⸝꙳.˖ 明天有預約{時間} 💅🏻 \n🟡收到通知請回覆貼圖表示有收到！\n┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n⛧ 工作室地址： \n《 開車請先告知 這裡不一定有車位 》\n{地址}\n┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n⟢ ྀིྀིྀིྀིྀི 請準時抵達⋄切勿早到/晚到！！！！\n⟢ ྀིྀིྀིྀིྀི 遲到 20分取消當日預約並視同放鳥\n⟢ ྀིྀིྀིྀིྀི 工作室冷氣開放 怕冷請帶件外套🧥'},
   {k:'off',name:'休假衝突回覆',body:'不好意思～{日期} 剛好是休假日 🙏\n可以再給我其他想約的時間嗎？'},
   {k:'full',name:'時段已滿回覆',body:'不好意思～你給的時段剛好都約滿了 🙏\n可以再給我其他想約的時間嗎？'},
   {k:'release',name:'24 小時釋出通知',body:'您好～{日期}{時間} 的預約，因超過 24 小時未收到回覆，時段先釋出囉，需要再約可以再跟我說 ♡'}
 ];
 if(!S.tpls)S.tpls=clone(DEFAULT_TPLS);
-// 舊的預設字日期是寫死的，沒改過的才換成會自動換月的
-S.tpls.forEach(function(x){if(x.k==='month'&&x.body==='年前預約 12/20 22:00 統一開放')x.body='{月}月預約 {開放日} {開放時間} 統一開放';});
+// 以前的預設字：沒改過的才自動換成新版，自己改過的不動
+var OLD_TPLS={
+  newcust:[NEW_TPL.replace('日期：{日期}','日期：/（　）').replace('項目：{項目}','項目：').replace('限一次','限ㄧ次').replace('{匯款帳號}','（按「編輯範本」把這行換成你的匯款帳號）')],
+  open:['{月}月／開放預約囉♥\n請先詳閱本工作室預約須知，再傳預約訊息給我 ♡'],
+  month:['年前預約 12/20 22:00 統一開放','{月}月預約 {開放日} {開放時間} 統一開放'],
+  remind:['提醒您⸝⋆. 明天有預約{時間}，收到通知請回覆貼圖 ♡']
+};
+function tplFix(){S.tpls.forEach(function(x){if(!OLD_TPLS[x.k]||OLD_TPLS[x.k].indexOf(x.body)<0)return;DEFAULT_TPLS.forEach(function(d){if(d.k===x.k){x.body=d.body;x.name=d.name;}});});}
+tplFix();
+// ---- 工作室資料：地址、匯款帳號。只存在這台和她的試算表，不寫在程式裡（程式是公開的） ----
+var SHOP=[['addr','地址','地圖連結或地址'],['bank','匯款帳號','銀行（代碼）帳號']];
+function shopOpt(){return S.shop||(S.shop={addr:'',bank:''});}
+function shopFill(t){var o=shopOpt();SHOP.forEach(function(x){t=t.split('{'+x[1]+'}').join(o[x[0]]||'');});return t;}
+// 範本要用但還沒填：先請她填，免得傳出去是空的
+function shopMiss(body){var o=shopOpt(),m=SHOP.filter(function(x){return body.indexOf('{'+x[1]+'}')>-1&&!(o[x[0]]||'').trim();});if(!m.length)return false;if(modalState)closeModal(true);openModal('shop');toast('先填'+m.map(function(x){return x[1];}).join('、')+'，存好再複製一次');return true;}
 // ---- 開放預約的時間：平常是前一個月的 day 號 time；ex 是單獨改過的月份 ----
 function openOpt(){if(!S.openAt)S.openAt={day:20,time:'22:00',ex:{}};if(!S.openAt.ex)S.openAt.ex={};return S.openAt;}
 function openFor(mk,o){o=o||openOpt();var e=o.ex[mk];if(e)return {d:e.d,t:e.t,ex:true};var p=mk.split('-'),last=new Date(+p[0],+p[1]-1,0).getDate();return {d:ymdOf(new Date(+p[0],+p[1]-2,Math.min(o.day,last))),t:o.time};}
@@ -232,7 +245,7 @@ function tplBody(k){for(var i=0;i<S.tpls.length;i++)if(S.tpls[i].k===k)return S.
 function hasCustTag(body){return /\{(名字|日期|時間|項目)\}/.test(body);}
 function fillTpl(body,c){
   var a=c&&c.a,m=a?+a.d.split('-')[1]:ym().m;
-  var op=openFor(S.month);body=body.replace(/\{開放日\}/g,fmtD(op.d)).replace(/\{開放時間\}/g,op.t);
+  var op=openFor(S.month);body=shopFill(body).replace(/\{開放日\}/g,fmtD(op.d)).replace(/\{開放時間\}/g,op.t);
   return body.replace(/\{名字\}/g,c?c.name:'').replace(/\{日期\}/g,a?fmtD(a.d,true):'').replace(/\{時間\}/g,a?a.t:'').replace(/\{項目\}/g,c?services(c,'、'):'').replace(/\{月\}/g,String(m));
 }
 function msgConfirm(c){return fillTpl(tplBody('confirm'),c);}
@@ -378,8 +391,8 @@ function syncApply(text,rev,again){
   if(!d||!Array.isArray(d.customers)){syncState='試算表裡的資料讀不出來，先保留這台的';return false;}
   try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
   d.month=S.month;
-  ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery','openAt','nos'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
-  S=d;U=[];numFix();syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
+  ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery','openAt','nos','shop'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
+  S=d;U=[];numFix();tplFix();syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
   ui.open=null;if(current)render();return true;
 }
 // 正在新增客人或開著彈窗時不換資料，免得打到一半不見
@@ -706,8 +719,9 @@ function renderMessages(){
     '<div style="display: flex; align-items: baseline; justify-content: space-between"><b style="font-size: 18px">明天提醒</b><span style="'+F.sora+'; font-size: 13px; color: #735F50">'+fmtD(t)+' '+['SUN','MON','TUE','WED','THU','FRI','SAT'][to.getDay()]+'</span></div>'+tmRows+'</section>';
   var tpl=S.tpls.map(function(x,i){var pv=(hasCustTag(x.body)?x.body:fillTpl(x.body,null)).replace(/\s+/g,' ').trim();return '<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px'+(i?'; border-top: 1px solid #F2E7D9':'')+'"><button type="button" data-act="tplEdit" data-id="'+i+'" style="flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: #4A382E"><b style="font-size: 15px">'+esc(x.name)+'</b><div style="font-size: 12px; color: #735F50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">'+esc(pv)+'</div></button>'+(ui.tplEdit?msgIconBtn('tplEdit',String(i),I.pen,'編輯 '+x.name):msgIconBtn('tplCopy',String(i),I.copy,'複製'+x.name))+'</div>';}).join('');
   var oa=openFor(S.month),oaHtml='<section style="background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><b style="font-size: 15px">'+ym().m+' 月預約開放時間</b><div style="font-size: 14px; color: #735F50; margin-top: 2px">'+fmtD(oa.d,true)+oa.t+(oa.ex?'<span style="color: #A0623F">・單獨調整</span>':'')+'</div></div>'+lightBtn('oaOpen','','調整','height: 34px; font-size: 13px')+'</section>';
+  var so=shopOpt(),shHtml='<section style="background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><b style="font-size: 15px">工作室資料</b><div style="font-size: 14px; color: #735F50; margin-top: 2px">'+SHOP.map(function(x){var ok=(so[x[0]]||'').trim();return x[1]+(ok?' ✓':'<span style="color: #A8432F"> 還沒填</span>');}).join('・')+'</div></div>'+lightBtn('shopOpen','','填寫','height: 34px; font-size: 13px')+'</section>';
   return '<div class="scr">'+headerBlock('<h1 style="margin: 0; '+F.title+'; font-size: 30px; font-weight: 700">訊息</h1>','')+
-    '<div class="body" style="padding: 16px 14px 24px; display: flex; flex-direction: column; gap: 14px">'+odHtml+tmHtml+oaHtml+
+    '<div class="body" style="padding: 16px 14px 24px; display: flex; flex-direction: column; gap: 14px">'+odHtml+tmHtml+oaHtml+shHtml+
     '<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding: 0 4px"><span style="'+F.asap+'; font-size: 11px; letter-spacing: 0.18em; color: #735F50; font-weight: 600">訊息範本</span><span style="display: flex; gap: 6px">'+(ui.tplEdit?'<button type="button" data-act="tplNew" style="height: 30px; padding: 0 12px; border-radius: 99px; border: 1.5px dashed #CDB49B; background: transparent; color: #735F50; font-size: 13px">＋ 新範本</button>':'')+'<button type="button" data-act="tplMode" aria-pressed="'+!!ui.tplEdit+'" style="height: 30px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #A0623F; background: '+(ui.tplEdit?'#4A382E; color: #FFFCF7':'#FFFCF7; color: #4A382E')+'; font-size: 13px">'+(ui.tplEdit?'完成':'編輯範本')+'</button></span></div>'+
     '<section style="flex: none; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; overflow: hidden">'+tpl+'</section>'+
     '<p style="margin: 0 4px; font-size: 12px; color: #85705F; line-height: 1.6">範本裡的 {名字}{日期}{時間}{項目} 會在複製時換成那位客人的資料；{月}{開放日}{開放時間} 會換成月曆上正在看的那個月。</p>'+
@@ -722,6 +736,12 @@ function tplDialog(){
     '<textarea data-f="tBody" rows="12" style="'+box+'; margin-top: 8px; resize: vertical; -webkit-user-select: text; user-select: text">'+esc(x.body)+'</textarea>'+
     (i!=null?'<div style="display: flex; gap: 8px; margin-top: 10px">'+(DEFAULT_TPLS.some(function(d){return d.k===x.k;})?lightBtn('tplReset','','恢復預設','height: 34px; font-size: 13px'):'')+(x.old&&x.old.body!==x.body?lightBtn('tplOld','','換回上一版','height: 34px; font-size: 13px'):'')+lightBtn('tplDel','','刪除','height: 34px; font-size: 13px; color: #A8432F; border-color: #EBC2AE; margin-left: auto')+'</div>':''),
     dlgBtn('closeModal','取消')+dlgBtn('tplSave','儲存',true));
+}
+function shopDialog(){
+  var o=shopOpt();
+  return dlgShell('工作室資料','填一次就好。範本裡的 {地址} {匯款帳號} 複製時會自動帶入。',
+    SHOP.map(function(x,i){return '<label style="display: block'+(i?'; margin-top: 14px':'')+'">'+label(x[1])+'<textarea data-shop="'+x[0]+'" rows="2" placeholder="'+x[2]+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="width: 100%; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #4A382E; margin-top: 6px; resize: vertical; '+F.hand+'">'+esc(o[x[0]]||'')+'</textarea></label>';}).join(''),
+    dlgBtn('closeModal','取消')+dlgBtn('shopSave','儲存',true));
 }
 function oaDialog(){
   var o=ui.oa,box='height: 40px; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 0 8px; font-size: 16px; color: #4A382E; '+F.hand,opts='';
@@ -811,6 +831,7 @@ function paintModal(){
   else if(k==='tpl')html=tplDialog();
   else if(k==='pickCust')html=pickCustDialog();
   else if(k==='oa')html=oaDialog();
+  else if(k==='shop')html=shopDialog();
   else if(k==='ics')html=icsDialog();
   else if(k==='sync')html=syncDialog();
   else if(k==='syncAsk')html=syncAskDialog();
@@ -1684,9 +1705,9 @@ var handlers={
   closeModal:function(){closeModal();return 'none';},
   exportOpen:function(){openModal('export');return 'none';},
   copyRelease:function(el){var c=byId(el.dataset.id);copy(msgRelease(c),'釋出通知已複製，貼到 LINE 給 '+c.name);return 'none';},
-  copyRemind:function(el){var c=byId(el.dataset.id);copy(fillTpl(tplBody('remind'),c),'提醒已複製，貼到 LINE 給 '+c.name);c.remind=tomorrowStr();save();},
+  copyRemind:function(el){var c=byId(el.dataset.id);if(shopMiss(tplBody('remind')))return 'none';copy(fillTpl(tplBody('remind'),c),'提醒已複製，貼到 LINE 給 '+c.name);c.remind=tomorrowStr();save();},
   tplMode:function(){ui.tplEdit=!ui.tplEdit;},
-  tplCopy:function(el){var i=+el.dataset.id,x=S.tpls[i];if(hasCustTag(x.body)){openModal('pickCust',i);return 'none';}copy(fillTpl(x.body,null),x.name+' 已複製');return 'none';},
+  tplCopy:function(el){var i=+el.dataset.id,x=S.tpls[i];if(shopMiss(x.body))return 'none';if(hasCustTag(x.body)){openModal('pickCust',i);return 'none';}copy(fillTpl(x.body,null),x.name+' 已複製');return 'none';},
   tplCopyFor:function(el){var x=S.tpls[modalState.arg],c=byId(el.dataset.id);copy(fillTpl(x.body,c),x.name+' 已複製，貼到 LINE 給 '+c.name);closeModal();return 'none';},
   tplCopyBlank:function(){var x=S.tpls[modalState.arg];copy(fillTpl(x.body,null),x.name+' 已複製');closeModal();return 'none';},
   tplEdit:function(el){var i=+el.dataset.id;if(!ui.tplEdit){handlers.tplCopy(el);return 'none';}ui.tpl=clone(S.tpls[i]);openModal('tpl',i);return 'none';},
@@ -1695,6 +1716,8 @@ var handlers={
   tplSave:function(){var i=modalState.arg,x=ui.tpl;if(!x.name.trim()){toast('先取個名稱');return 'none';}x.name=x.name.trim();if(i==null)S.tpls.push(x);else{var was=S.tpls[i];if(was.body!==x.body)x.old={name:was.name,body:was.body};S.tpls[i]=x;}save();closeModal();render();toast('範本存好了');return 'none';},
   tplReset:function(){var x=ui.tpl;if(!confirm('把這則範本換回預設的字？按「儲存」才會真的換掉。'))return 'none';DEFAULT_TPLS.forEach(function(d){if(d.k===x.k){x.body=d.body;x.name=d.name;}});return 'modal';},
   tplOld:function(){var x=ui.tpl,o=x.old;x.body=o.body;x.name=o.name;return 'modal';},
+  shopOpen:function(){openModal('shop');return 'none';},
+  shopSave:function(){var o={};SHOP.forEach(function(x){o[x[0]]=dlg.querySelector('[data-shop="'+x[0]+'"]').value.trim();});S.shop=o;save();closeModal();render();toast('工作室資料存好了');return 'none';},
   oaOpen:function(){var o=openOpt();ui.oa={day:o.day,time:o.time,ex:clone(o.ex),m:S.month};openModal('oa');return 'none';},
   oaMonth:function(el){var p=ui.oa.m.split('-'),d=new Date(+p[0],+p[1]-1+(+el.dataset.v),1);ui.oa.m=d.getFullYear()+'-'+pad(d.getMonth()+1);return 'modal';},
   oaBack:function(){delete ui.oa.ex[ui.oa.m];return 'modal';},
