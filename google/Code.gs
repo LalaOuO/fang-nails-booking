@@ -1,5 +1,5 @@
 /**
- * FANG NAILS 預約小幫手：Google 試算表＋Google 日曆
+ * FANG NAILS 預約小幫手：Google 試算表＋Google 日曆＋雲端硬碟（背景圖）
  * 貼到試算表的「擴充功能 → Apps Script」，架設步驟看 google/README.md
  *
  * 不要把連線密碼寫在這個檔案裡。密碼由「第一次設定」自動產生，存在這份試算表的指令碼屬性。
@@ -11,8 +11,7 @@ var KINDS = [
   ['newPaid', '芬芳・新客已付訂', '#C98B8F'],
   ['remove', '芬芳・卸甲/保養', '#CDAE8B']
 ];
-var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）', SHEET_IMG = '圖片（請勿修改）';
-var IMAGES = ['bg', 'notice']; // 月曆背景、須知背景
+var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）', IMG_FOLDER = 'FANG NAILS 背景圖';
 var CHUNK = 40000, KEEP_BACKUPS = 14;
 
 function onOpen() {
@@ -30,7 +29,7 @@ function setup() {
   var p = PropertiesService.getScriptProperties();
   p.setProperty('SHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
   if (!p.getProperty('KEY')) p.setProperty('KEY', newKey_());
-  sheet_(SHEET_LIST); sheet_(SHEET_SYS).hideSheet(); sheet_(SHEET_BAK).hideSheet(); sheet_(SHEET_IMG).hideSheet();
+  sheet_(SHEET_LIST); sheet_(SHEET_SYS).hideSheet(); sheet_(SHEET_BAK).hideSheet(); folder_();
   KINDS.forEach(function (k) { calendar_(k[0]); });
   showKey();
 }
@@ -77,14 +76,7 @@ function doPost(e) {
     if (!lock.tryLock(25000)) return out_({ ok: false, error: 'busy' });
     var rev = +(p.getProperty('REV') || 0);
     var again = p.getProperty('RESTORED') === '1';
-    if (q.action === 'getImage' || q.action === 'putImage') {
-      var col = IMAGES.indexOf(q.name) + 1;
-      if (!col) return out_({ ok: false, error: 'data' });
-      if (q.action === 'getImage') return out_({ ok: true, hash: p.getProperty('IMG_' + q.name) || '', data: read_(col, SHEET_IMG) });
-      if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(q.data)) return out_({ ok: false, error: 'data' });
-      write_(col, q.data, SHEET_IMG); p.setProperty('IMG_' + q.name, String(q.hash));
-      return out_({ ok: true });
-    }
+    if (/^(get|put|del)Image$/.test(q.action)) return out_(image_(q));
     if (q.action === 'pull') return out_({ ok: true, rev: rev, again: again, data: rev && rev !== q.rev ? read_(1) : null });
     if (q.action !== 'push') return out_({ ok: false, error: 'action' });
     // 別台裝置先存過了：不覆蓋，把目前的資料還回去讓她選
@@ -119,12 +111,12 @@ function split_(text) {
   }
   return a;
 }
-function read_(col, name) {
-  var sh = sheet_(name || SHEET_SYS), n = sh.getLastRow(); if (!n) return '';
+function read_(col) {
+  var sh = sheet_(SHEET_SYS), n = sh.getLastRow(); if (!n) return '';
   return sh.getRange(1, col, n, 1).getValues().map(function (r) { return String(r[0]); }).join('');
 }
-function write_(col, text, name) {
-  var sh = sheet_(name || SHEET_SYS), parts = split_(text), n = Math.max(sh.getLastRow(), parts.length, 1), rows = [];
+function write_(col, text) {
+  var sh = sheet_(SHEET_SYS), parts = split_(text), n = Math.max(sh.getLastRow(), parts.length, 1), rows = [];
   for (var i = 0; i < n; i++) rows.push([parts[i] || '']);
   if (sh.getMaxRows() < n) sh.insertRowsAfter(sh.getMaxRows(), n - sh.getMaxRows());
   sh.getRange(1, col, n, 1).setValues(rows);
@@ -156,6 +148,26 @@ function writeList_(list) {
 }
 // 前面加 ' 讓試算表一律當文字，客人名字或備註就不會被當成公式
 function text_(v) { return v === '' || typeof v === 'number' ? v : "'" + v; }
+
+// ================= 背景圖（雲端硬碟） =================
+function folder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('IMG_FOLDER'), f = null;
+  if (id) try { f = DriveApp.getFolderById(id); if (f.isTrashed()) f = null; } catch (err) { f = null; }
+  if (!f) { f = DriveApp.createFolder(IMG_FOLDER); p.setProperty('IMG_FOLDER', f.getId()); }
+  return f;
+}
+/** 檔名是圖的指紋，同一張不會存兩次。刪掉的先進垃圾桶，還原備份後還拿得回來 */
+function image_(q) {
+  if (!/^[0-9a-z-]{5,60}$/.test(q.hash)) return { ok: false, error: 'data' };
+  var dir = folder_(), it = dir.getFilesByName(q.hash + '.jpg'), file = it.hasNext() ? it.next() : null, PRE = 'data:image/jpeg;base64,';
+  if (q.action === 'delImage') { if (file) file.setTrashed(true); return { ok: true }; }
+  if (file && file.isTrashed()) file.setTrashed(false);
+  if (q.action === 'getImage') return { ok: true, data: file ? PRE + Utilities.base64Encode(file.getBlob().getBytes()) : '' };
+  if (file) return { ok: true };
+  if (typeof q.data !== 'string' || q.data.indexOf(PRE) !== 0) return { ok: false, error: 'data' };
+  dir.createFile(Utilities.newBlob(Utilities.base64Decode(q.data.slice(PRE.length)), 'image/jpeg', q.hash + '.jpg'));
+  return { ok: true };
+}
 
 // ================= Google 日曆 =================
 function calendar_(kind) {

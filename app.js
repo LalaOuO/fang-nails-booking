@@ -274,26 +274,57 @@ function syncPayload(){var o={};Object.keys(S).forEach(function(k){if(k!=='month
 function syncHash(t){var a=5381,b=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0;}return t.length+'-'+a.toString(36)+b.toString(36);}
 function syncDirty(){return syncCfg&&syncHash(syncPayload())!==syncCfg.hash;}
 function syncSoon(){if(!syncReady||!syncCfg)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500);}
-// ---- 背景圖：S.img 記每張圖的指紋，跟著資料同步；圖本身另外傳，有換才傳 ----
-var SYNCIMG={bg:'fang-export-bg',notice:'fang-notice-bg'},imgBusy=false;
+// ---- 背景圖：S.img＝月曆、須知各用哪一張（圖的指紋），S.gallery＝「我的背景」的指紋和縮圖。
+// 原圖放雲端硬碟，這台只留正在用的兩張 ----
+var SYNCIMG={bg:'fang-export-bg',notice:'fang-notice-bg'},imgBusy=false,GAL_MAX=60;
 function imgLocal(n){try{return localStorage.getItem(SYNCIMG[n])||'';}catch(e){return '';}}
 function imgHash(n){var t=imgLocal(n);return t?syncHash(t):'';}
-function imgChanged(key){Object.keys(SYNCIMG).forEach(function(n){if(SYNCIMG[n]===key){if(!S.img)S.img={};S.img[n]=imgHash(n);}});save();}
+function imgSlot(key){return key===SYNCIMG.notice?'notice':'bg';}
+function imgChanged(key){var n=imgSlot(key);if(!S.img)S.img={};S.img[n]=imgHash(n);save();}
+function imgPut(n,t){try{if(t)localStorage.setItem(SYNCIMG[n],t);else localStorage.removeItem(SYNCIMG[n]);}catch(e){return false;}if(n==='bg')loadBg();else loadNoticeBg();return true;}
+// 這張還沒傳上雲端就換掉的話會不見，先問
+function imgSafe(n){
+  var h=imgHash(n);if(!syncCfg||!h||(syncCfg.up||{})[h]||imgHash(n==='bg'?'notice':'bg')===h)return true;
+  if(!confirm('現在這張背景還沒存到雲端，換掉就會不見。還是要換嗎？'))return false;
+  S.gallery=(S.gallery||[]).filter(function(x){return x.h!==h;});return true;
+}
+function galHas(h){return (S.gallery||[]).some(function(x){return x.h===h;});}
+function galAdd(url){
+  var h=syncHash(url);
+  return new Promise(function(done){
+    if(galHas(h)||(S.gallery||[]).length>=GAL_MAX){done();return;}
+    var im=new Image();im.onerror=function(){done();};im.onload=function(){
+      var cv=document.createElement('canvas'),w=90,k=w/im.width;cv.width=w;cv.height=Math.min(160,Math.max(1,Math.round(im.height*k)));
+      cv.getContext('2d').drawImage(im,0,0,w,im.height*k);
+      if(!galHas(h)){S.gallery=(S.gallery||[]).concat([{h:h,t:cv.toDataURL('image/jpeg',.6)}]);save();if(modalState&&(modalState.kind==='export'||modalState.kind==='notice'))paintModal();}
+      done();
+    };im.src=url;
+  });
+}
+function galleryHtml(n){
+  if(!syncCfg)return '<p style="font-size: 12px; color: #8C7F74; margin: 8px 0 0">連接 Google 試算表後，可以存很多張背景輪流換。</p>';
+  var g=S.gallery||[],cur=(S.img||{})[n],del=ui.galDel;
+  if(!g.length)return '';
+  return '<div style="display: flex; align-items: center; margin-top: 14px">'+label('我的背景')+'<span style="font-size: 12px; color: #8C7F74; margin-left: 8px">'+g.length+' / '+GAL_MAX+'</span><span style="margin-left: auto">'+linkBtn('galMode','',del?'完成':'刪除…','#75695F')+'</span></div>'+
+    '<div class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px">'+g.slice().reverse().map(function(x,i){
+      var on=x.h===cur,src=/^data:image\/jpeg;base64,/.test(x.t)?x.t:'';
+      return '<button type="button" data-act="'+(del?'galDel':'galPick')+'" data-id="'+esc(x.h)+'" data-v="'+n+'" aria-pressed="'+on+'" aria-label="'+(del?'刪除背景 ':'使用背景 ')+(i+1)+'" style="position: relative; flex: none; width: 60px; height: 84px; padding: 0; border-radius: 10px; overflow: hidden; border: '+(on?'2.5px solid #3F3833':'1px solid #E3D9CC')+'; background: #F3EEE6"><img alt="" src="'+esc(src)+'" style="width: 100%; height: 100%; object-fit: cover; display: block">'+(del?'<span style="position: absolute; inset: 0; background: rgba(162,86,76,.45); color: #FFFDF9; display: flex; align-items: center; justify-content: center">'+I.close+'</span>':'')+'</button>';}).join('')+'</div>';
+}
 function syncImages(){
   var cfg=syncCfg;if(!cfg||imgBusy||!S.img)return Promise.resolve();
-  imgBusy=true;var p=Promise.resolve();if(!cfg.img)cfg.img={};
+  imgBusy=true;var p=Promise.resolve();if(!cfg.up)cfg.up={};if(!cfg.full)cfg.full={};
   Object.keys(SYNCIMG).forEach(function(n){p=p.then(function(){
     var want=S.img[n]||'',have=imgHash(n);if(syncCfg!==cfg)return;
     if(want===have){
-      if(!want||cfg.img[n]===want)return;
-      return syncCall(cfg,{action:'putImage',name:n,hash:want,data:imgLocal(n)}).then(function(r){if(r.ok&&syncCfg===cfg){cfg.img[n]=want;syncStore();}});
+      if(!want||cfg.up[want])return;
+      var data=imgLocal(n);
+      return galAdd(data).then(function(){return syncCall(cfg,{action:'putImage',hash:want,data:data});}).then(function(r){if(r.ok&&syncCfg===cfg){cfg.up[want]=1;syncStore();}});
     }
-    var put=function(t){try{if(t)localStorage.setItem(SYNCIMG[n],t);else localStorage.removeItem(SYNCIMG[n]);}catch(e){cfg.img[n]='full:'+want;}if(n==='bg')loadBg();else loadNoticeBg();};
-    if(!want){put('');return;}
-    if(cfg.img[n]==='full:'+want)return;// 這台存不下，不要一直重抓
-    return syncCall(cfg,{action:'getImage',name:n}).then(function(r){
-      if(!r.ok||syncCfg!==cfg||S.img[n]!==want||syncHash(r.data||'')!==want||!/^data:image\/jpeg;base64,/.test(r.data))return;// 另一台還沒傳完，下次再拿
-      cfg.img[n]=want;put(r.data);syncStore();
+    if(!want){imgPut(n,'');return;}
+    if(cfg.full[n]===want)return;// 這台存不下，不要一直重抓
+    return syncCall(cfg,{action:'getImage',hash:want}).then(function(r){
+      if(!r.ok||syncCfg!==cfg||S.img[n]!==want||syncHash(r.data||'')!==want)return;// 另一台還沒傳完，下次再拿
+      cfg.up[want]=1;if(!imgPut(n,r.data))cfg.full[n]=want;syncStore();
     });
   });});
   var end=function(){imgBusy=false;};return p.then(end,end);
@@ -324,7 +355,7 @@ function syncApply(text,rev,again){
   if(!d||!Array.isArray(d.customers)){syncState='試算表裡的資料讀不出來，先保留這台的';return false;}
   try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
   d.month=S.month;
-  ['off','slot','types','typesV','colors','tpls','nextNo','img'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
+  ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
   S=d;U=[];syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
   ui.open=null;if(current)render();return true;
 }
@@ -686,7 +717,7 @@ function openModal(kind,arg){
 }
 var skipPop=false;
 function closeModal(instant){
-  if(!modalState)return;
+  if(!modalState)return;ui.galDel=false;
   // 從畫面關掉（不是返回手勢）時，把彈窗那一格歷史退掉；換彈窗（instant）時留著給下一個用
   if(instant!=='pop'&&instant!==true&&history.state&&history.state.m){skipPop=true;try{history.back();}catch(e){skipPop=false;}}
   modalState=null;mask.classList.remove('open');dlg.classList.remove('open');
@@ -711,8 +742,8 @@ function paintModal(){
   else if(k==='stat')html=statDialog(modalState.arg);
   else if(k==='types')html=typesDialog();
   else if(k==='colors')html=colorsDialog();
-  var sc=dlg.querySelector('.dlg-body'),top=sc?sc.scrollTop:0;
-  dlg.innerHTML=html;
+  var sc=dlg.querySelector('.dlg-body'),top=sc?sc.scrollTop:0,gal=dlg.querySelector('[data-gal]'),gx=gal?gal.scrollLeft:0;
+  dlg.innerHTML=html;gal=dlg.querySelector('[data-gal]');if(gal)gal.scrollLeft=gx;
   sc=dlg.querySelector('.dlg-body');if(sc)sc.scrollTop=top;
   initWheels(dlg);
   if(k==='export')drawExport();
@@ -787,7 +818,7 @@ function exportDialog(){
     '<div class="row" style="margin-top: 6px"><span style="font-size: 14px">隱藏已約時段<span style="display: block; font-size: 12px; color: #8C7F74">20 號更新版用：約走的時段不顯示</span></span><span style="margin-left: auto">'+sw('expHide','',o.hide!==false,'隱藏已約時段','sage')+'</span></div>'+
     '<div class="row"><span style="font-size: 14px">標上「更新於 今天日期」</span><span style="margin-left: auto">'+sw('expUpd','',!!o.upd,'標上更新日期','rose')+'</span></div>'+
     '<div class="row"><span style="font-size: 14px">加上「尚未開放」浮水印</span><span style="margin-left: auto">'+sw('expWm','',o.wm,'尚未開放浮水印','rose')+'</span></div>'+
-    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="bgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(bgImg?lightBtn('bgClear','','移除背景','height: 36px; font-size: 13px'):'')+'</div>'+
+    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="bgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(bgImg||imgLocal('bg')?lightBtn('bgClear','','不用背景','height: 36px; font-size: 13px'):'')+'</div>'+galleryHtml('bg')+
     '<p style="font-size: 12px; color: #8C7F74; margin: 10px 0 0">按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
     dlgBtn('closeModal','取消')+dlgBtn('expSave','存圖片',true));
 }
@@ -870,12 +901,12 @@ function saveCanvas(id,name,title){
   },'image/png');
 }
 function readBg(file,key,setImg){
-  if(!file)return;key=key||BGKEY;setImg=setImg||function(im){bgImg=im;};
+  if(!file)return;key=key||BGKEY;if(!imgSafe(imgSlot(key)))return;setImg=setImg||function(im){bgImg=im;};
   var fr=new FileReader();
   fr.onload=function(){var im=new Image();im.onload=function(){
     var max=1350,sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
     cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var url=cv.toDataURL('image/jpeg',.85);
-    try{localStorage.setItem(key,url);imgChanged(key);}catch(e){toast('圖片太大存不進去，這次先用著');}
+    try{localStorage.setItem(key,url);if(syncCfg){if((S.gallery||[]).length>=GAL_MAX)toast('我的背景滿了，這張先用著，不會存進去');galAdd(url);}imgChanged(key);}catch(e){toast('圖片太大存不進去，這次先用著');}
     var im2=new Image();im2.onload=function(){setImg(im2);paintModal();};im2.src=url;
   };im.onerror=function(){toast('讀不到這張圖');};im.src=fr.result;};
   fr.readAsDataURL(file);
@@ -904,7 +935,7 @@ function noticeDialog(){
     '<label style="display: block; margin-top: 12px">'+label('標題')+'<input data-f="nTitle" value="'+esc(o.title)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('須知（一行一條）')+'<textarea data-f="nItems" rows="9" style="'+box+'">'+esc(o.items)+'</textarea></label>'+
     '<label style="display: block; margin-top: 12px">'+label('分隔線下面的公告')+'<textarea data-f="nFoot" rows="3" style="'+box+'">'+esc(o.foot)+'</textarea></label>'+
-    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="nBgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(noticeBg?lightBtn('noticeBgClear','','移除背景','height: 36px; font-size: 13px'):'')+lightBtn('noticeReset','','恢復預設文字','height: 36px; font-size: 13px')+'</div>'+
+    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="nBgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(noticeBg||imgLocal('notice')?lightBtn('noticeBgClear','','不用背景','height: 36px; font-size: 13px'):'')+lightBtn('noticeReset','','恢復預設文字','height: 36px; font-size: 13px')+'</div>'+galleryHtml('notice')+
     '<p style="font-size: 12px; color: #8C7F74; margin: 10px 0 0">按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
     dlgBtn('closeModal','取消')+dlgBtn('noticeSave','存圖片',true));
 }
@@ -1201,11 +1232,11 @@ var handlers={
   noticeOpen:function(){openModal('notice');return 'none';},
   noticeSave:function(){saveCanvas('notice-canvas','FANG-NAILS-預約須知.png','FANG NAILS 預約須知');return 'none';},
   noticeTheme:function(el){noticeOpt().theme=el.dataset.v;save();return 'modal';},
-  noticeBgClear:function(){try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;imgChanged(NBGKEY);paintModal();return 'none';},
+  noticeBgClear:function(){if(!imgSafe('notice'))return 'none';try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;imgChanged(NBGKEY);paintModal();return 'none';},
   noticeReset:function(){if(!confirm('把須知文字換回預設？'))return 'none';var th=noticeOpt().theme;S.notice=clone(NOTICE_DEFAULT);S.notice.theme=th;save();return 'modal';},
   expSave:function(){exportSave();return 'none';},
   expTheme:function(el){expOpt().theme=el.dataset.v;save();return 'modal';},
-  bgClear:function(){try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;imgChanged(BGKEY);paintModal();return 'none';},
+  bgClear:function(){if(!imgSafe('bg'))return 'none';try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;imgChanged(BGKEY);paintModal();return 'none';},
   statOpen:function(el){openModal('stat',el.dataset.v);return 'none';},
   statTab:function(el){ui.statTab=el.dataset.v;},
   typesOpen:function(){openModal('types');return 'none';},
@@ -1221,6 +1252,24 @@ var handlers={
     if(!k){toast('還沒填連線密碼');return 'none';}
     var cfg={url:u,key:k,rev:0,hash:''};toast('連線中…');
     syncCall(cfg,{action:'pull',rev:0}).then(function(r){if(!r.ok){toast(syncErrText(r));return;}syncCfg=cfg;syncHeld=null;syncState='';syncStore();if(modalState&&modalState.kind==='sync')paintModal();toast('連上了');syncNow();});
+    return 'none';},
+  galMode:function(){ui.galDel=!ui.galDel;return 'modal';},
+  galPick:function(el){
+    var h=el.dataset.id,n=el.dataset.v,o=n==='bg'?'notice':'bg',cfg=syncCfg;if((S.img||{})[n]===h&&imgHash(n)===h||!imgSafe(n))return 'none';
+    var use=function(t){if(!imgPut(n,t)){toast('手機空間不夠，放不下這張');return;}imgChanged(SYNCIMG[n]);if(modalState)paintModal();};
+    if(imgHash(o)===h){use(imgLocal(o));return 'none';}
+    toast('下載中…');syncCall(cfg,{action:'getImage',hash:h}).then(function(r){
+      if(syncCfg!==cfg)return;if(!r.ok){toast(syncErrText(r));return;}
+      if(syncHash(r.data||'')!==h){toast('雲端還沒有這張，等另一台傳完再試');return;}
+      cfg.up=cfg.up||{};cfg.up[h]=1;syncStore();use(r.data);});
+    return 'none';},
+  galDel:function(el){
+    var h=el.dataset.id,cfg=syncCfg,used=Object.keys(SYNCIMG).filter(function(n){return (S.img||{})[n]===h;});
+    if(!confirm(used.length?'這張正在使用，刪掉後會變回預設底色。要刪嗎？':'刪掉這張背景？'))return 'none';
+    syncCall(cfg,{action:'delImage',hash:h}).then(function(r){
+      if(syncCfg!==cfg)return;if(!r.ok){toast(syncErrText(r));return;}
+      if(cfg.up)delete cfg.up[h];syncStore();S.gallery=(S.gallery||[]).filter(function(x){return x.h!==h;});
+      used.forEach(function(n){imgPut(n,'');S.img[n]='';});save();if(modalState)paintModal();toast('刪掉了');});
     return 'none';},
   syncGo:function(){syncNow();return 'none';},
   syncCode:function(){copy(syncCfg.url+'#'+syncCfg.key,'連線碼已複製，只傳給自己的裝置');return 'none';},
