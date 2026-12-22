@@ -11,7 +11,8 @@ var KINDS = [
   ['newPaid', '芬芳・新客已付訂', '#C98B8F'],
   ['remove', '芬芳・卸甲/保養', '#CDAE8B']
 ];
-var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）';
+var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）', SHEET_IMG = '圖片（請勿修改）';
+var IMAGES = ['bg', 'notice']; // 月曆背景、須知背景
 var CHUNK = 40000, KEEP_BACKUPS = 14;
 
 function onOpen() {
@@ -19,6 +20,7 @@ function onOpen() {
     .addItem('1. 第一次設定', 'setup')
     .addItem('2. 顯示連線密碼', 'showKey')
     .addSeparator()
+    .addItem('還原備份…', 'restore')
     .addItem('換一組連線密碼', 'resetKey')
     .addToUi();
 }
@@ -28,7 +30,7 @@ function setup() {
   var p = PropertiesService.getScriptProperties();
   p.setProperty('SHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
   if (!p.getProperty('KEY')) p.setProperty('KEY', newKey_());
-  sheet_(SHEET_LIST); sheet_(SHEET_SYS).hideSheet(); sheet_(SHEET_BAK).hideSheet();
+  sheet_(SHEET_LIST); sheet_(SHEET_SYS).hideSheet(); sheet_(SHEET_BAK).hideSheet(); sheet_(SHEET_IMG).hideSheet();
   KINDS.forEach(function (k) { calendar_(k[0]); });
   showKey();
 }
@@ -42,6 +44,27 @@ function resetKey() {
   PropertiesService.getScriptProperties().setProperty('KEY', newKey_());
   showKey();
 }
+/** 選一份備份蓋回去。還原前會先把目前的資料也備份一份 */
+function restore() {
+  var ui = SpreadsheetApp.getUi(), sh = sheet_(SHEET_BAK), n = sh.getLastRow();
+  if (!n) { ui.alert('還沒有備份'); return; }
+  var names = sh.getRange(1, 1, n, 1).getValues().map(function (r, i) { return (i + 1) + '. ' + r[0]; });
+  var a = ui.prompt('要還原哪一份？輸入前面的號碼', names.join('\n'), ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var i = parseInt(a.getResponseText(), 10);
+  if (!(i >= 1 && i <= n)) { ui.alert('沒有這個號碼'); return; }
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var text = sh.getRange(i, 2, 1, Math.max(sh.getLastColumn() - 1, 1)).getValues()[0].join('');
+    JSON.parse(text); // 壞掉的備份不要蓋上去
+    backup_(true);
+    write_(1, text);
+    var p = PropertiesService.getScriptProperties();
+    p.setProperty('REV', String(+(p.getProperty('REV') || 0) + 1));
+    p.setProperty('RESTORED', '1'); // 小幫手拿到後會再送一次，日曆才會跟著改
+  } finally { lock.releaseLock(); }
+  ui.alert('還原好了。打開小幫手，按「立即同步」就會換成這份資料。');
+}
 function newKey_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 
 // ================= 網址收到的請求 =================
@@ -53,15 +76,24 @@ function doPost(e) {
     if (!key || q.key !== key) return out_({ ok: false, error: 'key' });
     if (!lock.tryLock(25000)) return out_({ ok: false, error: 'busy' });
     var rev = +(p.getProperty('REV') || 0);
-    if (q.action === 'pull') return out_({ ok: true, rev: rev, data: rev && rev !== q.rev ? read_(1) : null });
+    var again = p.getProperty('RESTORED') === '1';
+    if (q.action === 'getImage' || q.action === 'putImage') {
+      var col = IMAGES.indexOf(q.name) + 1;
+      if (!col) return out_({ ok: false, error: 'data' });
+      if (q.action === 'getImage') return out_({ ok: true, hash: p.getProperty('IMG_' + q.name) || '', data: read_(col, SHEET_IMG) });
+      if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(q.data)) return out_({ ok: false, error: 'data' });
+      write_(col, q.data, SHEET_IMG); p.setProperty('IMG_' + q.name, String(q.hash));
+      return out_({ ok: true });
+    }
+    if (q.action === 'pull') return out_({ ok: true, rev: rev, again: again, data: rev && rev !== q.rev ? read_(1) : null });
     if (q.action !== 'push') return out_({ ok: false, error: 'action' });
     // 別台裝置先存過了：不覆蓋，把目前的資料還回去讓她選
-    if (q.base !== rev) return out_({ ok: false, error: 'conflict', rev: rev, data: read_(1) });
+    if (q.base !== rev) return out_({ ok: false, error: 'conflict', rev: rev, again: again, data: read_(1) });
     var data = JSON.parse(q.data);
     if (!data || !Array.isArray(data.customers) || !Array.isArray(q.events)) return out_({ ok: false, error: 'data' });
     if (rev) backup_();
     write_(1, q.data);
-    p.setProperty('REV', String(++rev));
+    p.setProperty('REV', String(++rev)); p.setProperty('RESTORED', '');
     var warn = [];
     try { writeList_(data.customers); } catch (err) { warn.push('預約表：' + err.message); }
     try { syncCalendars_(q.events); } catch (err) { warn.push('日曆：' + err.message); }
@@ -87,21 +119,21 @@ function split_(text) {
   }
   return a;
 }
-function read_(col) {
-  var sh = sheet_(SHEET_SYS), n = sh.getLastRow(); if (!n) return '';
+function read_(col, name) {
+  var sh = sheet_(name || SHEET_SYS), n = sh.getLastRow(); if (!n) return '';
   return sh.getRange(1, col, n, 1).getValues().map(function (r) { return String(r[0]); }).join('');
 }
-function write_(col, text) {
-  var sh = sheet_(SHEET_SYS), parts = split_(text), n = Math.max(sh.getLastRow(), parts.length, 1), rows = [];
+function write_(col, text, name) {
+  var sh = sheet_(name || SHEET_SYS), parts = split_(text), n = Math.max(sh.getLastRow(), parts.length, 1), rows = [];
   for (var i = 0; i < n; i++) rows.push([parts[i] || '']);
   if (sh.getMaxRows() < n) sh.insertRowsAfter(sh.getMaxRows(), n - sh.getMaxRows());
   sh.getRange(1, col, n, 1).setValues(rows);
 }
-/** 每天第一次存檔前，先留一份前一版，最多留 14 天 */
-function backup_() {
-  var sh = sheet_(SHEET_BAK), today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), n = sh.getLastRow();
-  if (n && String(sh.getRange(n, 1).getValue()) === today) return;
-  sh.appendRow(["'" + today].concat(split_(read_(1))));
+/** 每天第一次存檔前，先留一份前一版，最多留 14 份。force：還原前一定留 */
+function backup_(force) {
+  var sh = sheet_(SHEET_BAK), today = Utilities.formatDate(new Date(), 'Asia/Taipei', force ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd'), n = sh.getLastRow();
+  if (!force && n && String(sh.getRange(n, 1).getValue()).slice(0, 10) === today) return;
+  sh.appendRow(["'" + today + (force ? '（還原前）' : '')].concat(split_(read_(1))));
   if (n + 1 > KEEP_BACKUPS) sh.deleteRows(1, n + 1 - KEEP_BACKUPS);
 }
 /** 給人看的表。在這裡改不會回到小幫手 */

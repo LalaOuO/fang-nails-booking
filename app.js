@@ -274,6 +274,30 @@ function syncPayload(){var o={};Object.keys(S).forEach(function(k){if(k!=='month
 function syncHash(t){var a=5381,b=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0;}return t.length+'-'+a.toString(36)+b.toString(36);}
 function syncDirty(){return syncCfg&&syncHash(syncPayload())!==syncCfg.hash;}
 function syncSoon(){if(!syncReady||!syncCfg)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500);}
+// ---- 背景圖：S.img 記每張圖的指紋，跟著資料同步；圖本身另外傳，有換才傳 ----
+var SYNCIMG={bg:'fang-export-bg',notice:'fang-notice-bg'},imgBusy=false;
+function imgLocal(n){try{return localStorage.getItem(SYNCIMG[n])||'';}catch(e){return '';}}
+function imgHash(n){var t=imgLocal(n);return t?syncHash(t):'';}
+function imgChanged(key){Object.keys(SYNCIMG).forEach(function(n){if(SYNCIMG[n]===key){if(!S.img)S.img={};S.img[n]=imgHash(n);}});save();}
+function syncImages(){
+  var cfg=syncCfg;if(!cfg||imgBusy||!S.img)return Promise.resolve();
+  imgBusy=true;var p=Promise.resolve();if(!cfg.img)cfg.img={};
+  Object.keys(SYNCIMG).forEach(function(n){p=p.then(function(){
+    var want=S.img[n]||'',have=imgHash(n);if(syncCfg!==cfg)return;
+    if(want===have){
+      if(!want||cfg.img[n]===want)return;
+      return syncCall(cfg,{action:'putImage',name:n,hash:want,data:imgLocal(n)}).then(function(r){if(r.ok&&syncCfg===cfg){cfg.img[n]=want;syncStore();}});
+    }
+    var put=function(t){try{if(t)localStorage.setItem(SYNCIMG[n],t);else localStorage.removeItem(SYNCIMG[n]);}catch(e){cfg.img[n]='full:'+want;}if(n==='bg')loadBg();else loadNoticeBg();};
+    if(!want){put('');return;}
+    if(cfg.img[n]==='full:'+want)return;// 這台存不下，不要一直重抓
+    return syncCall(cfg,{action:'getImage',name:n}).then(function(r){
+      if(!r.ok||syncCfg!==cfg||S.img[n]!==want||syncHash(r.data||'')!==want||!/^data:image\/jpeg;base64,/.test(r.data))return;// 另一台還沒傳完，下次再拿
+      cfg.img[n]=want;put(r.data);syncStore();
+    });
+  });});
+  var end=function(){imgBusy=false;};return p.then(end,end);
+}
 function custDesc(c){return '服務：'+services(c,'、')+'\n客人：'+(c.isNew?'新客':'舊客')+(c.isNew?'（訂金'+(c.paid?'已收':'未收')+'）':'')+'\n預計：'+(durMin(c)/60)+' 小時'+(c.note?'\n備註：'+c.note:'');}
 function syncEvents(){
   return S.customers.filter(function(c){return c.a&&c.st!=='todo';}).map(function(c){
@@ -295,13 +319,13 @@ function syncPaint(){
   if(modalState&&modalState.kind==='sync'&&syncCfg){var dt=dlg.querySelector('details'),op=dt&&dt.open;paintModal();dt=dlg.querySelector('details');if(op&&dt)dt.open=true;}
   if(current==='stats'&&!modalState)render();
 }
-function syncApply(text,rev){
+function syncApply(text,rev,again){
   var d;try{d=JSON.parse(text);}catch(e){d=null;}
   if(!d||!Array.isArray(d.customers)){syncState='試算表裡的資料讀不出來，先保留這台的';return false;}
   try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
   d.month=S.month;
-  ['off','slot','types','typesV','colors','tpls','nextNo'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
-  S=d;U=[];syncCfg.rev=rev;syncCfg.hash=syncHash(text);syncCfg.at=Date.now();syncStore();save();
+  ['off','slot','types','typesV','colors','tpls','nextNo','img'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
+  S=d;U=[];syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
   ui.open=null;if(current)render();return true;
 }
 // 正在新增客人或開著彈窗時不換資料，免得打到一半不見
@@ -320,13 +344,13 @@ function syncNow(){
       if(!r.data){if(!r.rev)cfg.rev=0;cfg.at=Date.now();syncStore();if(syncDirty())syncSoon();}
       else if(syncDirty()&&(cfg.hash||S.customers.length))syncAsk(r);
       else if(cfg.hash&&!syncIdle())syncHeld=null;// 等有空再拿
-      else syncApply(r.data,r.rev);
+      else syncApply(r.data,r.rev,r.again);
     }else{syncState=syncErrText(r);if(r.error==='busy')syncT=setTimeout(syncNow,8000);}
-    syncPaint();
+    syncPaint();if(r.ok&&!syncHeld&&!syncDirty())syncImages();
   });
 }
 // 兩台都改過：讓她選要留哪一份
-function syncAsk(r){syncHeld={data:r.data,rev:r.rev};syncTryAsk();}
+function syncAsk(r){syncHeld={data:r.data,rev:r.rev,again:r.again};syncTryAsk();}
 function syncTryAsk(){if(syncHeld&&(syncIdle()||(modalState&&modalState.kind==='sync'))){if(modalState)closeModal(true);openModal('syncAsk');}}
 function syncTick(){if(!syncCfg)return;if(syncHeld)syncTryAsk();else if(document.visibilityState!=='hidden')syncNow();}
 function syncAgo(){if(!syncCfg||!syncCfg.at)return '還沒同步過';var m=Math.floor((Date.now()-syncCfg.at)/60000);return m<1?'剛剛同步過':m<60?m+' 分鐘前同步':m<1440?Math.floor(m/60)+' 小時前同步':Math.floor(m/1440)+' 天前同步';}
@@ -851,14 +875,15 @@ function readBg(file,key,setImg){
   fr.onload=function(){var im=new Image();im.onload=function(){
     var max=1350,sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
     cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var url=cv.toDataURL('image/jpeg',.85);
-    try{localStorage.setItem(key,url);}catch(e){toast('圖片太大存不進去，這次先用著');}
+    try{localStorage.setItem(key,url);imgChanged(key);}catch(e){toast('圖片太大存不進去，這次先用著');}
     var im2=new Image();im2.onload=function(){setImg(im2);paintModal();};im2.src=url;
   };im.onerror=function(){toast('讀不到這張圖');};im.src=fr.result;};
   fr.readAsDataURL(file);
 }
 // ---- 預約須知圖 ----
 var NBGKEY='fang-notice-bg',noticeBg=null;
-(function(){var u=null;try{u=localStorage.getItem(NBGKEY);}catch(e){}if(!u)return;var im=new Image();im.onload=function(){noticeBg=im;if(modalState&&modalState.kind==='notice')drawNotice();};im.src=u;})();
+function loadNoticeBg(){var u=null;try{u=localStorage.getItem(NBGKEY);}catch(e){}if(!u){noticeBg=null;return;}var im=new Image();im.onload=function(){noticeBg=im;if(modalState&&modalState.kind==='notice')drawNotice();};im.src=u;}
+loadNoticeBg();
 var NOTICE_DEFAULT={theme:'pink',title:'年前預約須知',
   items:'**12/20 晚上8:00** 開放年前預約\n'+
     '年前時段 **1/16～2/3** 預約需先付定金（當天現場折抵）『單項目$500 | 手+足$1000 | 10指全延再+$500』__定金請於24小時內完成匯款，並回傳末五碼__。確認收到定金後才算完成預約，逾時未匯款恕不保留時段\n'+
@@ -1176,11 +1201,11 @@ var handlers={
   noticeOpen:function(){openModal('notice');return 'none';},
   noticeSave:function(){saveCanvas('notice-canvas','FANG-NAILS-預約須知.png','FANG NAILS 預約須知');return 'none';},
   noticeTheme:function(el){noticeOpt().theme=el.dataset.v;save();return 'modal';},
-  noticeBgClear:function(){try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;paintModal();return 'none';},
+  noticeBgClear:function(){try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;imgChanged(NBGKEY);paintModal();return 'none';},
   noticeReset:function(){if(!confirm('把須知文字換回預設？'))return 'none';var th=noticeOpt().theme;S.notice=clone(NOTICE_DEFAULT);S.notice.theme=th;save();return 'modal';},
   expSave:function(){exportSave();return 'none';},
   expTheme:function(el){expOpt().theme=el.dataset.v;save();return 'modal';},
-  bgClear:function(){try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;paintModal();return 'none';},
+  bgClear:function(){try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;imgChanged(BGKEY);paintModal();return 'none';},
   statOpen:function(el){openModal('stat',el.dataset.v);return 'none';},
   statTab:function(el){ui.statTab=el.dataset.v;},
   typesOpen:function(){openModal('types');return 'none';},
@@ -1201,7 +1226,7 @@ var handlers={
   syncCode:function(){copy(syncCfg.url+'#'+syncCfg.key,'連線碼已複製，只傳給自己的裝置');return 'none';},
   syncOff:function(){if(!confirm('中斷連線？這台的資料會留著，但不再同步。'))return 'none';clearTimeout(syncT);syncCfg=null;syncHeld=null;syncState='';syncStore();return 'modal';},
   syncMine:function(){syncCfg.rev=syncHeld.rev;syncCfg.checked=true;syncCfg.hash='';syncHeld=null;syncStore();closeModal();syncNow();return 'none';},
-  syncTheirs:function(){var h=syncHeld;syncHeld=null;closeModal();if(syncApply(h.data,h.rev))toast('已換成試算表的資料');return 'none';},
+  syncTheirs:function(){var h=syncHeld;syncHeld=null;closeModal();if(syncApply(h.data,h.rev,h.again))toast('已換成試算表的資料');return 'none';},
   icsKind:function(el){var l=icsGroups()[el.dataset.id].todo.sort(byTime);openIcs(l,'fang-'+el.dataset.id+'.ics');paintModal();render();toast('加入時選「'+calName(el.dataset.id)+'」');return 'none';},
   icsKindAll:function(el){var l=icsGroups()[el.dataset.id].all.sort(byTime);openIcs(l,'fang-'+el.dataset.id+'.ics');paintModal();toast('加入時選「'+calName(el.dataset.id)+'」');return 'none';},
   calSetupDone:function(){S.calSetup=true;save();return 'modal';},
@@ -1310,6 +1335,8 @@ setInterval(function(){if((current==='list'&&ui.tab==='wait'&&!ui.open||current=
 ui.draft=blankDraft();
 try{history.replaceState({p:'list'},'');}catch(e){}
 go('list',true);
+// 這版以前就放好的背景圖，補上指紋才會一起備份
+if(!S.img){S.img={};Object.keys(SYNCIMG).forEach(function(n){S.img[n]=imgHash(n);});save();}
 syncReady=true;syncTick();setInterval(syncTick,60000);
 window.addEventListener('online',syncTick);document.addEventListener('visibilitychange',syncTick);
 window.addEventListener('popstate',function(e){
