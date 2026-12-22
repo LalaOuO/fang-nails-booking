@@ -101,18 +101,37 @@ details summary{cursor:pointer}
 .static nav[aria-label="主選單"] a{height:48px}
 .logo{display:inline-block;touch-action:pan-y}
 .lt{display:inline-block;white-space:pre}
-.lt.hop{animation:letterhop .5s cubic-bezier(.34,1.56,.64,1)}
-@keyframes letterhop{0%{transform:none}30%{transform:translateY(-35%) scale(1.12);color:var(--rose)}100%{transform:none}}
+.lt.hop{animation:letterhop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes letterhop{0%{transform:none}30%{transform:translateY(-60%) scale(1.4);color:var(--rose)}100%{transform:none}}
 .ptr{position:absolute;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:var(--paper);box-shadow:0 4px 12px -4px rgba(110,70,40,.4);display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none;transition:transform .5s cubic-bezier(.215,.61,.355,1),opacity .4s ease}
 .ptr i{display:flex}
 .ptr.load i{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{rotate:360deg}}
+.tcard{position:relative;margin:12px 12px 2px;padding:14px 16px 13px;background:var(--paper);border:1px solid #EEE2D3;border-radius:22px;box-shadow:0 10px 22px -16px rgba(110,70,40,.7)}
+.tcard h2{margin:0;font-family:'Fang Hand','Chiron GoRound TC',sans-serif;font-size:27px;line-height:1.25;font-weight:400}
+.tcard .d{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.tcard .art{position:absolute;right:16px;top:9px;line-height:0}
+.tcard .who{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.tcard .who button{flex:1 1 44%;min-width:0;height:42px;padding:0 11px;border:0;border-radius:13px;background:#F8EEE1;color:var(--ink);display:flex;align-items:center;gap:8px;font:inherit;font-size:15px}
+.tcard .who b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcard .who i{flex:none;font-style:normal;font-size:12px;background:#E8E6D3;color:#636039;border-radius:9px;padding:1px 7px}
+.tcard .ln{display:flex;gap:8px;margin-top:10px}
+.tcard .ln a{font-size:13px;font-weight:700;color:#8F5433;text-decoration:none;border:1.5px solid #E2CDB5;border-radius:99px;padding:5px 12px}
+#splash{position:fixed;inset:0;z-index:60;overflow:hidden;background:#DDB996;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:40px;box-sizing:border-box;color:var(--ink);transition:opacity .35s ease}
+#splash.bye{opacity:0;pointer-events:none}
+#splash:before,#splash:after{content:"";position:absolute;border-radius:50%}
+#splash:before{width:560px;height:500px;right:-290px;top:-230px;background:#D3A17C}
+#splash:after{width:450px;height:410px;left:-210px;bottom:-140px;background:#EAD3BB}
+#splash>*{position:relative;z-index:1}
+#splash h1{margin:18px 0 0;font:400 42px 'Fang Hand','Chiron GoRound TC',sans-serif;letter-spacing:.06em}
+#splash p{margin:10px 0 0;font:400 21px 'Fang Hand','Chiron GoRound TC',sans-serif;color:#7D4A2E}
 article.glow{animation:glow 1.6s ease-out}
 @keyframes glow{0%,25%{background-color:#F5E3CE;border-color:var(--honey)}100%{background-color:#FFFFFF}}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="img" aria-label="FANG NAILS 預約小幫手"><svg aria-hidden="true" width="270" height="270" viewBox="60 60 392 392"><path d="M92 268C80 150 190 72 304 96s170 128 128 232-142 126-222 110S102 372 92 268Z" fill="#F3E4D1"/><path d="M352 268C350 210 362 164 388 124" stroke="#7F784F" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#7F784F"><path d="M354 236c-34-2-50-20-52-48 32 0 52 18 52 48ZM360 200c32 0 50-16 56-44-32-2-54 14-56 44ZM374 156c-26-8-34-26-30-50 24 8 36 24 30 50ZM353 268c28 2 48-10 58-32-28-6-48 6-58 32Z"/></g><rect x="196" y="112" width="88" height="136" rx="30" fill="#A0623F"/><rect x="212" y="236" width="56" height="30" fill="#7D4A2E"/><rect x="140" y="252" width="200" height="172" rx="56" fill="#FFFAF2"/><path d="M140 330c34-18 66 14 100 0s66-14 100 0v38a56 56 0 0 1-56 56h-88a56 56 0 0 1-56-56Z" fill="#C98058"/><g fill="#4A382E"><circle cx="208" cy="318" r="9"/><circle cx="272" cy="318" r="9"/></g><path d="M224 338a20 20 0 0 0 32 0" stroke="#4A382E" stroke-width="8" fill="none" stroke-linecap="round"/></svg><h1 aria-hidden="true"><span class="lt hop" style="animation-delay:250ms">F</span><span class="lt hop" style="animation-delay:320ms">A</span><span class="lt hop" style="animation-delay:390ms">N</span><span class="lt hop" style="animation-delay:460ms">G</span><span class="lt"> </span><span class="lt hop" style="animation-delay:600ms">N</span><span class="lt hop" style="animation-delay:670ms">A</span><span class="lt hop" style="animation-delay:740ms">I</span><span class="lt hop" style="animation-delay:810ms">L</span><span class="lt hop" style="animation-delay:880ms">S</span></h1><p aria-hidden="true">預約小幫手</p></div>
 <div id="stage"><div id="frame">
 <section class="screen" id="s-list" aria-label="名單" hidden></section>
 <section class="screen" id="s-entry" aria-label="新增客人" hidden></section>
@@ -123,6 +142,6 @@ article.glow{animation:glow 1.6s ease-out}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1798900001"></script>
+<script src="app.js?v=1799000001"></script>
 </body>
 </html>
