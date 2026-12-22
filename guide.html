@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小幫手使用說明書</title>
+<meta name="theme-color" content="#F1EBE0">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wght@300..700&family=Chiron+GoRound+TC:wght@400..700&display=swap">
+<link rel="stylesheet" href="fonts/fang-hand.css?v=1">
+<style>
+:root{--accent:#A0623F;--ink:#4A382E;--paper:#FFFCF7;--cream:#F1EBE0;--muted:#735F50;--line:#D9C0A6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.75 'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(241,235,224,.94);border-bottom:1px solid #E2CDB5}
+.top a{color:var(--accent);text-decoration:none;font-weight:600;font-size:16px;padding:6px 0}
+main{max-width:660px;margin:0 auto;padding:26px 20px calc(60px + env(safe-area-inset-bottom))}
+h1,h2{font-family:'Fang Hand','Chiron GoRound TC',sans-serif;font-weight:700;line-height:1.3;text-wrap:balance}
+h1{font-size:36px;margin:0 0 6px}
+h2{font-size:27px;margin:0 0 6px;scroll-margin-top:76px}
+h3{font-size:18px;margin:24px 0 4px}
+p{margin:8px 0}
+section{margin-top:46px;padding-top:34px;border-top:1.5px dashed var(--line)}
+ol,ul{padding-left:1.4em;margin:8px 0}li{margin:6px 0}li::marker{color:var(--accent);font-weight:700}
+.toc{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.toc li{margin:0}.toc a{display:block;padding:11px 14px;background:var(--paper);border:1px solid #E2CDB5;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+.shot{display:block;width:min(280px,78%);height:auto;margin:18px auto 20px;border-radius:26px;border:6px solid var(--paper);box-shadow:0 14px 28px -16px rgba(60,48,38,.55)}
+.k{display:inline-block;padding:0 9px;border-radius:8px;background:var(--accent);color:var(--paper);font-weight:600;font-size:.88em;line-height:1.7}
+.tip{margin:16px 0;padding:12px 16px;border-radius:12px;background:#F9EDDE}
+.tip.warn{background:#FBE9E1;color:#7E2F1F}
+mark{background:linear-gradient(transparent 58%,rgba(226,178,134,.75) 58% 92%,transparent 92%);color:inherit}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--paper);border-radius:12px;overflow:hidden}
+td,th{padding:10px 14px;text-align:left;vertical-align:top;border-top:1px solid #EEE2D3}tr:first-child>*{border-top:0}
+th{width:36%;font-weight:600}
+.btn{display:block;text-align:center;padding:13px;border-radius:14px;background:var(--accent);color:var(--paper);text-decoration:none;font-weight:700;margin:14px 0}
+details{border-top:1px solid #E2CDB5;padding:4px 0}details:last-of-type{border-bottom:1px solid #E2CDB5}
+summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
+</style>
+</head>
+<body>
+<div class="top"><a href="./">‹ 回小幫手</a><a href="#toc">目錄</a></div>
+<main>
+<h1>小幫手使用說明書</h1>
+<p>貼上客人的 LINE 訊息，小幫手會幫你排時間、寫回覆、記在月曆上。</p>
+<a class="btn" href="./?demo">用假資料練習看看</a>
+<p style="font-size:15px;color:var(--muted)">練習時怎麼按都不會動到真的客人。練完點右上角「示範・離開」。</p>
+<ul class="toc" id="toc" style="scroll-margin-top:76px">
+<li><a href="#flow">先看懂流程</a></li><li><a href="#first">第一次使用</a></li><li><a href="#add">新增客人</a></li><li><a href="#list">名單</a></li>
+<li><a href="#cal">月曆和休假</a></li><li><a href="#msg">訊息和範本</a></li><li><a href="#img">月曆圖、須知圖</a></li><li><a href="#stat">統計和訂金</a></li>
+<li><a href="#sync">Google 備份</a></li><li><a href="#qa">常見問題</a></li></ul>
+
+<section><h2 id="flow">先看懂流程</h2>
+<p>每位客人都會走過這四步：</p>
+<ol><li><b>貼訊息</b>：按 <span class="k">＋</span>，貼上客人傳來的內容。</li><li><b>待我處理</b>：排好時間，複製確認訊息傳給客人，再按 ✓。</li><li><b>待客回覆</b>：等客人回。客人說好，再按 ✓。</li><li><b>預約完成</b>：月曆上會變成有顏色的格子。</li></ol>
+<div class="tip">按錯不用緊張，<b>左彎的箭頭 ↶ 是「復原上一步」</b>，在月曆和名單的右上方。</div></section>
+
+<section><h2 id="first">第一次使用</h2>
+<ol><li>iPhone 用 Safari 打開小幫手，按「分享」→「加入主畫面」。以後從主畫面的圖示打開。</li>
+<li>到「訊息」→「工作室資料」，填上地址和匯款帳號。範本會自動帶入。</li>
+<li>到「訊息」→「預約開放時間」，確認每個月幾號、幾點開放。</li>
+<li>到「統計」最下面連接 Google，資料才有<mark>備份</mark>。</li></ol></section>
+
+<section><h2 id="add">新增客人</h2>
+<p>在「名單」按右下角的 <span class="k">＋</span>。</p>
+<img class="shot" src="guide/entry.jpg" width="780" height="1688" loading="lazy" alt="新增客人的畫面">
+<ol><li>貼上客人的訊息，小幫手會自己抓出名字、日期、做手或做足、是不是新客。抓錯可以直接改。</li>
+<li>看「候選時段」的格子：<b>點一下是「客人可以」，再點一下是「敲定」</b>，再點就拿掉。</li>
+<li>選舊客或新客。新客付了訂金，就打開「已收訂金」。</li>
+<li>按「存好，下一位」繼續輸入，或按「完成」回名單。</li></ol>
+<div class="tip">以前來過的客人，打名字時會跳出來給你選。</div>
+<p>訊息只寫日期、沒寫幾點時，格子會先空著，等你自己點。被別人約走的時段會劃掉。</p></section>
+
+<section><h2 id="list">名單</h2>
+<h3>待我處理</h3>
+<img class="shot" src="guide/todo.jpg" width="780" height="1688" loading="lazy" alt="待我處理的名單">
+<ol><li>還沒排時間的客人，按 <span class="k">自動排定</span>，會照先來後到排進第一個有空的時段。</li>
+<li>按複製，把確認訊息貼到 LINE 傳給客人。</li><li>傳完按 ✓，客人會移到「待客回覆」。</li></ol>
+<p>給的時段都滿了，卡片會變紅框，複製出來的就是「時段已滿」的回覆。</p>
+<h3>待客回覆</h3>
+<img class="shot" src="guide/wait.jpg" width="780" height="1688" loading="lazy" alt="待客回覆的名單">
+<div class="tw"><table><tr><th>✓</th><td>客人確認了，移到「預約完成」</td></tr><tr><th>↶</th><td>退回「待我處理」</td></tr><tr><th>✕</th><td>等超過 24 小時才會出現。把時段讓出來，並複製通知訊息</td></tr></table></div>
+<h3>修改客人資料</h3>
+<p>點卡片就能打開。可以改名字、時間、項目、備註，也可以看原本的 LINE 訊息或刪除客人。改完記得按「儲存」。</p>
+<img class="shot" src="guide/detail.jpg" width="780" height="1688" loading="lazy" alt="修改客人資料的畫面"></section>
+
+<section><h2 id="cal">月曆和休假</h2>
+<img class="shot" src="guide/cal.jpg" width="780" height="1688" loading="lazy" alt="月曆畫面">
+<ul><li><b>左右滑</b>可以換月，也可以按 ‹ ›。</li><li><b>有顏色</b>是約好了，<b>白底</b>是客人還沒確認。</li><li>最上面的小卡是今天的客人，點名字可以看詳細。</li></ul>
+<h3>設定休假、關掉時段</h3>
+<p>點那一天，打開「整天休假」，或把某個時段的「開放」關掉。週日 17:30 平常就是關的。</p>
+<img class="shot" src="guide/day.jpg" width="780" height="1688" loading="lazy" alt="點開某一天的畫面">
+<p>客人要早到或晚到，按「微調時間」，一次 15 分鐘。</p></section>
+
+<section><h2 id="msg">訊息和範本</h2>
+<img class="shot" src="guide/msg.jpg" width="780" height="1688" loading="lazy" alt="訊息畫面">
+<ul><li><b>超過 24 小時未回覆</b>：複製訊息去問，或把時段釋出。</li><li><b>明天提醒</b>：前一天來這裡，一位一位複製提醒。</li><li><b>訊息範本</b>：按右邊的複製，貼到 LINE。需要客人資料時，會先問你要給哪一位。</li></ul>
+<p>想改範本，先按「編輯範本」，再點要改的那一則。大括號的字會自動換掉，例如 {名字} 會變成客人的名字，<b>大括號不要刪掉</b>。</p></section>
+
+<section><h2 id="img">月曆圖、須知圖</h2>
+<p>月曆右上角有兩個按鈕，可以做成圖片傳給客人。</p>
+<img class="shot" src="guide/exp.jpg" width="780" height="1688" loading="lazy" alt="匯出月曆的畫面">
+<ol><li>選樣式，再點下面的圓點換色系。</li><li>選已約走的時段要「不顯示」「劃掉」還是「照常顯示」。</li><li>按「存圖片」，再選「儲存影像」，就會在相簿裡。</li></ol>
+<p>預約須知也一樣，文字可以自己改，一行就是一條。</p>
+<img class="shot" src="guide/notice.jpg" width="780" height="1688" loading="lazy" alt="預約須知的畫面"></section>
+
+<section><h2 id="stat">統計和訂金</h2>
+<img class="shot" src="guide/stat.jpg" width="780" height="1688" loading="lazy" alt="統計畫面">
+<ul><li>點上面的數字，可以看是哪幾位客人、哪些空位。</li><li>新客匯款後，按「收到訂金」，月曆上的顏色會跟著變。</li><li>「類型」裡可以新增或刪除類型標籤。</li></ul>
+<h3>換客人的顏色</h3>
+<p>在統計最下面：已經連 Google 的按「同步」→「調整小幫手的顏色」；還沒連的按「連接」→「還沒架好，先用檔案匯入行事曆」→「調整顏色」。可以拖色塊，也可以直接輸入色碼。</p>
+<img class="shot" src="guide/color.jpg" width="780" height="1688" loading="lazy" alt="調整顏色的畫面"></section>
+
+<section><h2 id="sync">Google 備份</h2>
+<p>連上之後，每次修改都會自動存到 Google 試算表，也會出現在手機行事曆。</p>
+<div class="tip warn"><b>沒有連 Google 時，資料只在這支手機裡。</b>刪掉主畫面圖示或清除 Safari 資料，都可能讓資料不見。</div>
+<ul><li>只在小幫手裡修改。<b>直接改手機行事曆，不會傳回小幫手。</b></li><li>換手機或多一台：在舊的那台按「複製連線碼給另一台」，貼到新的那台。連線碼只傳給自己。</li><li>跳出「要留哪一份？」時，沒選的那份會被蓋掉。不確定就先關掉視窗。</li></ul></section>
+
+<section><h2 id="qa">常見問題</h2>
+<details><summary>按錯了怎麼辦？</summary><p>按 ↶ 復原，可以連續按好幾次。把小幫手整個關掉後就不能復原了，所以要趁當下。</p></details>
+<details><summary>畫面好像是舊的？</summary><p>在月曆最上面往下拉重新整理，或把小幫手整個關掉再打開。</p></details>
+<details><summary>客人編號為什麼又從 1 開始？</summary><p>每個月各自從 1 開始。看別的月份的客人時，號碼前面會寫上月份。</p></details>
+<details><summary>動畫都沒有出現？</summary><p>手機的「減少動態效果」可能開著。關掉就會出現，不關也不影響使用。</p></details>
+<details><summary>沒有網路可以用嗎？</summary><p>已經打開的小幫手可以繼續記，會先存在手機裡，等有網路再同步。沒網路時不要重新整理。</p></details>
+<a class="btn" href="./">回小幫手</a></section>
+</main>
+</body>
+</html>

@@ -12,3 +12,5 @@
 - 訊息：逾時未回覆、明天提醒、可編輯的訊息範本
 - 預約須知圖：文字、背景可以改，可以存成圖片
 - 資料存在這台裝置的瀏覽器裡（localStorage）；連接 Google 試算表後會自動備份，並出現在 iPhone 行事曆，架設步驟看 [google/README.md](google/README.md)
+- 使用說明書：[guide.html](guide.html)，在小幫手「統計」頁最下面可以打開
+- 示範模式：網址後面加 `?demo`，會產生約 20 筆假預約，不碰真的資料、不連 Google

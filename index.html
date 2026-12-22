@@ -89,7 +89,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .file-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;border:1.5px solid var(--accent);background:var(--paper);font-size:13px;font-weight:700;cursor:pointer;font-family:'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif}
 details summary{cursor:pointer}
 /* ---- toast ---- */
-#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);font-family:'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif;font-size:15px;padding:10px 14px 10px 18px;border-radius:14px;box-shadow:0 8px 18px -8px rgba(40,30,20,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:min(86vw,420px)}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(26px) scale(.9);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);font-family:'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif;font-size:15px;padding:10px 14px 10px 18px;border-radius:14px;box-shadow:0 8px 18px -8px rgba(40,30,20,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .38s cubic-bezier(.3,1.6,.5,1);z-index:60;max-width:min(86vw,420px)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 #toast button{flex:none;height:30px;padding:0 12px;border-radius:9px;border:1.5px solid var(--honey);background:transparent;color:var(--honey);font-family:inherit;font-size:14px;font-weight:700}
 /* ---- 靜態畫面（訊息、統計） ---- */
@@ -175,6 +175,13 @@ details summary{cursor:pointer}
 .stampfx{position:absolute;z-index:8;left:50%;top:36%;width:196px;margin-left:-98px;box-sizing:border-box;padding:16px 10px 14px;text-align:center;color:#B4492F;border:6px solid #B4492F;border-radius:20px;box-shadow:inset 0 0 0 4px #FFFCF7,inset 0 0 0 6px #B4492F;background:rgba(255,252,247,.9);transform:rotate(-12deg);-webkit-mask:radial-gradient(circle at 30% 40%,transparent 0 1.3px,#000 1.7px) 0 0/23px 29px,radial-gradient(circle at 60% 70%,transparent 0 1px,#000 1.5px) 0 0/37px 31px;mask:radial-gradient(circle at 30% 40%,transparent 0 1.3px,#000 1.7px) 0 0/23px 29px,radial-gradient(circle at 60% 70%,transparent 0 1px,#000 1.5px) 0 0/37px 31px;-webkit-mask-composite:source-in;mask-composite:intersect}
 .stampfx b{display:block;font:700 44px/1.15 'Fang Hand','Chiron GoRound TC',sans-serif;letter-spacing:.08em;padding-left:.08em}
 .stampfx small{display:block;margin-top:3px;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge.bump{animation:bump .5s cubic-bezier(.3,1.5,.5,1) .15s}
+@keyframes bump{40%{transform:scale(1.6)}}
+.sway{transform-origin:93px 74px;animation:sway 3.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.glink{display:block;width:max-content;margin:18px auto 4px;padding:8px 14px;font-size:14px;color:#735F50;text-decoration:underline dotted;text-underline-offset:4px}
+@media (prefers-reduced-motion:reduce){.sway,.badge.bump{animation:none}}
+.demo{float:right;margin-top:-3px;padding:2px 10px;border-radius:99px;background:#73703F;color:#FFFCF7;font-size:12px;letter-spacing:.04em;text-decoration:none}
 article.glow{animation:glow 1.6s ease-out}
 @keyframes glow{0%,25%{background-color:#F5E3CE;border-color:var(--honey)}100%{background-color:#FFFFFF}}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important;animation:none!important}}
@@ -192,6 +199,6 @@ article.glow{animation:glow 1.6s ease-out}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1799300000"></script>
+<script src="app.js?v=1799500000"></script>
 </body>
 </html>
