@@ -96,6 +96,61 @@ function candLabel(cust,c,i){
   return lab+({am:'10:00',pm:'14:00',eve:'17:30'}[c.r]||'滿');
 }
 function stateText(st){return st.k==='off'?'休假':st.k==='taken'?esc(st.by)+' 約走':st.k==='closed'?'不開放':'';}
+// ---- 一天三個時段：客人可以（cands）／敲定（a） ----
+var RANGE_T={am:'10:00',pm:'14:00',eve:'17:30'};
+function slotOf(t){var m=toMin(t),best=SLOTS[0];SLOTS.forEach(function(s){if(toMin(s)<=m)best=s;});return best;}
+// 某天某時段有沒有在「客人可以」裡：回傳 {i,t}
+function candAt(cands,d,s){for(var i=0;i<cands.length;i++){var x=cands[i];if(x.d!==d)continue;var o=candOptions(x);for(var k=0;k<o.length;k++)if(o[k].s===s)return {i:i,t:o[k].t};}return null;}
+function slotState(d,s,cust){if(S.off[d])return {k:'off'};if(!slotOpen(d,s))return {k:'closed'};var oc=occupant(d,s,cust);return oc?{k:'taken',by:oc.name}:{k:'free'};}
+// 訊息裡的「全天／早上／下午」攤成一個一個時段，方便一格一格點
+function expandCands(list){
+  var out=[];
+  function add(y,soft){var s=slotOf(y.t);for(var i=0;i<out.length;i++){if(out[i].d===y.d&&slotOf(out[i].t)===s){if(out[i].soft&&!soft){out[i].t=y.t;delete out[i].soft;}return;}}if(soft)y.soft=true;out.push(y);}
+  list.forEach(function(x){
+    if(x.t)add({d:x.d,t:x.t,r:null});
+    else if(x.r==='all')SLOTS.forEach(function(s){add({d:x.d,t:s,r:null},true);});
+    else add({d:x.d,t:RANGE_T[x.r]||SLOTS[0],r:null});
+  });
+  out.forEach(function(y){delete y.soft;});return out;
+}
+function expandEdit(e){
+  if(!e.cands.some(function(x){return !x.t;}))return;
+  var a=e.a;e.cands=expandCands(e.cands);
+  if(a){var h=candAt(e.cands,a.d,a.s);if(h)a.i=h.i;else{e.cands.push({d:a.d,t:a.s,r:null});a.i=e.cands.length-1;}}
+}
+function dropCand(o,i){o.cands.splice(i,1);if(o.pick===i)o.pick=null;else if(o.pick!=null&&o.pick>i)o.pick--;}
+function candDays(cands){var a=[];cands.forEach(function(x){if(a.indexOf(x.d)<0)a.push(x.d);});return a;}
+// 每天一排、三格：點一下＝客人可以，再點一下＝敲定，再點一下＝拿掉
+function dayGrid(cands,pick,cust,act){
+  return candDays(cands).map(function(d){
+    var cells=SLOTS.map(function(s){
+      var hit=candAt(cands,d,s),st=slotState(d,s,cust),isPick=!!hit&&pick===hit.i&&st.k==='free',isOk=!!hit&&!isPick;
+      var t=hit?hit.t:s,base='flex: 1 1 0; min-width: 0; height: 52px; border-radius: 12px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; '+F.hand+'; ';
+      var tm=function(c,strike){return '<span style="'+F.sora+'; font-size: 16px; font-weight: 600; line-height: 1.1; color: '+c+(strike?'; text-decoration: line-through':'')+'">'+t+'</span>';};
+      var sub=function(text,c,b){return '<span style="font-size: 11px; line-height: 1.2; color: '+c+'; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%'+(b?'; font-weight: 700':'')+'">'+text+'</span>';};
+      var attrs='type="button" data-act="'+act+'" data-d="'+d+'" data-s="'+s+'"';
+      if(st.k!=='free'){
+        var inner=tm('#B3A89E',true)+sub(stateText(st),isOk?'#7E9A7B':'#A99D92');
+        if(isOk)return '<button '+attrs+' aria-label="'+fmtD(d)+' '+t+' '+stateText(st)+'，客人可以，點一下拿掉" style="'+base+'border: 1.5px dashed #B7C8B4; background: transparent">'+inner+'</button>';
+        return '<div aria-label="'+fmtD(d)+' '+t+' '+stateText(st)+'" style="'+base+'border: 1px dashed #E3D9CC; background: transparent">'+inner+'</div>';
+      }
+      if(isPick)return '<button '+attrs+' aria-pressed="true" aria-label="'+fmtD(d)+' '+t+' 敲定，點一下拿掉" style="'+base+'border: 1.5px solid #3F3833; background: #F1C978">'+tm('#3F3833')+sub('✓ 敲定','#3F3833',true)+'</button>';
+      if(isOk)return '<button '+attrs+' aria-label="'+fmtD(d)+' '+t+' 客人可以，再點一下敲定" style="'+base+'border: 1.5px solid #4F6B4C; background: #E3ECE0">'+tm('#3C5639')+sub('客人可以','#3C5639',true)+'</button>';
+      return '<button '+attrs+' aria-label="'+fmtD(d)+' '+t+' 空，點一下記成客人可以" style="'+base+'border: 1.5px dashed #BFB2A3; background: #FFFDF9">'+tm('#5E544B')+sub('空','#A99D92')+'</button>';
+    }).join('');
+    var o=dateObj(d);
+    return '<div style="display: flex; align-items: center; gap: 6px; margin-top: 8px"><div style="width: 50px; flex: none; text-align: center; line-height: 1.15"><div style="'+F.sora+'; font-size: 16px; font-weight: 600; color: #3F3833">'+fmtD(d)+'</div><div style="font-size: 12px; color: '+(S.off[d]?'#A2564C':'#8C7F74')+'">'+(S.off[d]?'休假':'週'+WD[o.getDay()])+'</div></div>'+cells+'</div>';
+  }).join('');
+}
+// 點格子：沒記→客人可以→敲定→拿掉
+function tapSlot(o,d,s,cust){
+  var hit=candAt(o.cands,d,s),st=slotState(d,s,cust);
+  if(!hit){if(st.k!=='free'){toast(fmtD(d)+' '+s+' '+(stateText(st)||'沒空'));return false;}o.cands.push({d:d,t:s,r:null});return true;}
+  var x=o.cands[hit.i];
+  if(!x.t&&x.r==='all'){o.cands.splice(hit.i,1);var add=expandCands([x]);var at=hit.i;add.forEach(function(y){o.cands.splice(at++,0,y);});if(o.pick!=null&&o.pick>hit.i)o.pick+=add.length-1;else if(o.pick===hit.i)o.pick=null;hit=candAt(o.cands,d,s);}
+  if(st.k!=='free'||o.pick===hit.i){dropCand(o,hit.i);return true;}
+  o.pick=hit.i;return true;
+}
 function services(c,sep){
   var a=c.parts.slice();c.types.forEach(function(t){a.push(t==='延甲'&&c.ext?'延甲 '+c.ext+' 指':tl(t));});
   return a.join(sep||'・');
@@ -290,7 +345,7 @@ function cardWrap(c,inner,icons,ring){
 }
 function timeLine(c,extra){
   var tags='<span style="display: inline-flex; gap: 4px; flex-wrap: wrap">'+svcPills(c)+'</span>';
-  if(!c.a)return '<div style="margin-top: 5px; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap"><span style="font-size: 13px; color: '+(c.tried||c.released?'#A2564C':'#8C7F74')+'">'+(c.released?'已釋出，':'')+(c.tried||c.released?'給的時段都沒空':'待排・'+c.cands.length+' 個時段')+'</span>'+tags+'</div>';
+  if(!c.a)return '<div style="margin-top: 5px; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap"><span style="font-size: 13px; color: '+(c.tried||c.released?'#A2564C':'#8C7F74')+'">'+(c.released?'已釋出，':'')+(c.tried||c.released?'給的時段都沒空':'待排・客人可以 '+c.cands.length+' 個時段')+'</span>'+tags+'</div>';
   return '<div style="margin-top: 5px; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; background: linear-gradient(transparent 55%, rgba(241,201,120,.7) 55%, rgba(241,201,120,.7) 92%, transparent 92%); padding: 0 4px; margin-left: -4px">'+fmtD(c.a.d,true)+c.a.t+'</span>'+tags+(extra||'')+'</div>';
 }
 function iconBtn(act,id,icon,label,tone){
@@ -344,16 +399,10 @@ function blankDraft(preset){return {msg:'',name:'',nameTouched:false,isNew:false
 function draftCust(){return {id:'draft',cands:ui.draft.cands,a:null};}
 function entrySlots(){
   var d=ui.draft,c=draftCust();
-  var chips=d.cands.map(function(x,i){
-    var st=candState(c,x),on=d.pick===i&&st.k==='free',lab=candLabel(c,x,i);
-    var base='flex: none; height: 40px; padding: 0 10px; border-radius: 10px; '+F.hand+'; white-space: nowrap; ';
-    if(on)return '<button type="button" data-act="dpick" data-i="'+i+'" style="'+base+'border: 1.5px solid #4F6B4C; background: #E3ECE0; color: #3C5639; font-size: 15px; font-weight: 700">'+lab+' ✓</button>';
-    if(st.k==='free')return '<button type="button" data-act="dpick" data-i="'+i+'" style="'+base+'border: 1.5px dashed #8C7F74; background: #FFFDF9; color: #3F3833; font-size: 15px">'+lab+'</button>';
-    return '<button type="button" data-act="dremove" data-i="'+i+'" style="'+base+'border: 1.5px dashed #D9CBB8; background: transparent; color: #8C7F74; font-size: 14px"><s>'+lab+'</s> '+stateText(st)+'</button>';
-  }).join('');
-  return label('候選時段'+(d.cands.length?'<span style="letter-spacing: 0; margin-left: 8px; font-family: inherit; font-weight: 400; color: #8C7F74">點一下指定；不指定就等「自動排定」</span>':''),'margin: 18px 22px 0')+
-    '<div class="scroll-x" style="display: flex; gap: 8px; margin: 10px 0 0; padding: 0 22px 4px; overflow-x: auto">'+chips+'<button type="button" data-act="dAddOpen" aria-label="新增時段" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px dashed #BFB2A3; background: transparent; color: #75695F; display: flex; align-items: center; justify-content: center">'+I.plus+'</button></div>'+
-    (d.addOpen?'<div style="margin: 0 22px">'+addCandRow('d',d.cands.length?d.cands[d.cands.length-1].d:S.month+'-01')+'</div>':'');
+  return label('候選時段'+(d.cands.length?'<span style="letter-spacing: 0; margin-left: 8px; font-family: inherit; font-weight: 400; color: #8C7F74">點一下＝客人可以，再點一下＝敲定</span>':''),'margin: 18px 22px 0')+
+    '<div style="margin: 2px 22px 0">'+dayGrid(d.cands,d.pick,c,'dslot')+
+    '<button type="button" data-act="dAddOpen" style="margin-top: 10px; height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed #BFB2A3; background: transparent; color: #75695F; font-size: 14px; display: inline-flex; align-items: center; gap: 6px">'+I.plus+(d.cands.length?'加一天':'加日期')+'</button>'+
+    (d.addOpen?addCandRow('d',d.cands.length?d.cands[d.cands.length-1].d:S.month+'-01'):'')+'</div>';
 }
 function partBtns(o,prefix){
   return PARTS.map(function(p){var on=o.parts[0]===p;return '<button type="button" data-act="'+prefix+'Part" data-v="'+p+'" aria-pressed="'+on+'" aria-label="'+(p==='手'?'做手':'做足')+'" title="'+p+'" style="width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid '+(on?'#3F3833':'#E3D9CC')+'; background: '+(on?'#3F3833':'#F3EEE6')+'; color: '+(on?'#FFFDF9':'#8C7F74')+'">'+(p==='手'?I.hand:I.foot)+'</button>';}).join('');
@@ -479,15 +528,8 @@ function dayDialog(d){
 function detailDialog(){
   var e=ui.edit,orig=byId(e.id);
   var ib=function(act,id,icon,lab,tone){var st=tone==='on'?'background: #3F3833; color: #FFFDF9':tone==='del'?'background: transparent; color: #B3A89E':'background: #F3EEE6; color: #5E544B';return '<button type="button" data-act="'+act+'" data-id="'+id+'" aria-label="'+lab+'" title="'+lab+'" style="width: 32px; height: 32px; border-radius: 50%; border: 0; '+st+'; display: flex; align-items: center; justify-content: center; flex: none">'+icon+'</button>';};
-  var cands=e.cands.map(function(x,i){
-    var st=candState(e,x),cur=e.a&&e.a.i===i,n=(CIRC[i]||(i+1));
-    var left;
-    if(cur)left='<span style="font-size: 16px; font-weight: 700; white-space: nowrap; background: linear-gradient(transparent 52%, rgba(241,201,120,.8) 52%, rgba(241,201,120,.8) 90%, transparent 90%); padding: 0 4px; margin-left: -4px">'+n+' '+fmtD(x.d,true)+'</span>'+wheel('edit',e.id,e.a.t);
-    else if(st.k==='free')left='<button type="button" data-act="ePick" data-id="'+i+'" style="border: 0; background: none; padding: 0; font-size: 16px; color: #3F3833; white-space: nowrap">'+candLabel(e,x,i)+'</button>';
-    else left='<span style="font-size: 15px; color: #A99D92; text-decoration: line-through; white-space: nowrap">'+candLabel(e,x,i)+'</span><span style="font-size: 12px; color: #A99D92; white-space: nowrap">'+stateText(st)+'</span>';
-    return '<div class="row" style="gap: 8px; padding: '+(cur?'6px':'6px')+' 0; min-height: 34px">'+left+'<span style="margin-left: auto; display: flex; gap: 4px; flex: none">'+
-      (cur?ib('eUnassign','',I.lock,'已鎖定這個時段，點一下取消','on'):(st.k==='free'?ib('ePick',String(i),I.unlock,'鎖定這個時段'):''))+ib('eDelCand',String(i),I.x,'刪掉這個時段','del')+'</span></div>';
-  }).join('');
+  var lockRow=e.a?'<div class="row" style="gap: 8px; padding: 6px 0; min-height: 34px; margin-top: 6px"><span style="font-size: 12px; font-weight: 700; color: #3F3833; white-space: nowrap">敲定</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap; background: linear-gradient(transparent 52%, rgba(241,201,120,.8) 52%, rgba(241,201,120,.8) 90%, transparent 90%); padding: 0 4px">'+fmtD(e.a.d,true)+'</span>'+wheel('edit',e.id,e.a.t)+'<span style="margin-left: auto; display: flex; gap: 4px; flex: none">'+ib('eUnassign','',I.lock,'已鎖定這個時段，點一下取消','on')+'</span></div>':'';
+  var cands=e.cands.length?dayGrid(e.cands,e.a?e.a.i:null,e,'eSlot')+lockRow:'';
   var addRow='<div style="display: flex; align-items: center; gap: 6px; margin-top: 8px"><input type="date" data-f="eD" value="'+(e.cands.length?e.cands[e.cands.length-1].d:S.month+'-01')+'" aria-label="新時段日期" style="'+INP+'; flex: 1.5 1 0"><input type="time" step="900" data-f="eT" value="10:00" aria-label="新時段時間" style="'+INP+'; flex: 1 1 0"><button type="button" data-act="eAdd" aria-label="加入這個時段" style="width: 38px; height: 38px; border-radius: 50%; border: 0; background: #3F3833; color: #FFFDF9; display: flex; align-items: center; justify-content: center; flex: none">'+I.plus+'</button></div>';
   var stBtns=[['todo','待我處理'],['wait','待客回覆'],['done','預約完成']].map(function(s){var on=e.st===s[0],dis=s[0]!=='todo'&&!e.a;return '<button type="button" data-act="eSt" data-v="'+s[0]+'" aria-pressed="'+on+'"'+(dis?' disabled':'')+' style="flex: 1; height: 38px; border-radius: 10px; border: 1px solid '+(on?'#3F3833; background: #3F3833; color: #FFFDF9; font-weight: 700':'#E3D9CC; background: transparent; color: '+(dis?'#CFC4B6':'#75695F'))+'; '+F.hand+'; font-size: 14px">'+s[1]+'</button>';}).join('');
   var seg=function(v,text,on,c){return '<button type="button" data-act="eNew" data-v="'+v+'" aria-pressed="'+on+'" style="height: 30px; padding: 0 12px; border: 0; border-radius: 99px; background: '+(on?c[0]:'transparent')+'; color: '+(on?c[1]:'#8C7F74')+'; font-size: 13px; font-weight: '+(on?700:400)+'">'+text+'</button>';};
@@ -497,7 +539,7 @@ function detailDialog(){
     '<div style="display: flex; align-items: center; gap: 8px"><h2 id="dlg-title" style="flex: 1; min-width: 0; margin: 0"><input data-f="eName" value="'+esc(e.name)+'" aria-label="客人名字" autocomplete="off" style="display: block; width: 100%; box-sizing: border-box; height: 40px; border: 0; border-bottom: 1.5px solid transparent; border-radius: 0; background: transparent; '+F.hand+'; font-size: 24px; font-weight: 700; color: #3F3833; padding: 0; outline: none"></h2>'+partBtns(e,'e')+'</div>'+
     '<div style="display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap"><span style="display: inline-flex; background: #F3EEE6; border-radius: 99px; padding: 2px">'+seg('0','舊客',!e.isNew,['#E3ECE0','#3C5639'])+seg('1','新客',e.isNew,['#F5DEDE','#6E3434'])+'</span>'+
     (e.isNew?'<span style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #8E4A4A">已收訂金</span>'+sw('ePaid','',e.paid,'已收訂金','rose')+'</span>':'')+'</div></div>';
-  var body=(cands||'<div style="font-size: 13px; color: #8C7F74; padding: 6px 0">還沒有時段，用下面加一個</div>')+addRow+sep+
+  var body=label('候選時段'+(e.cands.length?'<span style="letter-spacing: 0; margin-left: 8px; font-family: inherit; font-weight: 400; color: #8C7F74">點一下＝客人可以，再點一下＝敲定</span>':''))+(cands||'<div style="font-size: 13px; color: #8C7F74; padding: 6px 0">還沒有時段，用下面加一個</div>')+addRow+sep+
     '<div style="display: flex; gap: 6px" role="group" aria-label="狀態">'+stBtns+'</div>'+sep+
     typeChips(e,'e')+sep+
     '<textarea data-f="eNote" rows="2" placeholder="備註" aria-label="備註" style="display: block; width: 100%; box-sizing: border-box; border: 1px solid #E3D9CC; border-radius: 10px; background: #FFFDF9; '+F.hand+'; font-size: 16px; line-height: 1.5; color: #3F3833; padding: 6px 10px; outline: none; resize: vertical">'+esc(e.note)+'</textarea>'+
@@ -726,7 +768,7 @@ function fit(){
   var cs=getComputedStyle(stage);
   var w=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   var h=stage.clientHeight-parseFloat(cs.paddingTop);
-  var s=Math.max(.6,Math.min(w/440,h/860,2.2));
+  var s=Math.max(.6,Math.min(w/440,2.2));
   var H=Math.floor(h/s);
   document.documentElement.style.setProperty('--s',s);
   document.documentElement.style.setProperty('--H',H+'px');
@@ -761,7 +803,7 @@ function saveDraft(){
   return true;
 }
 function onDraftMsg(text){
-  var d=ui.draft,p=parseMsg(text);d.msg=text;d.cands=p.cands;d.pick=null;
+  var d=ui.draft,p=parseMsg(text);d.msg=text;d.cands=expandCands(p.cands);d.pick=null;
   if(!d.nameTouched)d.name=p.name;
   if(p.parts.length)d.parts=p.parts;
   if(p.isNew!=null)d.isNew=p.isNew;
@@ -800,9 +842,15 @@ var handlers={
   closeEntry:function(){go('list');return 'none';},
   paste:function(){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){onDraftMsg(t);live.entry.querySelector('[data-f="msg"]').value=t;refreshEntry();},function(){toast('請長按文字框，選「貼上」');});}else toast('請長按文字框，選「貼上」');return 'none';},
   dpick:function(el){var i=+el.dataset.i;ui.draft.pick=ui.draft.pick===i?null:i;},
+  dslot:function(el){tapSlot(ui.draft,el.dataset.d,el.dataset.s,draftCust());},
+  eSlot:function(el){var e=ui.edit,prev=e.a?e.cands[e.a.i]:null,o={cands:e.cands,pick:e.a?e.a.i:null};if(!tapSlot(o,el.dataset.d,el.dataset.s,e))return 'none';e.cands=o.cands;
+    if(o.pick==null){if(e.a){e.a=null;e.st='todo';}}
+    else if(e.a&&o.cands[o.pick]===prev)e.a.i=o.pick;
+    else{var x=o.cands[o.pick],st=candState(e,x);if(st.k==='free'){e.a={d:x.d,s:st.s,t:st.t,i:o.pick};e.tried=true;}}
+    return 'modal';},
   dremove:function(el){ui.draft.cands.splice(+el.dataset.i,1);ui.draft.pick=null;},
   dAddOpen:function(){ui.draft.addOpen=!ui.draft.addOpen;},
-  dAdd:function(){var x=readAdd('d',live.entry);if(x){ui.draft.cands.push(x);ui.draft.addOpen=false;}},
+  dAdd:function(){var x=readAdd('d',live.entry);if(x){var h=candAt(ui.draft.cands,x.d,slotOf(x.t));if(h)ui.draft.cands[h.i].t=x.t;else ui.draft.cands.push(x);ui.draft.addOpen=false;}},
   dNew:function(el){ui.draft.isNew=el.dataset.v==='1';if(!ui.draft.isNew)ui.draft.paid=false;},
   dPart:function(el){ui.draft.parts=[el.dataset.v];},
   dType:function(el){toggleIn(ui.draft.types,el.dataset.v);if(ui.draft.types.indexOf('延甲')>-1&&!ui.draft.ext)ui.draft.ext=1;},
@@ -837,7 +885,7 @@ var handlers={
   icsShare:function(){shareIcs(icsList(),'fang-nails-'+S.month+'.ics');return 'none';},
   icsOne:function(el){var c=byId(el.dataset.id);openIcs([c],'fang-'+c.name+'.ics');toast('加入時選「'+calName(icsKind(c))+'」');return 'none';},
   // ---- 客人詳細 ----
-  detail:function(el){var c=byId(el.dataset.id);if(!c)return 'none';if(modalState)closeModal(true);ui.edit=clone(c);openModal('detail');return 'none';},
+  detail:function(el){var c=byId(el.dataset.id);if(!c)return 'none';if(modalState)closeModal(true);ui.edit=clone(c);expandEdit(ui.edit);openModal('detail');return 'none';},
   eNew:function(el){ui.edit.isNew=el.dataset.v==='1';if(!ui.edit.isNew)ui.edit.paid=false;return 'modal';},
   ePart:function(el){ui.edit.parts=[el.dataset.v];return 'modal';},
   eType:function(el){toggleIn(ui.edit.types,el.dataset.v);if(ui.edit.types.indexOf('延甲')>-1&&!ui.edit.ext)ui.edit.ext=1;return 'modal';},
@@ -847,7 +895,7 @@ var handlers={
   ePick:function(el){var i=+el.dataset.id,st=candState(ui.edit,ui.edit.cands[i]);if(st.k==='free'){ui.edit.a={d:ui.edit.cands[i].d,s:st.s,t:st.t,i:i};ui.edit.tried=true;}return 'modal';},
   eUnassign:function(){ui.edit.a=null;ui.edit.st='todo';return 'modal';},
   eDelCand:function(el){var i=+el.dataset.id,e=ui.edit;e.cands.splice(i,1);if(e.a){if(e.a.i===i){e.a=null;e.st='todo';}else if(e.a.i>i)e.a.i--;}return 'modal';},
-  eAdd:function(){var x=readAdd('e',dlg);if(x)ui.edit.cands.push(x);return 'modal';},
+  eAdd:function(){var x=readAdd('e',dlg),e=ui.edit;if(x){var h=candAt(e.cands,x.d,slotOf(x.t));if(h){e.cands[h.i].t=x.t;if(e.a&&e.a.i===h.i)e.a.t=x.t;}else e.cands.push(x);}return 'modal';},
   eCopy:function(){copy(msgConfirm(ui.edit),'確認訊息已複製，貼到 LINE 給 '+ui.edit.name);return 'none';},
   eIcs:function(){var c=byId(ui.edit.id);if(!c||!c.a){toast('先儲存再匯入');return 'none';}openIcs([c],'fang-'+c.name+'.ics');toast('加入時選「'+calName(icsKind(c))+'」');return 'none';},
   eDelete:function(){var e=ui.edit,c=byId(e.id);if(!c)return 'none';if(!confirm('刪除 '+c.name+'？之後可以按「復原」找回來。'))return 'none';act('刪除 '+c.name,function(){S.customers=S.customers.filter(function(x){return x!==c;});},'已刪除 '+c.name);closeModal();render();return 'none';},
