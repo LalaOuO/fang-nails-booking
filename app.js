@@ -193,12 +193,12 @@ function parseMsg(text){
 
 // ================= 訊息與行事曆 =================
 // ---- 訊息範本：{名字}{日期}{時間}{項目}{月} 複製時會換成那位客人的資料 ----
-var TAGS=['名字','日期','時間','項目','月'];
+var TAGS=['名字','日期','時間','項目','月','開放日','開放時間'];
 var NEW_TPL='《新客預約》\n您好～感謝您的預約♡ ྀི \n請先確認以下資料無誤再匯款噢💛\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n預約資訊៸៸\n姓名：\n電話：\n日期：/（　）\n項目：\n\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n❦ 單項目定金500$ \n    請於24小時內完成匯款完成。\n❦ 臨時預約（預約隔天）\n    請於2小時內匯款完成。\n❦ 匯款完成 請回報後五碼\n    確認收到定金 才會登記到預約表\n    當您收到「已幫您完成預約登記」\n    才表示預約成功✅\n\n🔺逾時匯款說明៸៸\n      若會延後匯款請先禮貌告知。\n      無告知 逾時將會自動取消本次預約\n      『恕不另行通知』⚠️\n\n⛔️再次提醒\n      初次預約就放鳥或取消>直入黑單\n      更改時間《 限ㄧ次 》\n⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ ࿐ ⊱ ་༘ \n\n❦ 付款完成，表示同意工作室所有規範\n    如無故未到且無合理證明定金不退還\n    隨意取消同等惡意放鳥，定金不退還\n    請事先詳閱清楚。\n\n❦ 匯款帳號៸៸\n    （按「編輯範本」把這行換成你的匯款帳號）';
 var DEFAULT_TPLS=[
   {k:'newcust',name:'新客預約',body:NEW_TPL},
   {k:'open',name:'每月開放公告',body:'{月}月／開放預約囉♥\n請先詳閱本工作室預約須知，再傳預約訊息給我 ♡'},
-  {k:'month',name:'本月事宜',body:'年前預約 12/20 22:00 統一開放'},
+  {k:'month',name:'本月事宜',body:'{月}月預約 {開放日} {開放時間} 統一開放'},
   {k:'confirm',name:'預約確認',body:'確認預約時間無誤，再回覆貼圖確認 ♡\n預約時間：{日期}{時間}\n項目：{項目}'},
   {k:'remind',name:'前一天提醒',body:'提醒您⸝⋆. 明天有預約{時間}，收到通知請回覆貼圖 ♡'},
   {k:'off',name:'休假衝突回覆',body:'不好意思～{日期} 剛好是休假日 🙏\n可以再給我其他想約的時間嗎？'},
@@ -206,10 +206,17 @@ var DEFAULT_TPLS=[
   {k:'release',name:'24 小時釋出通知',body:'您好～{日期}{時間} 的預約，因超過 24 小時未收到回覆，時段先釋出囉，需要再約可以再跟我說 ♡'}
 ];
 if(!S.tpls)S.tpls=clone(DEFAULT_TPLS);
+// 舊的預設字日期是寫死的，沒改過的才換成會自動換月的
+S.tpls.forEach(function(x){if(x.k==='month'&&x.body==='年前預約 12/20 22:00 統一開放')x.body='{月}月預約 {開放日} {開放時間} 統一開放';});
+// ---- 開放預約的時間：平常是前一個月的 day 號 time；ex 是單獨改過的月份 ----
+function openOpt(){if(!S.openAt)S.openAt={day:20,time:'22:00',ex:{}};if(!S.openAt.ex)S.openAt.ex={};return S.openAt;}
+function openFor(mk,o){o=o||openOpt();var e=o.ex[mk];if(e)return {d:e.d,t:e.t,ex:true};var p=mk.split('-'),last=new Date(+p[0],+p[1]-1,0).getDate();return {d:ymdOf(new Date(+p[0],+p[1]-2,Math.min(o.day,last))),t:o.time};}
+function openFill(t){var a=openFor(S.month);return String(t||'').replace(/\{開放日\}/g,fmtD(a.d)).replace(/\{開放時間\}/g,a.t).replace(/\{月\}/g,String(ym().m));}
 function tplBody(k){for(var i=0;i<S.tpls.length;i++)if(S.tpls[i].k===k)return S.tpls[i].body;for(i=0;i<DEFAULT_TPLS.length;i++)if(DEFAULT_TPLS[i].k===k)return DEFAULT_TPLS[i].body;return '';}
 function hasCustTag(body){return /\{(名字|日期|時間|項目)\}/.test(body);}
 function fillTpl(body,c){
   var a=c&&c.a,m=a?+a.d.split('-')[1]:ym().m;
+  var op=openFor(S.month);body=body.replace(/\{開放日\}/g,fmtD(op.d)).replace(/\{開放時間\}/g,op.t);
   return body.replace(/\{名字\}/g,c?c.name:'').replace(/\{日期\}/g,a?fmtD(a.d,true):'').replace(/\{時間\}/g,a?a.t:'').replace(/\{項目\}/g,c?services(c,'、'):'').replace(/\{月\}/g,String(m));
 }
 function msgConfirm(c){return fillTpl(tplBody('confirm'),c);}
@@ -355,7 +362,7 @@ function syncApply(text,rev,again){
   if(!d||!Array.isArray(d.customers)){syncState='試算表裡的資料讀不出來，先保留這台的';return false;}
   try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
   d.month=S.month;
-  ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
+  ['off','slot','types','typesV','colors','tpls','nextNo','img','gallery','openAt'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
   S=d;U=[];syncCfg.rev=rev;syncCfg.hash=again?'again':syncHash(text);syncCfg.at=Date.now();syncStore();save();if(again)syncSoon();
   ui.open=null;if(current)render();return true;
 }
@@ -663,23 +670,45 @@ function renderMessages(){
     :'<div style="font-size: 14px; color: #85705F; padding: 10px 0 6px">明天沒有預約</div>';
   var tmHtml='<section style="position: relative; background: #F9EDDE; border-radius: 4px; padding: 16px 16px 10px; transform: rotate(-0.6deg); box-shadow: 0 12px 22px -14px rgba(90,70,40,.55)"><div aria-hidden="true" style="position: absolute; left: 50%; top: -10px; width: 84px; height: 20px; margin-left: -42px; transform: rotate(2deg); background: repeating-linear-gradient(90deg, rgba(160,157,116,.6) 0 7px, rgba(186,183,146,.6) 7px 14px)"></div>'+
     '<div style="display: flex; align-items: baseline; justify-content: space-between"><b style="font-size: 18px">明天提醒</b><span style="'+F.sora+'; font-size: 13px; color: #735F50">'+fmtD(t)+' '+['SUN','MON','TUE','WED','THU','FRI','SAT'][to.getDay()]+'</span></div>'+tmRows+'</section>';
-  var tpl=S.tpls.map(function(x,i){var pv=x.body.replace(/\s+/g,' ').trim();return '<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px'+(i?'; border-top: 1px solid #F2E7D9':'')+'"><button type="button" data-act="tplEdit" data-id="'+i+'" style="flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: #4A382E"><b style="font-size: 15px">'+esc(x.name)+'</b><div style="font-size: 12px; color: #735F50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">'+esc(pv)+'</div></button>'+(ui.tplEdit?msgIconBtn('tplEdit',String(i),I.pen,'編輯 '+x.name):msgIconBtn('tplCopy',String(i),I.copy,'複製'+x.name))+'</div>';}).join('');
+  var tpl=S.tpls.map(function(x,i){var pv=(hasCustTag(x.body)?x.body:fillTpl(x.body,null)).replace(/\s+/g,' ').trim();return '<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px'+(i?'; border-top: 1px solid #F2E7D9':'')+'"><button type="button" data-act="tplEdit" data-id="'+i+'" style="flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: #4A382E"><b style="font-size: 15px">'+esc(x.name)+'</b><div style="font-size: 12px; color: #735F50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">'+esc(pv)+'</div></button>'+(ui.tplEdit?msgIconBtn('tplEdit',String(i),I.pen,'編輯 '+x.name):msgIconBtn('tplCopy',String(i),I.copy,'複製'+x.name))+'</div>';}).join('');
+  var oa=openFor(S.month),oaHtml='<section style="background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><b style="font-size: 15px">'+ym().m+' 月預約開放時間</b><div style="font-size: 14px; color: #735F50; margin-top: 2px">'+fmtD(oa.d,true)+oa.t+(oa.ex?'<span style="color: #A0623F">・單獨調整</span>':'')+'</div></div>'+lightBtn('oaOpen','','調整','height: 34px; font-size: 13px')+'</section>';
   return '<div class="scr">'+headerBlock('<h1 style="margin: 0; '+F.title+'; font-size: 30px; font-weight: 700">訊息</h1>','')+
-    '<div class="body" style="padding: 16px 14px 24px; display: flex; flex-direction: column; gap: 14px">'+odHtml+tmHtml+
+    '<div class="body" style="padding: 16px 14px 24px; display: flex; flex-direction: column; gap: 14px">'+odHtml+tmHtml+oaHtml+
     '<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding: 0 4px"><span style="'+F.asap+'; font-size: 11px; letter-spacing: 0.18em; color: #735F50; font-weight: 600">訊息範本</span><span style="display: flex; gap: 6px">'+(ui.tplEdit?'<button type="button" data-act="tplNew" style="height: 30px; padding: 0 12px; border-radius: 99px; border: 1.5px dashed #CDB49B; background: transparent; color: #735F50; font-size: 13px">＋ 新範本</button>':'')+'<button type="button" data-act="tplMode" aria-pressed="'+!!ui.tplEdit+'" style="height: 30px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #A0623F; background: '+(ui.tplEdit?'#4A382E; color: #FFFCF7':'#FFFCF7; color: #4A382E')+'; font-size: 13px">'+(ui.tplEdit?'完成':'編輯範本')+'</button></span></div>'+
-    '<section style="background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; overflow: hidden">'+tpl+'</section>'+
-    '<p style="margin: 0 4px; font-size: 12px; color: #85705F; line-height: 1.6">範本裡的 {名字}{日期}{時間}{項目} 會在複製時換成那位客人的資料；{月} 會換成目前月份。</p>'+
+    '<section style="flex: none; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; overflow: hidden">'+tpl+'</section>'+
+    '<p style="margin: 0 4px; font-size: 12px; color: #85705F; line-height: 1.6">範本裡的 {名字}{日期}{時間}{項目} 會在複製時換成那位客人的資料；{月}{開放日}{開放時間} 會換成月曆上正在看的那個月。</p>'+
     '</div>'+navBar('messages')+'</div>';
 }
 function tplDialog(){
   var i=modalState.arg,x=ui.tpl;
   var box='width: 100%; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #4A382E; margin-top: 6px; '+F.hand;
-  return dlgShell(i==null?'新範本':'編輯範本','點下面的標籤可以插入；複製時會自動換成客人的資料。',
+  return dlgShell(i==null?'新範本':'編輯範本','點下面的標籤可以插入；複製時會自動換成客人的資料或開放時間。',
     '<label style="display: block">'+label('名稱')+'<input data-f="tName" value="'+esc(x.name)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
     '<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px">'+TAGS.map(function(t){return '<button type="button" data-act="tplTag" data-v="'+t+'" style="height: 30px; padding: 0 10px; border-radius: 99px; border: 1.5px solid #636039; background: #E8E6D3; color: #524F2E; font-size: 13px">＋'+t+'</button>';}).join('')+'</div>'+
     '<textarea data-f="tBody" rows="12" style="'+box+'; margin-top: 8px; resize: vertical; -webkit-user-select: text; user-select: text">'+esc(x.body)+'</textarea>'+
-    (i!=null?'<div style="display: flex; gap: 8px; margin-top: 10px">'+(DEFAULT_TPLS.some(function(d){return d.k===x.k;})?lightBtn('tplReset','','恢復預設','height: 34px; font-size: 13px'):'')+lightBtn('tplDel','','刪除','height: 34px; font-size: 13px; color: #A8432F; border-color: #EBC2AE; margin-left: auto')+'</div>':''),
+    (i!=null?'<div style="display: flex; gap: 8px; margin-top: 10px">'+(DEFAULT_TPLS.some(function(d){return d.k===x.k;})?lightBtn('tplReset','','恢復預設','height: 34px; font-size: 13px'):'')+(x.old&&x.old.body!==x.body?lightBtn('tplOld','','換回上一版','height: 34px; font-size: 13px'):'')+lightBtn('tplDel','','刪除','height: 34px; font-size: 13px; color: #A8432F; border-color: #EBC2AE; margin-left: auto')+'</div>':''),
     dlgBtn('closeModal','取消')+dlgBtn('tplSave','儲存',true));
+}
+function oaDialog(){
+  var o=ui.oa,box='height: 40px; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 0 8px; font-size: 16px; color: #4A382E; '+F.hand,opts='';
+  for(var i=1;i<=31;i++)opts+='<option value="'+i+'"'+(o.day===i?' selected':'')+'>'+i+' 號</option>';
+  var a=openFor(o.m,o),p=o.m.split('-'),ar=function(v,t,l){return '<button type="button" data-act="oaMonth" data-v="'+v+'" aria-label="'+l+'" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E6D6C3; background: #FFFCF7; color: #4A382E; font-size: 17px">'+t+'</button>';};
+  return dlgShell('開放預約時間','範本裡的 {開放日} {開放時間} 會跟著這裡換。',
+    label('平常每個月')+'<div style="display: flex; align-items: center; gap: 8px; margin-top: 6px"><select data-f="oaDay" aria-label="平常幾號開放" style="'+box+'">'+opts+'</select><input type="time" data-f="oaTime" aria-label="平常幾點開放" value="'+esc(o.time)+'" style="'+box+'"><span style="font-size: 14px; color: #735F50">開放下個月</span></div>'+
+    '<div style="margin-top: 18px; background: #F9EDDE; border-radius: 14px; padding: 12px 14px">'+label('某個月要不一樣')+
+    '<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px">'+ar(-1,'‹','上個月')+'<b style="font-size: 16px">'+p[0]+' 年 '+(+p[1])+' 月的預約</b>'+ar(1,'›','下個月')+'</div>'+
+    '<div style="display: flex; gap: 8px; margin-top: 10px"><input type="date" data-f="oaExD" aria-label="這個月的開放日期" value="'+a.d+'" style="'+box+'; flex: 1; min-width: 0"><input type="time" data-f="oaExT" aria-label="這個月的開放時間" value="'+esc(a.t)+'" style="'+box+'"></div>'+
+    '<div style="display: flex; align-items: center; height: 34px; margin-top: 4px; font-size: 13px; color: #735F50"><span data-part="oaState">'+(a.ex?'這個月單獨調整':'照平常的時間')+'</span><span data-part="oaBack" style="margin-left: auto'+(a.ex?'':'; display: none')+'">'+linkBtn('oaBack','','改回平常','#A8432F')+'</span></div></div>',
+    dlgBtn('closeModal','取消')+dlgBtn('oaSave','儲存',true));
+}
+// 改時間時只更新旁邊的字，不重畫整個視窗，不然手機的時間滾輪會被關掉
+function oaInput(f,v){
+  var o=ui.oa;if(!v)return;
+  if(f==='oaDay')o.day=+v;else if(f==='oaTime')o.time=v;
+  else{var c=openFor(o.m,o),e={d:f==='oaExD'?v:c.d,t:f==='oaExT'?v:c.t};delete o.ex[o.m];var n=openFor(o.m,o);if(n.d!==e.d||n.t!==e.t)o.ex[o.m]=e;}
+  var a=openFor(o.m,o),q=function(x){return dlg.querySelector(x);};
+  if(f==='oaDay'||f==='oaTime'){q('[data-f="oaExD"]').value=a.d;q('[data-f="oaExT"]').value=a.t;}
+  q('[data-part="oaState"]').textContent=a.ex?'這個月單獨調整':'照平常的時間';q('[data-part="oaBack"]').style.display=a.ex?'':'none';
 }
 function pickCustDialog(){
   var i=modalState.arg,x=S.tpls[i],list=S.customers.filter(function(c){return c.a;}).sort(function(a,b){return (a.a.d+a.a.t)<(b.a.d+b.a.t)?-1:1;});
@@ -748,6 +777,7 @@ function paintModal(){
   else if(k==='notice')html=noticeDialog();
   else if(k==='tpl')html=tplDialog();
   else if(k==='pickCust')html=pickCustDialog();
+  else if(k==='oa')html=oaDialog();
   else if(k==='ics')html=icsDialog();
   else if(k==='sync')html=syncDialog();
   else if(k==='syncAsk')html=syncAskDialog();
@@ -1217,8 +1247,8 @@ function noticeDialog(){
     '<label style="display: block; margin-top: 12px">'+label('標題')+'<input data-f="nTitle" value="'+esc(o.title)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('須知（一行一條）')+'<textarea data-f="nItems" rows="9" style="'+box+'">'+esc(o.items)+'</textarea></label>'+
     '<label style="display: block; margin-top: 12px">'+label('分隔線下面的公告')+'<textarea data-f="nFoot" rows="3" style="'+box+'">'+esc(o.foot)+'</textarea></label>'+
-    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="nBgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(noticeBg||imgLocal('notice')?lightBtn('noticeBgClear','','不用背景','height: 36px; font-size: 13px'):'')+lightBtn('noticeReset','','恢復預設文字','height: 36px; font-size: 13px')+'</div>'+galleryHtml('notice')+
-    '<p style="font-size: 12px; color: #85705F; margin: 10px 0 0">按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
+    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="nBgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(noticeBg||imgLocal('notice')?lightBtn('noticeBgClear','','不用背景','height: 36px; font-size: 13px'):'')+lightBtn('noticeReset','','恢復預設文字','height: 36px; font-size: 13px')+(o.old&&o.old.items+o.old.title+o.old.foot!==o.items+o.title+o.foot?lightBtn('noticeOld','','換回上一版','height: 36px; font-size: 13px'):'')+'</div>'+galleryHtml('notice')+
+    '<p style="font-size: 12px; color: #85705F; margin: 10px 0 0">寫 {月}、{開放日}、{開放時間} 會自動換成那個月的，開放時間在「訊息」頁調整。按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
     dlgBtn('closeModal','取消')+dlgBtn('noticeSave','存圖片',true));
 }
 // 把「**標記**」「__底線__」拆成一段一段
@@ -1291,7 +1321,7 @@ function paintNotice(cv,key){
     }
     if(N.deco)N.deco(g);
     var tc=N.tc||T.title||T.date,al=N.al||'center',tx=al==='left'?N.box[0]:W/2;
-    g.textAlign=al;g.fillStyle=tc;var tm=N.t.match(/^(\d+) (\d+)px (.*)$/);fitText(g,o.title||'',tx,N.ty,N.tw||(al==='left'?900:820),tm[1],+tm[2],tm[3]);
+    g.textAlign=al;g.fillStyle=tc;var tm=N.t.match(/^(\d+) (\d+)px (.*)$/);fitText(g,openFill(o.title),tx,N.ty,N.tw||(al==='left'?900:820),tm[1],+tm[2],tm[3]);
     if(N.sub)txt(g,'FANG NAILS STUDIO',tx,N.sub[0],'400 32px '+ff.thin,noticeBg?T.sub:N.sub[1],al,7);
     if(N.line)seg2(g,N.box[0],N.line,N.box[1],N.line,T.grid?T.grid.line:T.title,2.5);
     noticeBody(g,o,{time:T.time,note:T.note,title:tc,line:T.line||T.sub,mk:N.mk},N.box,46,N.f,N.b,true);
@@ -1304,14 +1334,14 @@ function paintNotice(cv,key){
   g.strokeStyle=T.frame;g.lineWidth=3;roundRect(g,cx0+14*k,cy0+14*k,cw0-28*k,ch0-28*k,20*k);g.stroke();
   // 標題
   g.textAlign='center';g.fillStyle=T.title;g.font='700 '+(52*k)+'px '+SANS;
-  g.fillText(o.title||'',W/2,cy0+110*k);
+  g.fillText(openFill(o.title),W/2,cy0+110*k);
   g.fillStyle=T.side[0];g.font='400 '+(20*k)+'px Italiana, "Didot", "Times New Roman", serif';g.fillText('FANG NAILS STUDIO',W/2,cy0+150*k);
   noticeBody(g,o,T,[cx0+70*k,cx0+cw0-60*k,cy0+200*k,cy0+ch0-50*k],34*k,SANS,function(g,x,y,r){drawCloud(g,x,y,r,T.date);});
   g.restore();
 }
 // 須知內容：字太多就自動縮小
 function noticeBody(g,o,T,box,max,fam,bullet,mid){
-  var trim=function(s){return (s||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);},items=trim(o.items),foot=trim(o.foot),k=1240/906;
+  var trim=function(s){return openFill(s).split('\n').map(function(t){return t.trim();}).filter(Boolean);},items=trim(o.items),foot=trim(o.foot),k=1240/906;
   var left=box[0],right=box[1],top=box[2],bottom=box[3],textX=left+46*k,maxW=right-textX;
   var plan=function(fs){
     g.font='500 '+fs+'px '+fam;var lh=fs*1.5,gap=fs*.55,y=0,blocks=[];
@@ -1553,14 +1583,20 @@ var handlers={
   tplEdit:function(el){var i=+el.dataset.id;if(!ui.tplEdit){handlers.tplCopy(el);return 'none';}ui.tpl=clone(S.tpls[i]);openModal('tpl',i);return 'none';},
   tplNew:function(){ui.tpl={k:'u'+Date.now().toString(36),name:'新範本',body:''};openModal('tpl',null);return 'none';},
   tplTag:function(el){var ta=dlg.querySelector('[data-f="tBody"]'),tag='{'+el.dataset.v+'}';if(!ta)return 'none';var a=ta.selectionStart,b=ta.selectionEnd;if(a==null){a=b=ta.value.length;}ta.value=ta.value.slice(0,a)+tag+ta.value.slice(b);ui.tpl.body=ta.value;ta.focus();ta.setSelectionRange(a+tag.length,a+tag.length);return 'none';},
-  tplSave:function(){var i=modalState.arg,x=ui.tpl;if(!x.name.trim()){toast('先取個名稱');return 'none';}x.name=x.name.trim();if(i==null)S.tpls.push(x);else S.tpls[i]=x;save();closeModal();render();toast('範本存好了');return 'none';},
-  tplReset:function(){var x=ui.tpl;DEFAULT_TPLS.forEach(function(d){if(d.k===x.k){x.body=d.body;x.name=d.name;}});return 'modal';},
+  tplSave:function(){var i=modalState.arg,x=ui.tpl;if(!x.name.trim()){toast('先取個名稱');return 'none';}x.name=x.name.trim();if(i==null)S.tpls.push(x);else{var was=S.tpls[i];if(was.body!==x.body)x.old={name:was.name,body:was.body};S.tpls[i]=x;}save();closeModal();render();toast('範本存好了');return 'none';},
+  tplReset:function(){var x=ui.tpl;if(!confirm('把這則範本換回預設的字？按「儲存」才會真的換掉。'))return 'none';DEFAULT_TPLS.forEach(function(d){if(d.k===x.k){x.body=d.body;x.name=d.name;}});return 'modal';},
+  tplOld:function(){var x=ui.tpl,o=x.old;x.body=o.body;x.name=o.name;return 'modal';},
+  oaOpen:function(){var o=openOpt();ui.oa={day:o.day,time:o.time,ex:clone(o.ex),m:S.month};openModal('oa');return 'none';},
+  oaMonth:function(el){var p=ui.oa.m.split('-'),d=new Date(+p[0],+p[1]-1+(+el.dataset.v),1);ui.oa.m=d.getFullYear()+'-'+pad(d.getMonth()+1);return 'modal';},
+  oaBack:function(){delete ui.oa.ex[ui.oa.m];return 'modal';},
+  oaSave:function(){var o=ui.oa;S.openAt={day:o.day,time:o.time,ex:o.ex};save();closeModal();render();toast('開放時間存好了');return 'none';},
   tplDel:function(){var i=modalState.arg;if(!confirm('刪掉「'+S.tpls[i].name+'」這個範本？'))return 'none';S.tpls.splice(i,1);save();closeModal();render();return 'none';},
   noticeOpen:function(){openModal('notice');return 'none';},
   noticeSave:function(){saveCanvas('notice-canvas','FANG-NAILS-預約須知.png','FANG NAILS 預約須知');return 'none';},
   noticeTheme:function(el){noticeOpt().theme=el.dataset.v;save();return 'modal';},
   noticeBgClear:function(){if(!imgSafe('notice'))return 'none';try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;imgChanged(NBGKEY);paintModal();return 'none';},
-  noticeReset:function(){if(!confirm('把須知文字換回預設？'))return 'none';var th=noticeOpt().theme;S.notice=clone(NOTICE_DEFAULT);S.notice.theme=th;save();return 'modal';},
+  noticeReset:function(){if(!confirm('把須知文字換回預設？之後按「換回上一版」可以拿回現在的字。'))return 'none';var was=noticeOpt();S.notice=clone(NOTICE_DEFAULT);S.notice.theme=was.theme;S.notice.old={title:was.title,items:was.items,foot:was.foot};save();return 'modal';},
+  noticeOld:function(){var n=noticeOpt(),o=n.old;n.old={title:n.title,items:n.items,foot:n.foot};n.title=o.title;n.items=o.items;n.foot=o.foot;save();return 'modal';},
   expSave:function(){exportSave();return 'none';},
   expBooked:function(el){expOpt().booked=el.dataset.v;expOpt().hide=el.dataset.v==='hide';save();return 'modal';},
   expTheme:function(el){expOpt().theme=el.dataset.v;save();return 'modal';},
@@ -1691,6 +1727,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('input',function(e){
   var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
   if(f==='expNote'||f==='expFoot'||f==='expLines'){expOpt()[f.slice(3).toLowerCase()]=e.target.value;save();clearTimeout(window._expT);window._expT=setTimeout(drawExport,150);return;}
+  if(/^oa/.test(f)&&ui.oa){oaInput(f,e.target.value);return;}
   if(f==='tName'){ui.tpl.name=e.target.value;return;}
   if(f==='tBody'){ui.tpl.body=e.target.value;return;}
   if(f==='nTitle'||f==='nItems'||f==='nFoot'){noticeOpt()[{nTitle:'title',nItems:'items',nFoot:'foot'}[f]]=e.target.value;save();clearTimeout(window._nT);window._nT=setTimeout(drawNotice,150);return;}
