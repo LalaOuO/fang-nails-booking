@@ -850,10 +850,13 @@ function exportFontsReady(){
   if(!document.fonts||!document.fonts.load)return Promise.resolve();
   var o=expOpt(),en=EN_MONTHS.join('')+EN_MONTHS.map(function(m,i){return EN_CAP(i+1);}).join('')+'FANG NAILS STUDIO Fang Nails 0123456789:/',zh=en+'日一二三四五六月預約表時段休假額滿更新於｜・–×　'+(o.note||'')+(o.foot||'')+(o.lines||'');
   var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六']].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
-  // 網路慢就先用手機內建的字畫，字體到了會再畫一次
-  return Promise.race([load,new Promise(function(r){setTimeout(r,2500);})]);
+  // 網路慢也不卡住；字體晚到時再補畫
+  var late=false;load.then(function(){tplReady=!!tplCss;if(!late||!modalState)return;if(modalState.kind==='export')drawExportNow();if(modalState.kind==='notice')drawNoticeNow();});
+  return Promise.race([load,new Promise(function(r){setTimeout(function(){late=true;r();},2500);})]);
 }
-function drawExport(){exportFontsReady().then(drawExportNow);}
+// 第一次打開字體還在下載：先用手邊的字畫，免得整片空白，字體到了再畫一次
+var tplReady=false;
+function drawExport(){if(!tplReady)drawExportNow();exportFontsReady().then(drawExportNow);}
 function drawExportNow(){
   var cv=document.getElementById('exp-canvas');if(!cv||!cv.getContext)return;
   paintExport(cv,expOpt().theme);
@@ -1239,7 +1242,7 @@ function drawCloud(g,x,y,r,col){
   g.arc(x-r*.55,y+r*.1,r*.5,0,Math.PI*2);g.arc(x,y-r*.2,r*.62,0,Math.PI*2);g.arc(x+r*.6,y+r*.08,r*.48,0,Math.PI*2);g.rect(x-r*.55,y+r*.05,r*1.15,r*.55);
   g.fill();g.restore();
 }
-function drawNotice(){exportFontsReady().then(drawNoticeNow);}
+function drawNotice(){if(!tplReady)drawNoticeNow();exportFontsReady().then(drawNoticeNow);}
 function drawNoticeNow(){
   var cv=document.getElementById('notice-canvas');if(!cv||!cv.getContext)return;
   var g=cv.getContext('2d');if(!g)return;
