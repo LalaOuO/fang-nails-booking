@@ -269,6 +269,7 @@ var I={
   lock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
   unlock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.6-1.6"/></svg>',
   x:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  notice:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>',
   check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
 };
 var SYS="-apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif";
@@ -458,7 +459,7 @@ function renderCalendar(){
   var legend=[[S.colors.old,'舊客'],[S.colors.newUnpaid,'新客未付訂'],[S.colors.newPaid,'新客已付訂'],[S.colors.remove,'卸甲/保養']].map(function(x){return '<span style="display: inline-flex; align-items: center; gap: 5px"><i style="width: 8px; height: 8px; border-radius: 50%; background: '+x[0]+'"></i>'+x[1]+'</span>';}).join('');
   var mb='width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none';
   return '<div class="scr">'+headerBlock(monthTitle('月 <span style="'+F.sora+'; font-weight: 300; font-size: 17px; color: #75695F">'+Y.y+'</span>',22),
-      undoBtn()+'<button type="button" data-act="month" data-v="-1" aria-label="上個月" style="'+mb+'">‹</button><button type="button" data-act="month" data-v="1" aria-label="下個月" style="'+mb+'">›</button><button type="button" data-act="exportOpen" aria-label="匯出月曆圖" style="'+mb+'">'+I.image+'</button>')+
+      undoBtn()+'<button type="button" data-act="month" data-v="-1" aria-label="上個月" style="'+mb+'">‹</button><button type="button" data-act="month" data-v="1" aria-label="下個月" style="'+mb+'">›</button><button type="button" data-act="exportOpen" aria-label="匯出月曆圖" style="'+mb+'">'+I.image+'</button><button type="button" data-act="noticeOpen" aria-label="預約須知圖" style="'+mb+'">'+I.notice+'</button>')+
     '<div class="body" style="padding-bottom: 16px"><div style="display: flex; gap: 10px; padding: 12px 22px 8px; font-size: 12px; color: #6E6258; white-space: nowrap; flex-wrap: wrap">'+legend+'<span style="color: #A99D92">白底＝還沒確認</span></div>'+
     '<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 12px; font-size: 12px; color: #75695F; text-align: center">'+WD.map(function(w){return '<div>'+w+'</div>';}).join('')+'</div>'+
     '<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px 12px 0">'+cells+'</div>'+
@@ -493,6 +494,7 @@ function paintModal(){
   if(k==='day')html=dayDialog(modalState.arg);
   else if(k==='detail')html=detailDialog();
   else if(k==='export')html=exportDialog();
+  else if(k==='notice')html=noticeDialog();
   else if(k==='ics')html=icsDialog();
   else if(k==='stat')html=statDialog(modalState.arg);
   else if(k==='types')html=typesDialog();
@@ -502,6 +504,7 @@ function paintModal(){
   sc=dlg.querySelector('.dlg-body');if(sc)sc.scrollTop=top;
   initWheels(dlg);
   if(k==='export')drawExport();
+  if(k==='notice')drawNotice();
 }
 function dlgShell(title,desc,body,actions){
   return '<div class="dlg-head"><h2 id="dlg-title">'+title+'</h2>'+(desc?'<p id="dlg-desc">'+desc+'</p>':'')+'</div><div class="dlg-body">'+body+'</div><div class="dlg-actions">'+actions+'</div>';
@@ -625,7 +628,11 @@ function drawExportNow(){
     var x=gx+col*cw,y=top+r*rh,cx=x+cw/2;
     g.textAlign='left';g.fillStyle=T.date;g.font='400 '+(19*k)+'px '+SANS;g.fillText(cell.lab,x+8*k,y+24*k);
     g.textAlign='center';g.fillStyle=T.time;g.font='400 '+(21*k)+'px '+SANS;
-    if(S.off[cell.d]){g.fillText('休',cx,y+82*k);return;}
+    var big=function(t,c){g.save();g.fillStyle=c;g.font='700 '+(30*k)+'px '+SANS;g.fillText(t,cx,y+86*k);g.restore();};
+    if(S.off[cell.d]){big('休','#3E7DC1');return;}
+    var open=SLOTS.filter(function(s){return slotOpen(cell.d,s);});
+    // 開放的時段全部被約走：顯示紅字「滿」
+    if(open.length&&open.every(function(s){return occupant(cell.d,s);})){big('滿','#D0393B');return;}
     var any=false;
     SLOTS.forEach(function(s,si){if(slotOpen(cell.d,s)&&(o.hide===false||!occupant(cell.d,s))){any=true;g.fillText(s,cx,y+(52+si*30)*k);}});
     if(!any)g.fillText('x',cx,y+82*k);
@@ -639,25 +646,122 @@ function drawExportNow(){
   }
   g.restore();
 }
-function exportSave(){
-  var cv=document.getElementById('exp-canvas');if(!cv)return;
+function exportSave(){var Y=ym();saveCanvas('exp-canvas','FANG-NAILS-'+Y.y+'-'+pad(Y.m)+'.png','FANG NAILS '+Y.m+' 月');}
+function saveCanvas(id,name,title){
+  var cv=document.getElementById(id);if(!cv)return;
   cv.toBlob(function(blob){
     if(!blob){toast('圖片產生失敗');return;}
-    var Y=ym(),file=new File([blob],'FANG-NAILS-'+Y.y+'-'+pad(Y.m)+'.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'FANG NAILS '+Y.m+' 月'}).catch(function(){});}
+    var file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:title}).catch(function(){});}
     else{var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},60000);toast('圖片已下載');}
   },'image/png');
 }
-function readBg(file){
-  if(!file)return;
+function readBg(file,key,setImg){
+  if(!file)return;key=key||BGKEY;setImg=setImg||function(im){bgImg=im;};
   var fr=new FileReader();
   fr.onload=function(){var im=new Image();im.onload=function(){
     var max=1350,sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
     cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);var url=cv.toDataURL('image/jpeg',.85);
-    try{localStorage.setItem(BGKEY,url);}catch(e){toast('圖片太大存不進去，這次先用著');}
-    var im2=new Image();im2.onload=function(){bgImg=im2;paintModal();};im2.src=url;
+    try{localStorage.setItem(key,url);}catch(e){toast('圖片太大存不進去，這次先用著');}
+    var im2=new Image();im2.onload=function(){setImg(im2);paintModal();};im2.src=url;
   };im.onerror=function(){toast('讀不到這張圖');};im.src=fr.result;};
   fr.readAsDataURL(file);
+}
+// ---- 預約須知圖 ----
+var NBGKEY='fang-notice-bg',noticeBg=null;
+(function(){var u=null;try{u=localStorage.getItem(NBGKEY);}catch(e){}if(!u)return;var im=new Image();im.onload=function(){noticeBg=im;if(modalState&&modalState.kind==='notice')drawNotice();};im.src=u;})();
+var NOTICE_DEFAULT={theme:'pink',title:'年前預約須知',
+  items:'**12/20 晚上8:00** 開放年前預約\n'+
+    '年前時段 **1/16～2/3** 預約需先付定金（當天現場折抵）『單項目$500 | 手+足$1000 | 10指全延再+$500』__定金請於24小時內完成匯款，並回傳末五碼__。確認收到定金後才算完成預約，逾時未匯款恕不保留時段\n'+
+    '預約請備__三個時段以上__時間給我。傳送完預約訊息後，勿再傳任何貼圖文字\n'+
+    '需延甲&手繪，預約當下請告知\n'+
+    '**嚴禁隨意取消、更改時段**\n'+
+    '更改時間請於__3天前__告知，限更改一次。不接受臨時更改及取消，違者定金恕不退還\n'+
+    '遲到15分鐘改單色、20分鐘即取消預約 定金不退\n'+
+    '暫停純卸甲/純保養服務',
+  foot:'【年前加成服務公告】\n為維持服務品質與工作量安排，年前高峰期，單項目加收__$100 服務費__'};
+function noticeOpt(){if(!S.notice)S.notice=clone(NOTICE_DEFAULT);return S.notice;}
+function noticeDialog(){
+  var o=noticeOpt(),seg=function(v){var on=o.theme===v;return '<button type="button" data-act="noticeTheme" data-v="'+v+'" aria-pressed="'+on+'" style="flex: 1; height: 34px; border-radius: 9px; border: 1.5px '+(on?'solid #3F3833; background: #3F3833; color: #FFFDF9; font-weight: 600':'dashed #CDBFAF; background: transparent; color: #75695F')+'; font-size: 14px">'+EXP_THEMES[v].name+'</button>';};
+  var box='width: 100%; box-sizing: border-box; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #3F3833; margin-top: 6px; resize: vertical; '+F.hand;
+  return dlgShell('預約須知','改下面的字，圖會跟著變。一行一條；**兩個星號**夾住＝粉色標記，__兩個底線__夾住＝畫底線。',
+    '<div style="border: 1.5px solid #3F3833; border-radius: 10px; overflow: hidden; background: #F3EEE6"><canvas id="notice-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
+    label('顏色','margin: 14px 0 6px')+'<div style="display: flex; gap: 8px">'+seg('beige')+seg('pink')+'</div>'+
+    '<label style="display: block; margin-top: 12px">'+label('標題')+'<input data-f="nTitle" value="'+esc(o.title)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
+    '<label style="display: block; margin-top: 12px">'+label('須知（一行一條）')+'<textarea data-f="nItems" rows="9" style="'+box+'">'+esc(o.items)+'</textarea></label>'+
+    '<label style="display: block; margin-top: 12px">'+label('分隔線下面的公告')+'<textarea data-f="nFoot" rows="3" style="'+box+'">'+esc(o.foot)+'</textarea></label>'+
+    '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px"><label style="display: inline-flex"><span class="file-btn">'+I.image+' 上傳背景圖</span><input type="file" accept="image/*" data-f="nBgFile" style="position: absolute; opacity: 0; width: 1px; height: 1px"></label>'+(noticeBg?lightBtn('noticeBgClear','','移除背景','height: 36px; font-size: 13px'):'')+lightBtn('noticeReset','','恢復預設文字','height: 36px; font-size: 13px')+'</div>'+
+    '<p style="font-size: 12px; color: #8C7F74; margin: 10px 0 0">按「存圖片」會打開分享選單，選「儲存影像」就會存到相簿。</p>',
+    dlgBtn('closeModal','取消')+dlgBtn('noticeSave','存圖片',true));
+}
+// 把「**標記**」「__底線__」拆成一段一段
+function richRuns(text){
+  var out=[],re=/(\*\*([^*]+)\*\*|__([^_]+)__)/g,last=0,m;
+  while((m=re.exec(text))){if(m.index>last)out.push({t:text.slice(last,m.index)});out.push(m[2]!=null?{t:m[2],mk:true}:{t:m[3],u:true});last=re.lastIndex;}
+  if(last<text.length)out.push({t:text.slice(last)});return out;
+}
+// 一個字一個字排版，超過寬度就換行；回傳每行的字
+function layoutRich(g,text,maxW){
+  var lines=[[]],w=0;
+  richRuns(text).forEach(function(r){Array.from(r.t).forEach(function(ch){var cw=g.measureText(ch).width;if(w+cw>maxW&&lines[lines.length-1].length){lines.push([]);w=0;}lines[lines.length-1].push({ch:ch,w:cw,mk:r.mk,u:r.u});w+=cw;});});
+  return lines;
+}
+function drawRichLine(g,line,x,y,fs,T,align,maxW){
+  var tw=line.reduce(function(a,c){return a+c.w;},0),cx=align==='center'?x+(maxW-tw)/2:x;
+  line.forEach(function(c){
+    if(c.mk){g.fillStyle='rgba(236,150,170,.55)';g.fillRect(cx,y-fs*.42,c.w,fs*.5);}
+    g.fillStyle=T.time;g.fillText(c.ch,cx,y);
+    if(c.u){g.fillStyle=T.note;g.fillRect(cx,y+fs*.14,c.w,Math.max(2,fs*.06));}
+    cx+=c.w;
+  });
+}
+function drawCloud(g,x,y,r,col){
+  g.save();g.fillStyle=col;g.beginPath();
+  g.arc(x-r*.55,y+r*.1,r*.5,0,Math.PI*2);g.arc(x,y-r*.2,r*.62,0,Math.PI*2);g.arc(x+r*.6,y+r*.08,r*.48,0,Math.PI*2);g.rect(x-r*.55,y+r*.05,r*1.15,r*.55);
+  g.fill();g.restore();
+}
+function drawNotice(){exportFontsReady().then(drawNoticeNow);}
+function drawNoticeNow(){
+  var cv=document.getElementById('notice-canvas');if(!cv||!cv.getContext)return;
+  var g=cv.getContext('2d');if(!g)return;
+  var o=noticeOpt(),T=EXP_THEMES[o.theme]||EXP_THEMES.pink,W=1240,H=1754,k=W/906,SANS=SYS;
+  g.save();g.clearRect(0,0,W,H);
+  if(noticeBg){var sc=Math.max(W/noticeBg.width,H/noticeBg.height),iw=noticeBg.width*sc,ih=noticeBg.height*sc;g.drawImage(noticeBg,(W-iw)/2,(H-ih)/2,iw,ih);}
+  else{var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,T.bg);gr.addColorStop(.55,T.bg2);gr.addColorStop(1,T.bg);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+  // 底卡與白框
+  var cx0=70*k,cy0=90*k,cw0=W-140*k,ch0=H-180*k;
+  g.fillStyle='rgba(255,252,250,.86)';roundRect(g,cx0,cy0,cw0,ch0,28*k);g.fill();
+  g.strokeStyle=T.frame;g.lineWidth=3;roundRect(g,cx0+14*k,cy0+14*k,cw0-28*k,ch0-28*k,20*k);g.stroke();
+  // 標題
+  g.textBaseline='alphabetic';g.textAlign='center';g.fillStyle=T.title;g.font='700 '+(52*k)+'px '+SANS;
+  g.fillText(o.title||'',W/2,cy0+110*k);
+  g.fillStyle=T.side[0];g.font='400 '+(20*k)+'px Italiana, "Didot", "Times New Roman", serif';g.fillText('FANG NAILS STUDIO',W/2,cy0+150*k);
+  // 內容：字太多就自動縮小
+  var items=(o.items||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);
+  var foot=(o.foot||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);
+  var left=cx0+70*k,textX=left+46*k,maxW=cx0+cw0-60*k-textX,top=cy0+200*k,bottom=cy0+ch0-50*k;
+  var plan=function(fs){
+    g.font='500 '+fs+'px '+SANS;var lh=fs*1.5,gap=fs*.55,y=0,blocks=[];
+    items.forEach(function(t){var ls=layoutRich(g,t,maxW);blocks.push({ls:ls,y:y});y+=ls.length*lh+gap;});
+    var fb=[];if(foot.length){y+=fs*.6;var sepY=y;y+=fs*1.1;foot.forEach(function(t){var ls=layoutRich(g,t,maxW+(textX-left));fb.push({ls:ls,y:y});y+=ls.length*lh;});}
+    return {fs:fs,lh:lh,blocks:blocks,fb:fb,sepY:sepY,h:y};
+  };
+  var fs=34*k,P=plan(fs);while(P.h>bottom-top&&fs>14*k){fs-=1*k;P=plan(fs);}
+  g.textAlign='left';g.font='500 '+P.fs+'px '+SANS;
+  P.blocks.forEach(function(b){
+    drawCloud(g,left+16*k,top+b.y+P.fs*.62,P.fs*.42,T.date);
+    b.ls.forEach(function(line,i){drawRichLine(g,line,textX,top+b.y+P.fs+i*P.lh,P.fs,T,'left',maxW);});
+  });
+  if(P.fb.length){
+    var sy=top+P.sepY;g.strokeStyle=T.line;g.lineWidth=2;g.setLineDash([10*k,8*k]);g.beginPath();g.moveTo(left,sy);g.lineTo(cx0+cw0-60*k,sy);g.stroke();g.setLineDash([]);
+    var fw=cx0+cw0-60*k-left;
+    P.fb.forEach(function(b,bi){b.ls.forEach(function(line,i){
+      if(bi===0){g.save();g.font='700 '+P.fs+'px '+SANS;}
+      drawRichLine(g,line,left,top+b.y+P.fs+i*P.lh,P.fs,bi===0?{time:T.title,note:T.note}:T,'center',fw);
+      if(bi===0)g.restore();
+    });});
+  }
+  g.restore();
 }
 function icsGroups(){
   var g={};KINDS.forEach(function(k){g[k[0]]={all:[],todo:[]};});
@@ -760,7 +864,7 @@ function render(){
   else if(current==='entry')live.entry.innerHTML=renderEntry();
   else if(current==='calendar')live.calendar.innerHTML=renderCalendar();
   else if(current==='stats')live.stats.innerHTML=renderStats();
-  if(modalState&&modalState.kind!=='export'&&modalState.kind!=='detail')paintModal();
+  if(modalState&&modalState.kind!=='export'&&modalState.kind!=='notice'&&modalState.kind!=='detail')paintModal();
   initWheels(frame);
   fit();
 }
@@ -863,6 +967,11 @@ var handlers={
   month:function(el){var Y=ym(),d=new Date(Y.y,Y.m-1+ +el.dataset.v,1);S.month=d.getFullYear()+'-'+pad(d.getMonth()+1);ui.day=null;save();},
   closeModal:function(){closeModal();return 'none';},
   exportOpen:function(){openModal('export');return 'none';},
+  noticeOpen:function(){openModal('notice');return 'none';},
+  noticeSave:function(){saveCanvas('notice-canvas','FANG-NAILS-預約須知.png','FANG NAILS 預約須知');return 'none';},
+  noticeTheme:function(el){noticeOpt().theme=el.dataset.v;save();return 'modal';},
+  noticeBgClear:function(){try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;paintModal();return 'none';},
+  noticeReset:function(){if(!confirm('把須知文字換回預設？'))return 'none';var th=noticeOpt().theme;S.notice=clone(NOTICE_DEFAULT);S.notice.theme=th;save();return 'modal';},
   expSave:function(){exportSave();return 'none';},
   expTheme:function(el){expOpt().theme=el.dataset.v;save();return 'modal';},
   bgClear:function(){try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;paintModal();return 'none';},
@@ -961,6 +1070,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('input',function(e){
   var f=e.target.dataset&&e.target.dataset.f;if(!f)return;
   if(f==='expNote'||f==='expFoot'){expOpt()[f==='expNote'?'note':'foot']=e.target.value;save();clearTimeout(window._expT);window._expT=setTimeout(drawExport,150);return;}
+  if(f==='nTitle'||f==='nItems'||f==='nFoot'){noticeOpt()[{nTitle:'title',nItems:'items',nFoot:'foot'}[f]]=e.target.value;save();clearTimeout(window._nT);window._nT=setTimeout(drawNotice,150);return;}
   if(f==='eName'){ui.edit.name=e.target.value;return;}
   if(f==='eNote'){ui.edit.note=e.target.value;return;}
   if(current!=='entry')return;
@@ -969,10 +1079,10 @@ document.addEventListener('input',function(e){
   else if(f==='name'){d.name=e.target.value;d.nameTouched=true;}
   else if(f==='note'){d.note=e.target.value;}
 });
-document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='color'){var k=e.target.dataset.k,v=e.target.value;act('改顏色',function(){S.colors[k]=v;});paintModal();render();return;}if(e.target.dataset&&e.target.dataset.f==='expSpill'){expOpt().spillN=+e.target.value;save();drawExport();return;}if(e.target.dataset&&e.target.dataset.f==='bgFile'){readBg(e.target.files&&e.target.files[0]);e.target.value='';}});
+document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='color'){var k=e.target.dataset.k,v=e.target.value;act('改顏色',function(){S.colors[k]=v;});paintModal();render();return;}if(e.target.dataset&&e.target.dataset.f==='expSpill'){expOpt().spillN=+e.target.value;save();drawExport();return;}if(e.target.dataset&&e.target.dataset.f==='bgFile'){readBg(e.target.files&&e.target.files[0]);e.target.value='';}if(e.target.dataset&&e.target.dataset.f==='nBgFile'){readBg(e.target.files&&e.target.files[0],NBGKEY,function(im){noticeBg=im;});e.target.value='';}});
 document.addEventListener('compositionend',function(e){if(current==='entry'&&e.target.dataset&&e.target.dataset.f==='msg'){onDraftMsg(e.target.value);refreshEntry();}});
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(modalState&&modalState.kind==='export')drawExport();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(modalState&&modalState.kind==='export')drawExport();if(modalState&&modalState.kind==='notice')drawNotice();});
 setInterval(function(){if(current==='list'&&ui.tab==='wait'&&!ui.open&&!modalState)render();},60000);
 ui.draft=blankDraft();
 go('list');
