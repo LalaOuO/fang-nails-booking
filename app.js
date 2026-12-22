@@ -877,20 +877,34 @@ loadBg();
 var EXP_THEMES={
   beige:{name:'米灰',bg:'#CEC6BD',bg2:'#E2DCD4',card:'rgba(241,238,234,.78)',frame:'rgba(255,255,255,.95)',title:'#6A5F59',sub:'#6A5F59',note:'#B4543B',line:'#9A5B4B',date:'#C0644C',time:'#4B3C36',side:['rgba(110,102,96,.55)','rgba(150,142,136,.25)'],foot:'#3E7DC1'},
   pink:{name:'粉紅',bg:'#C79FA4',bg2:'#DDBFC2',card:'rgba(226,200,202,.62)',frame:'rgba(255,255,255,.9)',title:'#B55F5D',sub:'#C26F6A',note:'#B5485A',line:'#8E5A5E',date:'#B8676A',time:'#7B5A5D',side:['rgba(150,104,110,.6)','rgba(190,150,155,.25)'],foot:'#FFFFFF'},
-  milk:{name:'奶茶',look:'milk',bg:'#EBD9C3',title:'#5A3E2E',sub:'#A0623F',note:'#A0623F',line:'#EADBC8',date:'#B06B48',time:'#4A382E',full:'#B5492F',off:'#7A744B',foot:'#7D5A44',wm:'rgba(160,98,63,.2)'},
+  milk:{name:'奶茶',look:'milk',pal:['#DDB996','#D3A17C','#F4E8D8','#8A8259','#7A744B'],cell:['#EFEBD9','#F6E0D3','#FBF5EC','#F8EEE1'],bg:'#EBD9C3',title:'#5A3E2E',sub:'#A0623F',note:'#A0623F',line:'#EADBC8',date:'#B06B48',time:'#4A382E',full:'#B5492F',off:'#7A744B',foot:'#7D5A44',wm:'rgba(160,98,63,.2)'},
   flora:{name:'花草',look:'flora',bg:'#F5EEE2',title:'#5B5A3A',sub:'#8A8259',note:'#B0603F',line:'#DDD3BC',date:'#8A8259',time:'#4A4335',full:'#B5492F',off:'#6F7A4E',foot:'#6E6A48',wm:'rgba(122,116,75,.2)'},
   month:{name:'英文月份',look:'month',bg:'#FBF8F3',title:'#3E332C',sub:'#8B7768',note:'#A8553A',line:'#D8CBBD',date:'#9A8474',time:'#3E332C',full:'#A8432F',off:'#7E8A6A',foot:'#7B695C',wm:'rgba(90,70,56,.15)'}
 };
 var EXP_LIST=['beige','pink','milk','flora','month'],EN_MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 function expOpt(){if(!S.exp)S.exp={theme:'beige',note:'#不定期休假，請提前預約',foot:'固定休：週日晚上時段',spill:true,wm:false};return S.exp;}
 function spillN(){var o=expOpt(),Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),max=6-((first+days-1)%7);if(o.spillN==null)return o.spill===false?0:max;return Math.min(o.spillN,max);}
+// 同一款樣式的其他色系：只換顏色，版面不變。n 是預約須知用的顏色
+var TONES={milk:[
+  {k:'',name:'奶茶',dot:['#EBD9C3','#D3A17C']},
+  {k:'rose',name:'玫瑰',dot:['#F0DAD5','#CF9088'],c:{bg:'#F0DAD5',pal:['#E3B5AE','#CF9088','#FAEDE9','#A58A78','#8C7262'],cell:['#EFEBDD','#F7D9D6','#FCF5F3','#FAECE9'],title:'#6A3F3C',sub:'#AC5C56',note:'#AC5C56',line:'#F0D9D4',date:'#B5655E',time:'#54393A',full:'#A93F44',off:'#7E7A5A',foot:'#84585A',wm:'rgba(172,92,86,.2)'},n:{sub:[268,'#AC5C56'],mk:'rgba(227,160,152,.5)',leaf:'#C07F77'}},
+  {k:'sage',name:'抹茶',dot:['#DEE2CF','#98A87C'],c:{bg:'#DEE2CF',pal:['#BFC9A5','#98A87C','#F0F2E4','#7E8A5C','#6B764C'],cell:['#E3E8EA','#F5E3D2','#F8F9F2','#EFF2E4'],title:'#414A30',sub:'#66743F',note:'#66743F',line:'#DDE2CD',date:'#728050',time:'#3D4433',full:'#B5592F',off:'#5F7480',foot:'#5D6848',wm:'rgba(102,116,63,.2)'},n:{sub:[268,'#66743F'],mk:'rgba(178,194,140,.55)',leaf:'#7E8A5C'}},
+  {k:'blue',name:'霧藍',dot:['#DCE3E7','#8FA5B2'],c:{bg:'#DCE3E7',pal:['#B9C8D1','#8FA5B2','#F0F4F6','#8A9A94','#72837D'],cell:['#ECEBDD','#F5E1D8','#F7FAFB','#EDF2F5'],title:'#36454F',sub:'#55707F',note:'#55707F',line:'#D9E2E7',date:'#5F7B8B',time:'#35424A',full:'#B0523F',off:'#74793F',foot:'#536874',wm:'rgba(85,112,127,.2)'},n:{sub:[268,'#55707F'],mk:'rgba(160,188,204,.55)',leaf:'#7F96A3'}}
+]};
+function toneOf(key,o){var l=TONES[key],k=o.tone&&o.tone[key];if(!l||!k)return null;for(var i=0;i<l.length;i++)if(l[i].k===k&&l[i].c)return l[i];return null;}
+function themeOf(key,o){var t=toneOf(key,o);return t?Object.assign({},EXP_THEMES[key],t.c):EXP_THEMES[key];}
+function toneRow(act,key,o){
+  var l=TONES[key];if(!l)return '';var cur=toneOf(key,o),ck=cur?cur.k:'';
+  return label('色系','margin: 12px 0 6px')+'<div role="group" aria-label="色系" style="display: flex; gap: 14px">'+l.map(function(x){var on=x.k===ck;return '<button type="button" data-act="'+act+'" data-id="'+key+'" data-v="'+x.k+'" aria-pressed="'+on+'" style="border: 0; background: none; padding: 0; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><span aria-hidden="true" style="display: block; width: 36px; height: 36px; margin: 0 auto 3px; border-radius: 50%; border: 2.5px solid '+(on?'#A0623F':'#FFFCF7')+'; box-shadow: 0 0 0 1px #E2CDB5; background: linear-gradient(135deg, '+x.dot[0]+' 50%, '+x.dot[1]+' 50%)"></span>'+x.name+'</button>';}).join('')+'</div>';
+}
+function setTone(o,el){o.tone=Object.assign({},o.tone);o.tone[el.dataset.id]=el.dataset.v;save();return 'modal';}
 function themeBtn(act,v,cur){var on=cur===v;return '<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'" style="flex: none; width: 74px; padding: 0; border: 0; background: none; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><canvas data-thumb="'+v+'" width="186" height="263" aria-hidden="true" style="display: block; width: 100%; height: auto; box-sizing: border-box; border-radius: 9px; border: '+(on?'2.5px solid #A0623F':'1px solid #E2CDB5')+'; margin-bottom: 4px"></canvas>'+EXP_THEMES[v].name+'</button>';}
 function exportDialog(){
   var o=expOpt(),cur=EXP_THEMES[o.theme]?o.theme:'beige',seg=function(v){return themeBtn('expTheme',v,cur);};
   var inp='width: 100%; box-sizing: border-box; height: 40px; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 0 10px; font-size: 16px; color: #4A382E; margin-top: 6px; '+F.hand;
   return dlgShell('匯出月曆','照芬芳的預約表格式。第一次公告選「照常顯示」；20 號更新時選「不顯示」或「劃掉」，再標上更新日期。',
     '<div style="border: 1.5px solid #A0623F; border-radius: 10px; overflow: hidden; background: #F1EBE0"><canvas id="exp-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
-    label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+
+    label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+toneRow('expTone',cur,o)+
     '<label style="display: block; margin-top: 12px">'+label('上方提醒（紅字）')+'<input data-f="expNote" value="'+esc(o.note)+'" autocomplete="off" style="'+inp+'"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('最下面的備註')+'<input data-f="expFoot" value="'+esc(o.foot)+'" autocomplete="off" style="'+inp+'"></label>'+
     (cur==='beige'||cur==='pink'?'':'<label style="display: block; margin-top: 12px">'+label('月曆下方說明（一行一條，最多 5 條）')+'<textarea data-f="expLines" rows="3" placeholder="例如：時段可前後微調半小時" style="'+inp.replace('height: 40px','height: 88px').replace('padding: 0 10px','padding: 8px 10px')+'; line-height: 1.5; resize: vertical">'+esc(o.lines||'')+'</textarea></label>')+
@@ -905,7 +919,7 @@ function exportDialog(){
 }
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 // 模板用的字體比較多，打開匯出或須知時才載入
-var TPL_CSS='https://fonts.googleapis.com/css2?family=Italiana&family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500..700&family=DM+Serif+Display&family=Lora:ital,wght@1,500&family=Caveat:wght@600&display=swap',tplCss=null;
+var TPL_CSS='https://fonts.googleapis.com/css2?family=Italiana&family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500..700&family=DM+Serif+Display&family=Lora:ital,wght@1,500&display=swap',tplCss=null;
 function tplFonts(){
   if(!tplCss)tplCss=new Promise(function(done){var l=document.createElement('link');l.rel='stylesheet';l.href=TPL_CSS;l.onload=function(){done();};l.onerror=function(){tplCss=null;l.remove();done();};document.head.appendChild(l);});
   return tplCss;
@@ -914,7 +928,7 @@ function exportFontsReady(){
   if(!document.fonts||!document.fonts.load)return Promise.resolve();
   var o=expOpt(),en=EN_MONTHS.join('')+EN_MONTHS.map(function(m,i){return EN_CAP(i+1);}).join('')+'FANG NAILS STUDIO Fang Nails 0123456789:/',zh=en+'日一二三四五六月預約表時段休假額滿更新於｜・–×　'+(o.note||'')+(o.foot||'')+(o.lines||'')+(modalState&&modalState.kind==='notice'?noticeOpt().title+noticeOpt().items+noticeOpt().foot:'');
   var no=noticeOpt(),nt=modalState&&modalState.kind==='notice'?no.title+String(no.foot).split('\n')[0]:'';
-  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'+nt],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'+nt],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六'+nt]].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
+  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'+nt],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'+nt],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六'+nt]].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
   // 網路慢也不卡住；字體晚到時再補畫
   var late=false;load.then(function(){tplReady=!!tplCss;if(!late||!modalState)return;if(modalState.kind==='export')drawExportNow();if(modalState.kind==='notice')drawNoticeNow();});
   return Promise.race([load,new Promise(function(r){setTimeout(function(){late=true;r();},2500);})]);
@@ -929,7 +943,7 @@ function drawExportNow(){
 }
 function paintExport(cv,theme){
   var g=cv.getContext('2d');if(!g)return;
-  var T=EXP_THEMES[theme]||EXP_THEMES.beige;
+  var T=themeOf(theme,expOpt())||EXP_THEMES.beige;
   g.save();g.scale(cv.width/1240,cv.height/1754);
   if(T.tpl)drawTpl(g,T);else if(T.look)drawLook(g,T);else drawClassic(g,T);
   g.restore();
@@ -968,7 +982,7 @@ function blossom(g,x,y,r,col,mid){g.fillStyle=col;for(var i=0;i<5;i++){var a=i*M
 function paintLook(g,T){
     var W=1240,H=1754,look=T.look,ell=function(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill();};
     g.fillStyle=T.bg;g.fillRect(0,0,W,H);
-    if(look==='milk'){ell(1130,120,430,330,.4,'#DDB996');ell(60,1650,430,300,.5,'#D3A17C');ell(1190,1560,260,330,-.2,'#F4E8D8');sprig(g,1150,330,.3,.72,'#8A8259','#7A744B');}
+    if(look==='milk'){var P=T.pal;ell(1130,120,430,330,.4,P[0]);ell(60,1650,430,300,.5,P[1]);ell(1190,1560,260,330,-.2,P[2]);sprig(g,1150,330,.3,.72,P[3],P[4]);}
     if(look==='flora'){ell(120,150,380,270,-.4,'#E8E3CC');ell(1160,1640,400,280,-.4,'#EFD9C6');
       sprig(g,40,420,.32,1,'#9AA07A','#7F845C','#C98058');sprig(g,170,150,1.35,.42,'#B9B88F','#8F9068');
       sprig(g,1205,400,-.36,.95,'#A9A67C','#7F845C','#C98058');sprig(g,1075,150,-1.35,.42,'#C2BF98','#8F9068');
@@ -1015,7 +1029,7 @@ function drawLook(g,T){
     if(look==='flora')for(var c=1;c<7;c++){g.beginPath();g.moveTo(gx+c*cw,top);g.lineTo(gx+c*cw,top+rows*rh);g.stroke();}}
   cells.forEach(function(cell,i){
     var idx=first+i,x=gx+(idx%7)*cw,y=top+Math.floor(idx/7)*rh,cx=x+cw/2,day=expDay(cell.d,o);
-    if(look==='milk'){g.fillStyle=day.off?'#EFEBD9':day.full?'#F6E0D3':cell.next?'#FBF5EC':'#F8EEE1';roundRect(g,x+5,y+5,cw-10,rh-10,20);g.fill();}
+    if(look==='milk'){g.fillStyle=T.cell[day.off?0:day.full?1:cell.next?2:3];roundRect(g,x+5,y+5,cw-10,rh-10,20);g.fill();}
     g.fillStyle=idx%7===0?T.note:T.date;
     if(look==='month'){g.textAlign='center';g.font='600 30px '+SANS;g.fillText(cell.lab,cx,y+44);}
     else{g.textAlign='left';g.font='600 28px '+SANS;g.fillText(cell.lab,x+18,y+40);}
@@ -1038,7 +1052,7 @@ function drawLook(g,T){
   g.restore();
 }
 // ---- 模板：T.paint 畫背景、T.head 畫標題並回傳表格從哪裡開始、T.grid 是表格的樣子 ----
-var ff={round:"'Chiron GoRound TC', ",hand:"'Fang Hand', ",serif:"'Noto Serif TC', ",disp:"'DM Serif Display', 'Noto Serif TC', ",lora:"Lora, 'Noto Serif TC', ",thin:"Italiana, ",pen:"Caveat, 'Fang Hand', "};
+var ff={round:"'Chiron GoRound TC', ",hand:"'Fang Hand', ",serif:"'Noto Serif TC', ",disp:"'DM Serif Display', 'Noto Serif TC', ",lora:"Lora, 'Noto Serif TC', ",thin:"Italiana, "};
 Object.keys(ff).forEach(function(k){ff[k]+=SYS;});
 function poly(g,pts,c){g.fillStyle=c;g.beginPath();pts.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1]);});g.closePath();g.fill();}
 function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
@@ -1052,34 +1066,24 @@ function petals(g,x,y,r,col,n,rot){n=n||5;g.fillStyle=col;for(var i=0;i<n;i++){v
 function petalLine(g,x,y,r,col,lw){g.save();g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(var i=0;i<=100;i++){var a=i/100*Math.PI*2,q=r*(.8+.24*Math.abs(Math.cos(a*2.5)));g[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();g.stroke();g.beginPath();g.arc(x,y,r*.27,0,7);g.stroke();g.restore();}
 function plum(g,x,y,r,col,c2){petals(g,x,y,r,col,5,-Math.PI/2);[[0,-.24],[.24,-.05],[.15,.24],[-.15,.24],[-.24,-.05]].forEach(function(p){dot(g,x+p[0]*r,y+p[1]*r,r*.075,c2||'rgba(255,255,255,.9)');});}
 function spark(g,x,y,r,col,line){g.beginPath();for(var i=0;i<4;i++){var a=i*Math.PI/2-Math.PI/2,b=a+Math.PI/2;if(!i)g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.quadraticCurveTo(x+Math.cos(a+Math.PI/4)*r*.12,y+Math.sin(a+Math.PI/4)*r*.12,x+Math.cos(b)*r,y+Math.sin(b)*r);}g.closePath();if(line){g.strokeStyle=col;g.lineWidth=line;g.stroke();}else{g.fillStyle=col;g.fill();}}
-function branch(g,x,y,rot,sc,col){g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.strokeStyle=col;g.fillStyle=col;g.lineCap='round';
-  [[0,0,60,-190,20,-420,9],[38,-160,130,-230,190,-330,6],[34,-250,-60,-300,-110,-400,6],[95,-222,170,-210,250,-240,5]].forEach(function(b){g.lineWidth=b[6];g.beginPath();g.moveTo(b[0],b[1]);g.quadraticCurveTo(b[2],b[3],b[4],b[5]);g.stroke();
-    for(var i=2;i<=6;i++){var t=i/6,u=1-t,px=u*u*b[0]+2*u*t*b[2]+t*t*b[4],py=u*u*b[1]+2*u*t*b[3]+t*t*b[5];leaf(g,px,py,-.4+i*.35,62,17);leaf(g,px,py,-2.4-i*.3,56,16);}});g.restore();}
-// 每季的小圖（節慶手繪）
-var INK='#4B3A33';
-function doodleKit(g){
-  var st=function(){g.strokeStyle=INK;g.lineWidth=4.5;g.lineJoin='round';g.lineCap='round';g.stroke();},
-  shp=function(c,fn){g.beginPath();fn();if(c){g.fillStyle=c;g.fill();}st();},E=function(x,y,a,b,r){return function(){g.ellipse(x,y,a,b,r||0,0,7);};},
-  L=function(a){return function(){for(var i=0;i<a.length;i+=2)g[i?'lineTo':'moveTo'](a[i],a[i+1]);};},P=function(a){var f=L(a);return function(){f();g.closePath();};};
-  return {
-    lantern:function(){shp(null,L([0,-62,0,-96,46,-112]));shp('#E2574C',E(0,0,58,52));shp(null,E(0,0,24,52));shp('#F2C458',P([-26,-62,26,-62,22,-46,-22,-46]));shp('#F2C458',P([-22,46,22,46,26,62,-26,62]));shp(null,L([-10,64,-10,96]));shp(null,L([10,64,10,96]));},
-    ingot:function(){shp('#F2C458',function(){g.moveTo(-62,-18);g.quadraticCurveTo(-30,6,-26,-8);g.quadraticCurveTo(0,-46,26,-8);g.quadraticCurveTo(30,6,62,-18);g.quadraticCurveTo(52,36,0,36);g.quadraticCurveTo(-52,36,-62,-18);g.closePath();});},
-    tangerine:function(){shp('#F0A04B',E(0,8,50,44));shp('#8FA36B',function(){g.moveTo(0,-34);g.quadraticCurveTo(20,-70,56,-58);g.quadraticCurveTo(40,-28,0,-34);});},
-    sakura:function(){for(var i=0;i<5;i++){var a=i*Math.PI*2/5-Math.PI/2;shp('#F4C6C8',E(Math.cos(a)*34,Math.sin(a)*34,28,22,a));}shp('#F2C458',E(0,0,13,13));},
-    tulip:function(){shp(null,L([0,20,0,100]));shp('#A9BB88',function(){g.moveTo(0,92);g.quadraticCurveTo(44,76,48,30);g.quadraticCurveTo(6,46,0,92);});shp('#EE9C93',P([-38,-46,-18,-22,0,-52,18,-22,38,-46,36,8,18,26,-18,26,-36,8]));},
-    bee:function(){shp('#FFFFFF',E(-12,-34,18,28,-.4));shp('#FFFFFF',E(18,-34,18,28,.4));shp('#F2C458',E(0,8,48,32));shp(null,L([-12,-20,-12,36]));shp(null,L([12,-20,12,36]));dot(g,32,2,4,INK);},
-    melon:function(){shp('#7FA370',function(){g.arc(0,-24,66,0,Math.PI);g.closePath();});shp('#EC7B72',function(){g.arc(0,-24,48,0,Math.PI);g.closePath();});[[-18,-6],[4,4],[22,-8]].forEach(function(p){dot(g,p[0],p[1],4.5,INK);});},
-    sun:function(){for(var i=0;i<8;i++){var a=i*Math.PI/4;shp(null,L([Math.cos(a)*50,Math.sin(a)*50,Math.cos(a)*70,Math.sin(a)*70]));}shp('#F5BE55',E(0,0,37,37));dot(g,-12,-4,4,INK);dot(g,12,-4,4,INK);shp(null,function(){g.arc(0,2,12,.4,2.7);});},
-    ice:function(){shp('#E9CFA8',P([-8,46,8,46,8,86,-8,86]));shp('#9CC9C4',function(){roundRect(g,-34,-62,68,110,32);});shp(null,L([-10,-28,-10,16]));shp(null,L([12,-28,12,16]));},
-    moon:function(){shp('#F5CF73',function(){g.arc(0,0,54,.7,4.9);g.quadraticCurveTo(-30,8,41,35);g.closePath();});},
-    pumpkin:function(){shp('#8FA36B',P([-7,-40,-3,-66,14,-62,8,-40]));shp('#EE9A4D',E(-26,2,34,40));shp('#EE9A4D',E(26,2,34,40));shp('#F1A95F',E(0,2,26,44));},
-    maple:function(){shp('#D9744F',P([0,-62,14,-30,42,-42,34,-10,60,2,28,20,30,42,4,32,0,38,-4,32,-30,42,-28,20,-60,2,-34,-10,-42,-42,-14,-30]));shp(null,L([0,0,0,74]));},
-    tree:function(){shp('#A9764F',P([-10,56,10,56,10,82,-10,82]));shp('#7F9C6B',P([0,-70,34,-22,20,-22,48,18,30,18,58,56,-58,56,-30,18,-48,18,-20,-22,-34,-22]));dot(g,0,-10,7,'#E2574C');dot(g,-20,34,7,'#F2C458');dot(g,22,36,7,'#E2574C');spark(g,0,-76,20,'#F2C458');},
-    gift:function(){shp('#E07A6C',P([-46,-14,46,-14,46,50,-46,50]));shp('#F2D9A6',P([-10,-14,10,-14,10,50,-10,50]));shp('#F2D9A6',E(-20,-30,20,13,.4));shp('#F2D9A6',E(20,-30,20,13,-.4));},
-    mitten:function(){shp('#7FA9B5',function(){g.moveTo(-30,34);g.lineTo(-34,-20);g.quadraticCurveTo(-30,-62,2,-60);g.quadraticCurveTo(28,-56,27,-14);g.quadraticCurveTo(52,-36,58,-14);g.quadraticCurveTo(54,14,28,34);g.closePath();});shp('#FFFFFF',P([-38,34,36,34,36,58,-38,58]));}
+// 一枝葉子：彎的莖、左右交錯的葉片，越往尾端越小。o：bend 彎度、n 片數、L 葉長、W 葉寬、c 顏色、st 莖色、rib 葉脈、a 張開的角度、pair 對生
+function frond(g,x,y,rot,len,o){
+  var B=o.bend||0,at=function(t){var u=1-t;return [2*u*t*B,-len*t];},dir=function(t){return Math.atan2(-len,2*B*(1-2*t));};
+  var one=function(px,py,a,L,W){
+    g.save();g.translate(px,py);g.rotate(a);var s=L*.1;
+    g.strokeStyle=o.st||o.c;g.lineWidth=Math.max(2,W*.09);g.beginPath();g.moveTo(0,0);g.lineTo(s+4,0);g.stroke();
+    g.fillStyle=o.c;g.beginPath();g.moveTo(s,0);g.bezierCurveTo(s+L*.18,-W*.62,s+L*.62,-W*.6,s+L,0);g.bezierCurveTo(s+L*.66,W*.5,s+L*.2,W*.58,s,0);g.closePath();g.fill();
+    if(o.rib){g.strokeStyle=o.rib;g.lineWidth=Math.max(1.5,W*.045);g.beginPath();g.moveTo(s,0);g.quadraticCurveTo(s+L*.5,-W*.05,s+L*.88,0);g.stroke();}
+    g.restore();
   };
+  g.save();g.translate(x,y);g.rotate(rot);g.lineCap='round';
+  g.strokeStyle=o.st||o.c;g.lineWidth=o.sw||6;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(B,-len/2,0,-len);g.stroke();
+  for(var i=0;i<o.n;i++){
+    var t=.12+.84*i/o.n,p=at(t),d=dir(t),k=(.72+.4*Math.sin(Math.PI*Math.min(1,t*1.25)))*(1-.38*t),a=(o.a||.85)*(1-.3*t);
+    if(o.pair||i%2)one(p[0],p[1],d-a,o.L*k,o.W*k);if(o.pair||!(i%2))one(p[0],p[1],d+a,o.L*k,o.W*k);
+  }
+  one(0,-len,dir(1),o.L*.62,o.W*.62);g.restore();
 }
-var SEASON=[['lantern','ingot','tangerine'],['lantern','ingot','tangerine'],['sakura','tulip','bee'],['sakura','tulip','bee'],['tulip','bee','sakura'],['melon','sun','ice'],['melon','sun','ice'],['ice','melon','sun'],['moon','maple','tangerine'],['pumpkin','moon','maple'],['maple','mitten','pumpkin'],['tree','gift','mitten']];
 function noteLine(g,T,o,y,size,fam){if(!o.note)return 0;g.textAlign='center';g.fillStyle=T.note;fitText(g,o.note,620,y,940,'500',size||34,fam||T.sans);return 1;}
 Object.assign(EXP_THEMES,{
   tape:{name:'紙膠帶',tpl:1,note:'#B4664E',time:'#5A4636',date:'#5A4636',sub:'#7B6552',full:'#EFA3A6',off:'#9ECDC2',wm:'rgba(120,95,70,.17)',sans:ff.hand,strike:'#C98C7A',
@@ -1094,16 +1098,16 @@ Object.assign(EXP_THEMES,{
   light:{name:'光影',tpl:1,note:'#8A5A48',time:'#3F3731',date:'#2F2925',sub:'#4A413A',full:'#C98F7E',off:'#D3B3A6',wm:'rgba(80,65,55,.17)',sans:ff.serif,strike:'#9A7566',
     paint:function(g){var a=g.createLinearGradient(0,0,1240,1754);a.addColorStop(0,'#B9B0A7');a.addColorStop(.5,'#CFC8C0');a.addColorStop(1,'#B4ABA2');g.fillStyle=a;g.fillRect(0,0,1240,1754);
       soft(g,46,'rgba(247,241,232,.85)',function(c){poly(g,[[250,-60],[620,-60],[1300,560],[1300,1010]],c);poly(g,[[760,-60],[1300,-60],[1300,430]],c);poly(g,[[120,330],[1300,1330],[1300,1820],[640,1820],[120,1240]],c);});
-      soft(g,20,'rgba(80,72,62,.55)',function(c){branch(g,-60,330,1.15,1,c);branch(g,-40,120,1.6,.85,c);});soft(g,34,'rgba(80,72,62,.3)',function(c){branch(g,1290,1720,-1.1,1.1,c);});},
+      soft(g,9,'rgba(84,74,62,.42)',function(c){frond(g,-50,400,.72,560,{bend:70,n:13,L:190,W:50,c:c,a:.8});});soft(g,16,'rgba(84,74,62,.26)',function(c){frond(g,-70,120,1.35,600,{bend:-50,n:13,L:180,W:46,c:c,a:.8});frond(g,1300,1760,-.8,620,{bend:-70,n:13,L:200,W:54,c:c,a:.8});});},
     panel:function(g,y,e){g.fillStyle='rgba(247,243,238,.6)';roundRect(g,64,y,1112,e-y,38);g.fill();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=4;g.stroke();},
     head:function(g,T,o,Y){txt(g,String(Y.y),620,118,'500 44px '+ff.serif,T.date,'center',16);g.font='700 168px '+ff.serif;var a=g.measureText(String(Y.m)).width;g.font='700 96px '+ff.serif;var b=g.measureText('月').width,x=620-(a+b+12)/2;txt(g,String(Y.m),x,284,'700 168px '+ff.serif,T.date,'left');txt(g,'月',x+a+12,278,'700 96px '+ff.serif,T.date,'left');txt(g,'FANG NAILS STUDIO',620,346,'400 32px '+ff.thin,T.sub,'center',9);return noteLine(g,T,o,402)?434:380;},
     grid:{x:64,w:1112,wd:'zh',wdFont:'500 30px '+ff.serif,date:'500 32px '+ff.serif,al:'l',line:'rgba(90,78,68,.3)',v:1}},
   branch:{name:'晨光',tpl:1,note:'#96664A',time:'#4A3C32',date:'#3B2B20',sub:'#5C4A3C',full:'#C79A80',off:'#D9C9B4',wm:'rgba(100,78,58,.15)',sans:ff.serif,strike:'#5A2E26',bullet:'#A39A82',
-    paint:function(g){g.fillStyle='#F2EDE5';g.fillRect(0,0,1240,1754);soft(g,90,'rgba(255,255,255,.95)',function(c){poly(g,[[520,-80],[960,-80],[1400,420],[1400,760]],c);});soft(g,40,'rgba(170,150,125,.42)',function(c){branch(g,1300,560,-.75,1.25,c);});g.globalAlpha=.75;branch(g,1262,330,-1.05,.8,'#A08E79');g.globalAlpha=1;},
+    paint:function(g){g.fillStyle='#F2EDE5';g.fillRect(0,0,1240,1754);soft(g,90,'rgba(255,255,255,.95)',function(c){poly(g,[[520,-80],[960,-80],[1400,420],[1400,760]],c);});soft(g,12,'rgba(170,148,120,.26)',function(c){frond(g,1310,190,-1.75,470,{bend:-60,n:8,L:104,W:82,c:c,a:1.15});});frond(g,1290,70,-1.9,470,{bend:-60,n:8,L:100,W:78,c:'#CDBDA5',st:'#A9957A',rib:'rgba(255,252,245,.65)',a:1.15,sw:5});},
     head:function(g,T,o,Y){txt(g,'FANG NAILS',84,108,'500 40px '+ff.serif,T.sub,'left',8);var a=txt(g,String(Y.m),76,330,'700 236px '+ff.serif,'#4A2D18','left');txt(g,'月預約',96+a,282,'500 78px '+ff.serif,T.date,'left',6);txt(g,EN_MONTHS[Y.m-1]+' '+Y.y,102+a,332,'500 32px '+ff.serif,T.sub,'left',4);if(o.note){g.textAlign='left';g.fillStyle=T.note;fitText(g,o.note,84,394,1000,'500',33,ff.serif);}return o.note?424:372;},
     grid:{x:40,w:1160,wd:'zh',wdFont:'500 30px '+ff.serif,date:'500 36px '+ff.serif,al:'l',line:'#D5CABB',v:1,top:1}},
   arch:{name:'拱門',tpl:1,note:'#93705A',time:'#55584C',date:'#4C5044',sub:'#777B6C',full:'#D9B7A5',off:'#AEB99F',wm:'rgba(100,110,85,.16)',sans:ff.serif,strike:'#A8917F',none:'×',
-    paint:function(g){g.fillStyle='#D3D8CB';g.fillRect(0,0,1240,1754);soft(g,38,'rgba(130,142,118,.5)',function(c){branch(g,1230,360,-.55,1,c);branch(g,-10,1120,.7,.9,c);});},
+    paint:function(g){g.fillStyle='#D3D8CB';g.fillRect(0,0,1240,1754);frond(g,1262,470,-.42,470,{bend:60,n:11,L:150,W:46,c:'#A9B69B',st:'#8C9B7F',rib:'rgba(255,255,255,.4)',a:.8});frond(g,-20,470,.42,470,{bend:-60,n:11,L:150,W:46,c:'#B7C2AA',st:'#94A287',rib:'rgba(255,255,255,.4)',a:.8});},
     panel:function(g){g.beginPath();g.moveTo(56,1754);g.lineTo(56,480);g.bezierCurveTo(56,190,300,44,620,44);g.bezierCurveTo(940,44,1184,190,1184,480);g.lineTo(1184,1754);g.closePath();g.fillStyle='#F4EFE8';g.fill();},
     head:function(g,T,o,Y){sprig(g,560,132,1.45,.3,'#A5AF95','#8C967C');txt(g,EN_CAP(Y.m),620,244,'italic 500 116px '+ff.lora,'#3E4238');txt(g,Y.y+'　'+Y.m+' 月預約時段',620,304,'500 32px '+ff.serif,T.sub,'center',5);rr(g,430,326,380,60,30,'#9DAA90');txt(g,'Fang Nails',620,368,'italic 500 38px '+ff.lora,'#FFFDF8');return noteLine(g,T,o,432,31)?452:404;},
     grid:{x:104,w:1032,wd:'en',wdFont:'500 24px '+ff.serif,date:'italic 500 36px '+ff.lora,al:'c',card:'#FFFDFA',gap:5,r:14}},
@@ -1114,14 +1118,9 @@ Object.assign(EXP_THEMES,{
   star:{name:'星星',tpl:1,note:'#C2764F',time:'#5C4B42',date:'#5C4B42',sub:'#5C4B42',full:'#F0B798',off:'#F6CDB2',wm:'rgba(200,130,95,.17)',sans:ff.round,strike:'#F3B994',thick:1,under:1,
     paint:function(g){g.fillStyle='#FCF6EF';g.fillRect(0,0,1240,1754);spark(g,180,110,130,'#F2C9AE',3);spark(g,45,270,95,'#F2C9AE',3);spark(g,270,240,34,'#F2A97F');spark(g,1130,1560,150,'#F2C9AE',3);spark(g,990,1690,80,'#F2C9AE',3);spark(g,1195,1705,52,'#F2A97F');spark(g,1120,130,42,'#F2A97F');spark(g,1185,215,24,'#F2C9AE');},
     head:function(g,T,o,Y){txt(g,String(Y.y),620,128,'400 64px '+ff.disp,'#F3CDB4','center',8);g.fillStyle='#42362F';g.textAlign='center';fitText(g,EN_MONTHS[Y.m-1],620,268,840,'400',160,ff.disp);txt(g,pad(Y.m),74,338,'500 30px '+ff.round,T.sub,'left');txt(g,'FANG NAILS',1166,338,'500 28px '+ff.round,T.sub,'right',4);return noteLine(g,T,o,338,33)?368:358;},
-    grid:{x:62,w:1116,wd:'en',wdFont:'600 30px '+ff.round,date:'500 28px '+ff.round,al:'l',card:'#FFFFFF',all:1,gap:4,r:2}},
-  doodle:{name:'節慶手繪',tpl:1,note:'#B4584A',time:'#4B3A33',date:'#4B3A33',sub:'#6B5A51',full:'#F1D3CC',off:'#FBF7F2',wm:'rgba(90,70,60,.16)',sans:ff.hand,strike:'#B4584A',shape:'tag',
-    paint:function(g){g.fillStyle='#F7F2EC';g.fillRect(0,0,1240,1754);for(var i=0;i<90;i++){g.fillStyle=i%2?'rgba(190,170,150,.35)':'rgba(255,255,255,.9)';g.fillRect((i*379)%1240,(i*613)%1754,3+i%9,2+i%3);}},
-    head:function(g,T,o,Y){var k=doodleKit(g),s=SEASON[Y.m-1];[[205,195,1.15,-.1,0],[395,100,.6,.2,1],[1010,205,1.1,.1,1],[850,95,.62,-.2,2],[1140,95,.62,.15,0],[90,320,.5,-.3,2]].forEach(function(p){g.save();g.translate(p[0],p[1]);g.rotate(p[3]);g.scale(p[2],p[2]);k[s[p[4]]]();g.restore();});
-      var mw=txt(g,EN_CAP(Y.m).slice(0,3),550,268,'600 210px '+ff.pen,T.date),mx=550+mw/2+95;txt(g,Y.m+' 月',mx,222,'400 46px '+ff.hand,T.date);g.strokeStyle=T.date;g.lineWidth=3;roundRect(g,mx-63,240,126,50,25);g.stroke();txt(g,String(Y.y),mx,277,'600 38px '+ff.pen,T.date);return noteLine(g,T,o,352,36)?384:330;},
-    grid:{x:70,w:1100,wd:'en',wdFont:'400 30px '+ff.hand,date:'400 30px '+ff.hand,al:'r',pad2:1,line:'#6B5A51',v:1,top:1,box:1,fill:'#DAD2CB'}}
+    grid:{x:62,w:1116,wd:'en',wdFont:'600 30px '+ff.round,date:'500 28px '+ff.round,al:'l',card:'#FFFFFF',all:1,gap:4,r:2}}
 });
-['tape','plum','light','branch','arch','daisy','star','doodle'].forEach(function(k){EXP_LIST.push(k);});
+['tape','plum','light','branch','arch','daisy','star'].forEach(function(k){EXP_LIST.push(k);});
 function EN_CAP(m){var t=EN_MONTHS[m-1];return t.charAt(0)+t.slice(1).toLowerCase();}
 function expLines(o){return String(o.lines||'').split('\n').map(function(t){return t.trim();}).filter(Boolean).slice(0,5);}
 function drawBgImg(g){var W=1240,H=1754,sc=Math.max(W/bgImg.width,H/bgImg.height),iw=bgImg.width*sc,ih=bgImg.height*sc;g.drawImage(bgImg,(W-iw)/2,(H-ih)/2,iw,ih);}
@@ -1153,14 +1152,13 @@ function drawTpl(g,T){
   cells.forEach(function(cell,i){
     var idx=first+i,x=x0+(idx%7)*cw,y=top+Math.floor(idx/7)*rh,cx=x+cw/2,day=expDay(cell.d,o),any=day.slots&&day.slots.some(Boolean);
     if(G.card&&!G.all&&any)rr(g,x+G.gap,y+G.gap,cw-G.gap*2,rh-G.gap*2,G.r,G.card);
-    var lab=G.pad2&&!cell.next?pad(+cell.lab):cell.lab,my=y+46+(rh-56)/2,mark=day.off?'休':day.full?'滿':'',col=day.off?T.off:T.full;
+    var lab=cell.lab,my=y+46+(rh-56)/2,mark=day.off?'休':day.full?'滿':'',col=day.off?T.off:T.full;
     g.save();if(cell.next)g.globalAlpha=.6;
     if(mark){
       var R=Math.min(38,(rh-58)/2);
       if(T.shape==='plum')plum(g,cx,my,R*1.45,col,'rgba(255,255,255,0)');
-      else if(T.shape==='tag')rr(g,cx-52,my-24,104,48,4,col);
       else dot(g,cx,my,R,col);
-      g.textBaseline='middle';txt(g,T.shape==='tag'?(day.off?'休假':'額滿'):mark,cx,my+2,(T.shape==='tag'?'400 32px ':'600 '+Math.round(R*.98)+'px ')+T.sans,T.shape==='tag'?T.date:T.markC||T.time);g.textBaseline='alphabetic';
+      g.textBaseline='middle';txt(g,mark,cx,my+2,'600 '+Math.round(R*.98)+'px '+T.sans,T.markC||T.time);g.textBaseline='alphabetic';
     }
     txt(g,lab,G.al==='c'?cx:G.al==='r'?x+cw-14:x+14,y+38,G.date,T.dateC||T.date,G.al==='c'?'center':G.al==='r'?'right':'left');
     if(!mark&&!any)txt(g,T.none||'–',cx,my+12,'400 38px '+T.sans,T.sub);
@@ -1276,7 +1274,7 @@ function noticeDialog(){
   var box='width: 100%; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #4A382E; margin-top: 6px; resize: vertical; '+F.hand;
   return dlgShell('預約須知','改下面的字，圖會跟著變。一行一條；**兩個星號**夾住＝螢光標記，__兩個底線__夾住＝畫底線。',
     '<div style="border: 1.5px solid #A0623F; border-radius: 10px; overflow: hidden; background: #F1EBE0"><canvas id="notice-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
-    label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+
+    label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+toneRow('noticeTone',cur,o)+
     '<label style="display: block; margin-top: 12px">'+label('標題')+'<input data-f="nTitle" value="'+esc(o.title)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('須知（一行一條）')+'<textarea data-f="nItems" rows="9" style="'+box+'">'+esc(o.items)+'</textarea></label>'+
     '<label style="display: block; margin-top: 12px">'+label('分隔線下面的公告')+'<textarea data-f="nFoot" rows="3" style="'+box+'">'+esc(o.foot)+'</textarea></label>'+
@@ -1324,6 +1322,7 @@ var NOTICE_LOOK=(function(){
     dt=function(c){return function(g,x,y,r){dot(g,x,y,r*.42,c);};},
     pl=function(cs){return function(g,x,y,r,i){plum(g,x,y,r*1.15,cs[i%cs.length]);};};
   return {
+    leaf:lf,
     milk:{f:SYS,t:"700 96px 'LXGW WenKai TC', "+SYS,ty:206,sub:[268,'#A0623F'],mk:'rgba(226,178,136,.55)',b:lf('#8A8259'),card:[70,330,1100,1340,44,'rgba(255,252,247,.94)'],box:[128,1112,384,1626]},
     flora:{f:SYS,t:"700 96px 'LXGW WenKai TC', "+SYS,ty:206,sub:[268,'#8A8259'],mk:'rgba(227,174,147,.5)',b:function(g,x,y,r){blossom(g,x,y,r*1.15,'#E3AE93','#A0623F');},card:[70,330,1100,1340,30,'rgba(255,253,248,.93)','#A9A67C'],box:[134,1106,390,1620]},
     month:{f:SYS,t:"700 92px "+ff.serif,ty:210,sub:[276,'#8B7768'],mk:'rgba(228,190,170,.55)',b:dt('#A8553A'),line:330,box:[96,1144,372,1672]},
@@ -1333,16 +1332,14 @@ var NOTICE_LOOK=(function(){
     branch:{f:ff.serif,t:'700 104px '+ff.serif,tc:'#4A2D18',ty:250,al:'left',sub:[122,'#5C4A3C'],mk:'rgba(222,190,155,.55)',b:lf('#A39A82'),line:304,box:[84,1150,350,1676]},
     arch:{f:ff.serif,t:'700 84px '+ff.serif,tc:'#3E4238',ty:262,tw:760,sub:[322,'#777B6C'],mk:'rgba(174,190,152,.55)',b:lf('#8C9C7C'),deco:function(g){sprig(g,560,140,1.45,.3,'#A5AF95','#8C967C');},box:[128,1112,392,1690]},
     daisy:{f:ff.round,t:'700 88px '+ff.round,tc:'#4C6A4A',ty:206,tw:700,sub:[264,'#FFFFFF'],mk:'rgba(240,195,107,.6)',b:function(g,x,y,r){petals(g,x,y,r*1.1,'#ECA552',6);dot(g,x,y,r*.32,'#FFFDF6');},card:[70,340,1100,1290,34,'rgba(255,254,248,.92)'],box:[126,1114,392,1588]},
-    star:{f:ff.round,t:'700 88px '+ff.round,tc:'#42362F',ty:214,tw:760,sub:[272,'#D79A78'],mk:'rgba(246,205,178,.75)',b:function(g,x,y,r){spark(g,x,y,r*1.35,'#F2A97F');},card:[66,336,1108,1310,28,'rgba(255,255,255,.9)','#F2C9AE'],box:[126,1114,390,1602]},
-    doodle:{f:ff.hand,t:'400 100px '+ff.hand,ty:312,mk:'rgba(242,196,88,.45)',b:function(g,x,y,r){g.save();g.strokeStyle='#B4584A';g.lineWidth=r*.28;g.lineCap='round';g.beginPath();g.moveTo(x-r*.7,y);g.lineTo(x-r*.1,y+r*.6);g.lineTo(x+r*.9,y-r*.8);g.stroke();g.restore();},
-      deco:function(g){var k=doodleKit(g),s=SEASON[ym().m-1];[[420,122,.78,-.12,0],[620,112,.78,.05,1],[820,122,.78,.12,2]].forEach(function(p){g.save();g.translate(p[0],p[1]);g.rotate(p[3]);g.scale(p[2],p[2]);k[s[p[4]]]();g.restore();});},
-      card:[66,366,1108,1322,26,'rgba(255,255,255,.72)','#6B5A51'],box:[124,1116,414,1648]}
+    star:{f:ff.round,t:'700 88px '+ff.round,tc:'#42362F',ty:214,tw:760,sub:[272,'#D79A78'],mk:'rgba(246,205,178,.75)',b:function(g,x,y,r){spark(g,x,y,r*1.35,'#F2A97F');},card:[66,336,1108,1310,28,'rgba(255,255,255,.9)','#F2C9AE'],box:[126,1114,390,1602]}
   };
 })();
 function paintNotice(cv,key){
   var g=cv.getContext('2d');if(!g)return;
   if(!EXP_THEMES[key])key='pink';
-  var o=noticeOpt(),T=EXP_THEMES[key],N=NOTICE_LOOK[key],W=1240,H=1754,k=W/906,SANS=SYS;
+  var o=noticeOpt(),T=themeOf(key,o),N=NOTICE_LOOK[key],W=1240,H=1754,k=W/906,SANS=SYS;
+  var tn=toneOf(key,o);if(tn)N=Object.assign({},N,{sub:tn.n.sub,mk:tn.n.mk,b:NOTICE_LOOK.leaf(tn.n.leaf)});
   g.save();g.scale(cv.width/W,cv.height/H);g.clearRect(0,0,W,H);g.textBaseline='alphabetic';
   if(noticeBg){var sc=Math.max(W/noticeBg.width,H/noticeBg.height),iw=noticeBg.width*sc,ih=noticeBg.height*sc;g.drawImage(noticeBg,(W-iw)/2,(H-ih)/2,iw,ih);}
   if(N){
@@ -1705,9 +1702,11 @@ var handlers={
   tplDel:function(){var i=modalState.arg;if(!confirm('刪掉「'+S.tpls[i].name+'」這個範本？'))return 'none';S.tpls.splice(i,1);save();closeModal();render();return 'none';},
   noticeOpen:function(){openModal('notice');return 'none';},
   noticeSave:function(){saveCanvas('notice-canvas','FANG-NAILS-預約須知.png','FANG NAILS 預約須知');return 'none';},
+  expTone:function(el){return setTone(expOpt(),el);},
+  noticeTone:function(el){return setTone(noticeOpt(),el);},
   noticeTheme:function(el){noticeOpt().theme=el.dataset.v;save();return 'modal';},
   noticeBgClear:function(){if(!imgSafe('notice'))return 'none';try{localStorage.removeItem(NBGKEY);}catch(e){}noticeBg=null;imgChanged(NBGKEY);paintModal();return 'none';},
-  noticeReset:function(){if(!confirm('把須知文字換回預設？之後按「換回上一版」可以拿回現在的字。'))return 'none';var was=noticeOpt();S.notice=clone(NOTICE_DEFAULT);S.notice.theme=was.theme;S.notice.old={title:was.title,items:was.items,foot:was.foot};save();return 'modal';},
+  noticeReset:function(){if(!confirm('把須知文字換回預設？之後按「換回上一版」可以拿回現在的字。'))return 'none';var was=noticeOpt();S.notice=clone(NOTICE_DEFAULT);S.notice.theme=was.theme;S.notice.tone=was.tone;S.notice.old={title:was.title,items:was.items,foot:was.foot};save();return 'modal';},
   noticeOld:function(){var n=noticeOpt(),o=n.old;n.old={title:n.title,items:n.items,foot:n.foot};n.title=o.title;n.items=o.items;n.foot=o.foot;save();return 'modal';},
   expSave:function(){exportSave();return 'none';},
   expBooked:function(el){expOpt().booked=el.dataset.v;expOpt().hide=el.dataset.v==='hide';save();return 'modal';},
