@@ -30,20 +30,20 @@ input[type=date],input[type=time]{line-height:36px}
 #frame{position:relative;margin:0 auto;overflow:hidden}
 .screen{position:absolute;top:0;left:0;width:440px;height:var(--H,956px);transform:scale(var(--s,1));transform-origin:0 0}
 .screen[hidden]{display:none}
-.screen.in .hd,.screen.in .body,.screen.in .static-body{animation:fadein .26s cubic-bezier(.2,.7,.3,1)}
-.screen.in .tabbar a[aria-current] svg{animation:pop .36s ease-out}
+.screen.in:not(#s-list) .hd,.screen.in:not(#s-list) .body,.screen.in .static-body{animation:fadein .26s cubic-bezier(.2,.7,.3,1)}
 @keyframes fadein{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-@keyframes pop{0%{scale:.8}55%{scale:1.1}100%{scale:1}}
 .scr{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;font-family:'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif;color:var(--ink)}
 .hd{flex:none;padding:16px 22px 0}
 .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.list-body{display:flex;flex-direction:column;margin:0 12px;border:1.5px solid #E2CDB5;border-radius:20px;background:var(--paper)}
+.list-body{position:relative;overflow-x:hidden;display:flex;flex-direction:column;margin:0 12px;border:1.5px solid #E2CDB5;border-radius:20px;background:var(--paper)}
 .paper{display:flex;flex-direction:column;gap:8px;padding:12px 10px 96px;min-height:100%;box-sizing:border-box}
 .tabbar{flex:none;position:relative;z-index:5;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px -12px rgba(110,70,40,.35);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom) / var(--s,1));margin-top:10px}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:11px;position:relative;height:50px;color:var(--muted)}
 .tabbar .ni{display:flex;align-items:center;justify-content:center;width:52px;height:32px;border-radius:14px;opacity:.85;filter:saturate(.8)}
 .tabbar a[aria-current]{color:var(--ink);font-weight:700}
-.tabbar a[aria-current] .ni{background:#F5E3CE;opacity:1;filter:none}
+.tabbar a[aria-current] .ni{opacity:1;filter:none}
+.tind{position:absolute;top:8px;width:52px;height:32px;border-radius:99px;background:#F5E3CE}
+.lind{position:absolute;bottom:3px;height:3px;border-radius:99px;background:var(--rose)}
 .tabbar .badge{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:99px;background:var(--rose);color:#fff;font-family:Asap,sans-serif;font-size:10px;line-height:16px;text-align:center}
 .fab{position:absolute;right:26px;bottom:calc(92px + env(safe-area-inset-bottom) / var(--s,1));width:56px;height:56px;border-radius:20px;border:0;background:var(--accent);color:var(--paper);box-shadow:0 10px 18px -8px rgba(120,66,36,.7);display:flex;align-items:center;justify-content:center;z-index:4}
 .ft{flex:none;display:flex;gap:12px;padding:12px 22px calc(12px + env(safe-area-inset-bottom) / var(--s,1));background:var(--cream);border-top:1px solid #E6D6C3}
@@ -123,6 +123,9 @@ details summary{cursor:pointer}
 #splash:before{width:560px;height:500px;right:-290px;top:-230px;background:#D3A17C}
 #splash:after{width:450px;height:410px;left:-210px;bottom:-140px;background:#EAD3BB}
 #splash>*{position:relative;z-index:1}
+#splash svg{animation:splashpop .6s cubic-bezier(.34,1.7,.5,1) both,splashbreath .6s ease-in-out .68s}
+@keyframes splashpop{from{scale:.6;opacity:0}40%{opacity:1}to{scale:1;opacity:1}}
+@keyframes splashbreath{50%{scale:1.06}}
 #splash h1{margin:18px 0 0;font:400 42px 'Fang Hand','Chiron GoRound TC',sans-serif;letter-spacing:.06em}
 #splash p{margin:10px 0 0;font:400 21px 'Fang Hand','Chiron GoRound TC',sans-serif;color:#7D4A2E}
 .crow{border:1px solid #EEE2D3;border-radius:16px;margin-bottom:8px;background:#FFFFFF;overflow:hidden}
@@ -143,13 +146,32 @@ details summary{cursor:pointer}
 .cdots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 0;justify-items:center;margin-top:14px}
 .cdots button{width:34px;height:34px;padding:0;border-radius:50%;border:3px solid #FFFCF7;box-shadow:0 0 0 1px #E2CDB5}
 .cdots button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--accent)}
+.ddb{height:40px;box-sizing:border-box;border:1.5px dashed #CDB49B;border-radius:10px;background:#FFFCF7;padding:0 10px 0 12px;font:inherit;font-size:16px;color:var(--ink);display:inline-flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.ddb svg{flex:none;transition:transform .28s cubic-bezier(.3,1.3,.5,1)}
+.ddb[aria-expanded="true"]{border:1.5px solid var(--accent)}.ddb[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ddp{position:absolute;z-index:5;box-sizing:border-box;padding:5px;overflow-y:auto;overscroll-behavior:contain;background:#FFFCF7;border:1.5px solid var(--accent);border-radius:14px;box-shadow:0 12px 24px -12px rgba(60,48,38,.55);scrollbar-width:none}
+.ddp::-webkit-scrollbar{display:none}
+.ddo{display:block;width:100%;height:38px;border:0;border-radius:9px;padding:0 12px;background:transparent;text-align:left;font:inherit;font-size:16px;color:var(--ink);white-space:nowrap;transition:background-color .18s ease}
+.ddo[aria-selected="true"]{font-weight:700;color:#8F5433;background:#F9EDDE}
+.ddn{background:transparent;transition:background-color .18s ease}
+.ddo:active,.ddn:active{background:#F5E3CE;scale:1}
+@media (hover:hover){.ddo:hover,.ddn:hover{background:#F5E3CE}}
+.tagbox{flex:1;display:flex;flex-wrap:wrap;gap:7px;padding:9px;border:1.5px dashed #CDB49B;border-radius:16px;background:#FFFFFF;transition:border-color .2s ease,box-shadow .2s ease}
+.tagbox:focus-within{border:1.5px solid var(--accent);box-shadow:0 0 0 4px rgba(230,187,144,.35)}
+.tagbox input{flex:1 1 110px;min-width:90px;height:34px;border:0;background:transparent;padding:0 6px;font:inherit;font-size:16px;color:var(--ink);outline:none!important}
+.tag{display:inline-flex;align-items:center;height:34px;border-radius:99px;background:#F5E9DB;border:1.5px solid transparent;box-sizing:border-box;color:var(--ink);white-space:nowrap}
+.tag.on{border-color:var(--accent);background:#F5E3CE}
+.tag.bye{pointer-events:none}
+.tag button{height:100%;border:0;background:none;color:inherit;font:inherit;font-size:15px}
+.tag .tn{display:flex;align-items:center;gap:6px;padding:0 12px 0 10px}.tag .tn i{width:9px;height:9px;border-radius:50%}
+.tag .tx{margin-left:-8px;padding:0 11px 2px 6px;font-size:18px;color:#8F5433}
 article.glow{animation:glow 1.6s ease-out}
 @keyframes glow{0%,25%{background-color:#F5E3CE;border-color:var(--honey)}100%{background-color:#FFFFFF}}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="splash" role="img" aria-label="FANG NAILS 預約小幫手"><svg aria-hidden="true" width="270" height="270" viewBox="60 60 392 392"><path d="M92 268C80 150 190 72 304 96s170 128 128 232-142 126-222 110S102 372 92 268Z" fill="#F3E4D1"/><path d="M352 268C350 210 362 164 388 124" stroke="#7F784F" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#7F784F"><path d="M354 236c-34-2-50-20-52-48 32 0 52 18 52 48ZM360 200c32 0 50-16 56-44-32-2-54 14-56 44ZM374 156c-26-8-34-26-30-50 24 8 36 24 30 50ZM353 268c28 2 48-10 58-32-28-6-48 6-58 32Z"/></g><rect x="196" y="112" width="88" height="136" rx="30" fill="#A0623F"/><rect x="212" y="236" width="56" height="30" fill="#7D4A2E"/><rect x="140" y="252" width="200" height="172" rx="56" fill="#FFFAF2"/><path d="M140 330c34-18 66 14 100 0s66-14 100 0v38a56 56 0 0 1-56 56h-88a56 56 0 0 1-56-56Z" fill="#C98058"/><g fill="#4A382E"><circle cx="208" cy="318" r="9"/><circle cx="272" cy="318" r="9"/></g><path d="M224 338a20 20 0 0 0 32 0" stroke="#4A382E" stroke-width="8" fill="none" stroke-linecap="round"/></svg><h1 aria-hidden="true"><span class="lt hop" style="animation-delay:250ms">F</span><span class="lt hop" style="animation-delay:320ms">A</span><span class="lt hop" style="animation-delay:390ms">N</span><span class="lt hop" style="animation-delay:460ms">G</span><span class="lt"> </span><span class="lt hop" style="animation-delay:600ms">N</span><span class="lt hop" style="animation-delay:670ms">A</span><span class="lt hop" style="animation-delay:740ms">I</span><span class="lt hop" style="animation-delay:810ms">L</span><span class="lt hop" style="animation-delay:880ms">S</span></h1><p aria-hidden="true">預約小幫手</p></div>
+<div id="splash" role="img" aria-label="FANG NAILS 預約小幫手"><svg aria-hidden="true" width="270" height="270" viewBox="60 60 392 392"><path d="M92 268C80 150 190 72 304 96s170 128 128 232-142 126-222 110S102 372 92 268Z" fill="#F3E4D1"/><path d="M352 268C350 210 362 164 388 124" stroke="#7F784F" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#7F784F"><path d="M354 236c-34-2-50-20-52-48 32 0 52 18 52 48ZM360 200c32 0 50-16 56-44-32-2-54 14-56 44ZM374 156c-26-8-34-26-30-50 24 8 36 24 30 50ZM353 268c28 2 48-10 58-32-28-6-48 6-58 32Z"/></g><rect x="196" y="112" width="88" height="136" rx="30" fill="#A0623F"/><rect x="212" y="236" width="56" height="30" fill="#7D4A2E"/><rect x="140" y="252" width="200" height="172" rx="56" fill="#FFFAF2"/><path d="M140 330c34-18 66 14 100 0s66-14 100 0v38a56 56 0 0 1-56 56h-88a56 56 0 0 1-56-56Z" fill="#C98058"/><g fill="#4A382E"><circle cx="208" cy="318" r="9"/><circle cx="272" cy="318" r="9"/></g><path d="M224 338a20 20 0 0 0 32 0" stroke="#4A382E" stroke-width="8" fill="none" stroke-linecap="round"/></svg><h1 aria-hidden="true"><span class="lt hop" style="animation-delay:150ms">F</span><span class="lt hop" style="animation-delay:205ms">A</span><span class="lt hop" style="animation-delay:260ms">N</span><span class="lt hop" style="animation-delay:315ms">G</span><span class="lt"> </span><span class="lt hop" style="animation-delay:425ms">N</span><span class="lt hop" style="animation-delay:480ms">A</span><span class="lt hop" style="animation-delay:535ms">I</span><span class="lt hop" style="animation-delay:590ms">L</span><span class="lt hop" style="animation-delay:645ms">S</span></h1><p aria-hidden="true">預約小幫手</p></div>
 <div id="stage"><div id="frame">
 <section class="screen" id="s-list" aria-label="名單" hidden></section>
 <section class="screen" id="s-entry" aria-label="新增客人" hidden></section>
@@ -160,6 +182,6 @@ article.glow{animation:glow 1.6s ease-out}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1799100002"></script>
+<script src="app.js?v=1799200002"></script>
 </body>
 </html>
