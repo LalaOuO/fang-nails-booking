@@ -1,6 +1,6 @@
 # FANG NAILS 預約小幫手
 
-芬芳的美甲預約小幫手，放在 GitHub Pages，在 iPad／iPhone 用 Safari「加入主畫面」後可全螢幕使用。
+芳芳的美甲預約小幫手，放在 GitHub Pages，在 iPad／iPhone 用 Safari「加入主畫面」後可全螢幕使用。
 
 ## 現在能用的（核心流程）
 - 新增客人：貼上 LINE 訊息，自動抓名字、候選時段（例：1/6 14:00、1/9 早上、1/12 全天）、手／足、新客

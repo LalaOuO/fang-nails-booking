@@ -5,11 +5,11 @@
  * 不要把連線密碼寫在這個檔案裡。密碼由「第一次設定」自動產生，存在這份試算表的指令碼屬性。
  */
 var KINDS = [
-  ['pending', '芬芳・未確認', '#BFB8B1'],
-  ['old', '芬芳・舊客', '#9CB59A'],
-  ['newUnpaid', '芬芳・新客未付訂', '#EBC3C3'],
-  ['newPaid', '芬芳・新客已付訂', '#C98B8F'],
-  ['remove', '芬芳・卸甲/保養', '#CDAE8B']
+  ['pending', '芳芳・未確認', '#BFB8B1'],
+  ['old', '芳芳・舊客', '#9CB59A'],
+  ['newUnpaid', '芳芳・新客未付訂', '#EBC3C3'],
+  ['newPaid', '芳芳・新客已付訂', '#C98B8F'],
+  ['remove', '芳芳・卸甲/保養', '#CDAE8B']
 ];
 var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）', IMG_FOLDER = 'FANG NAILS 背景圖';
 var CHUNK = 40000, KEEP_BACKUPS = 14;
