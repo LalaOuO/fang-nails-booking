@@ -627,7 +627,7 @@ function nameCard(){
   var d=ui.draft;
   return '<section aria-label="客人名牌" style="position: relative; margin: 14px 22px 0; background: #FFFCF7; border: 1.5px solid #A0623F; border-radius: 14px; box-shadow: 0 3px 0 #4A382E">'+
     '<div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; background: #A0623F; border-radius: 12px 12px 0 0; color: #FFFCF7"><span style="'+F.asap+'; font-size: 11px; letter-spacing: 0.22em; font-weight: 600">HELLO · MY NAME IS</span><span aria-hidden="true" style="margin-left: auto; width: 26px; height: 8px; border-radius: 99px; background: #F1EBE0"></span></div>'+
-    '<div style="position: relative; padding: 6px 14px 10px"><input data-f="name" value="'+esc(d.name)+'" placeholder="客人名字（打字可以找以前的客人）" autocomplete="off" aria-autocomplete="list" style="display: block; width: 100%; box-sizing: border-box; height: 46px; border: 0; border-bottom: 2px dashed #D9C0A6; border-radius: 0; background: transparent; '+F.title+'; font-size: 24px; font-weight: 700; color: #4A382E; padding: 0 2px; outline: none; text-align: center">'+
+    '<div style="position: relative; padding: 6px 14px 10px"><input data-f="name" value="'+esc(d.name)+'" placeholder="輸入名字，可找舊客" autocomplete="off" aria-autocomplete="list" style="display: block; width: 100%; box-sizing: border-box; height: 46px; border: 0; border-bottom: 2px dashed #D9C0A6; border-radius: 0; background: transparent; '+F.title+'; font-size: 24px; font-weight: 700; color: #4A382E; padding: 0 2px; outline: none; text-align: center">'+
     '<div data-part="suggest">'+nameSuggest()+'</div></div></section>';
 }
 function refreshSuggest(){var el=live.entry&&live.entry.querySelector('[data-part="suggest"]');if(el)el.innerHTML=nameSuggest();}
