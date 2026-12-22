@@ -451,7 +451,7 @@ var NAV={
 var VASE='<svg width="150" height="140" viewBox="0 0 150 140" aria-hidden="true" style="display: block; margin: 0 auto 10px"><path d="M22 74C18 38 52 12 88 20s52 40 40 70-44 38-68 34S25 100 22 74Z" fill="#EFDCC6"/><g stroke="#8A8259" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M93 72C93 52 97 36 106 22"/></g><g fill="#8A8259"><path d="M95 56c-9-1-13-6-13-13 8 0 13 5 13 13ZM97 47c8 0 13-4 15-11-8-1-14 3-15 11ZM100 36c-7-2-9-7-8-13 6 2 9 6 8 13ZM106 23c-1-6 1-10 6-13 3 5 1 10-6 13ZM94 65c7 1 13-2 16-8-7-2-13 1-16 8Z"/></g><path d="M44 62h12v-9a3 3 0 0 0-1-2v-5h-10v5a3 3 0 0 0-1 2Z" fill="#FFF8EE"/><rect x="28" y="60" width="44" height="58" rx="15" fill="#FFF8EE"/><path d="M88 72h10c0 9 3 12 9 17a19 19 0 0 1-12 33h-4a19 19 0 0 1-12-33c6-5 9-8 9-17Z" fill="#B06B48"/><g fill="#4A382E"><circle cx="43" cy="88" r="2"/><circle cx="57" cy="88" r="2"/></g><path d="M46.5 93a4.5 4.5 0 0 0 7 0" stroke="#4A382E" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#EBB59C"><ellipse cx="38" cy="93" rx="3" ry="2"/><ellipse cx="62" cy="93" rx="3" ry="2"/></g></svg>';
 var SYS="-apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', sans-serif";
 var UI="'Chiron GoRound TC', "+SYS;
-var F={sora:"font-family: Asap, "+UI,hand:"font-family: "+UI,title:"font-family: Huninn, "+UI,asap:"font-family: Asap, "+UI};
+var F={sora:"font-family: Asap, "+UI,hand:"font-family: "+UI,title:"font-family: 'Fang Hand', "+UI,asap:"font-family: Asap, "+UI};
 var ROT=[-0.6,0.5,-0.4,0.4,-0.3];
 var TAPE=['right: 22px; transform: rotate(5deg); background: repeating-linear-gradient(45deg, rgba(192,106,72,.45) 0 5px, rgba(214,160,130,.45) 5px 10px)','left: 26px; transform: rotate(-4deg); background: repeating-linear-gradient(90deg, rgba(160,157,116,.5) 0 6px, rgba(186,183,146,.5) 6px 12px)'];
 function pill(text,bg,fg){return '<span style="font-size: 12px; padding: 2px 9px; border-radius: 99px; background: '+bg+'; color: '+fg+'; white-space: nowrap">'+esc(text)+'</span>';}
@@ -563,7 +563,7 @@ function renderList(){
     return on?'<button type="button" data-act="tab" data-v="'+t[0]+'" aria-pressed="true" style="flex: 1; height: 52px; border: 1.5px solid #E2CDB5; border-bottom: 0; border-radius: 14px 14px 0 0; background: #FFFCF7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; top: 1.5px; color: #4A382E"><span style="'+F.hand+'; font-size: 16px; font-weight: 700">'+t[1]+'</span><span style="'+F.sora+'; font-size: 12px; color: #C06A48; font-weight: 600">'+t[2]+'</span></button>'
     :'<button type="button" data-act="tab" data-v="'+t[0]+'" aria-pressed="false" style="flex: 1; height: 46px; margin-top: 6px; border: 1.5px solid #E2CDB5; border-bottom: 0; border-radius: 14px 14px 0 0; background: #EADDCB; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #6F5B4C"><span style="'+F.hand+'; font-size: 15px">'+t[1]+'</span><span style="'+F.sora+'; font-size: 12px">'+t[2]+'</span></button>';}).join('');
   var body=list.length?list.map(function(c){return key==='todo'?cardTodo(c):key==='wait'?cardWait(c):cardDone(c);}).join(''):
-    '<div style="margin: auto; text-align: center; color: #85705F; '+F.hand+'; font-size: 17px; line-height: 1.8">'+VASE+(key==='todo'?'還沒有客人<br>按右下角 ＋ 貼上 LINE 訊息':key==='wait'?'沒有在等回覆的客人':'還沒有約好的客人')+'</div>';
+    '<div style="margin: auto; text-align: center; color: #85705F; '+F.title+'; font-size: 19px; line-height: 1.8">'+VASE+(key==='todo'?'還沒有客人<br>按右下角 ＋ 貼上 LINE 訊息':key==='wait'?'沒有在等回覆的客人':'還沒有約好的客人')+'</div>';
   var right=undoBtn()+(key==='done'?lightBtn('icsAll','',I.cal+'行事曆','height: 38px'):'<button type="button" data-act="autoAll" aria-label="自動排定" style="height: 38px; padding: 0 12px; border-radius: 12px; border: 0; background: #A0623F; color: #FFFCF7; '+F.hand+'; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap">'+I.list+'自動排定</button>');
   return '<div class="scr">'+headerBlock(monthTitle('月名單'),right)+
     '<nav aria-label="狀態" style="flex: none; display: flex; gap: 6px; padding: 16px 24px 0; position: relative; z-index: 2">'+tabs+'</nav>'+
@@ -841,7 +841,7 @@ function exportDialog(){
 }
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 // 模板用的字體比較多，打開匯出或須知時才載入
-var TPL_CSS='https://fonts.googleapis.com/css2?family=Italiana&family=LXGW+WenKai+TC:wght@700&family=Iansui&family=Noto+Serif+TC:wght@500..700&family=DM+Serif+Display&family=Lora:ital,wght@1,500&family=Caveat:wght@600&display=swap',tplCss=null;
+var TPL_CSS='https://fonts.googleapis.com/css2?family=Italiana&family=LXGW+WenKai+TC:wght@700&family=Noto+Serif+TC:wght@500..700&family=DM+Serif+Display&family=Lora:ital,wght@1,500&family=Caveat:wght@600&display=swap',tplCss=null;
 function tplFonts(){
   if(!tplCss)tplCss=new Promise(function(done){var l=document.createElement('link');l.rel='stylesheet';l.href=TPL_CSS;l.onload=function(){done();};l.onerror=function(){tplCss=null;l.remove();done();};document.head.appendChild(l);});
   return tplCss;
@@ -849,7 +849,7 @@ function tplFonts(){
 function exportFontsReady(){
   if(!document.fonts||!document.fonts.load)return Promise.resolve();
   var o=expOpt(),en=EN_MONTHS.join('')+EN_MONTHS.map(function(m,i){return EN_CAP(i+1);}).join('')+'FANG NAILS STUDIO Fang Nails 0123456789:/',zh=en+'日一二三四五六月預約表時段休假額滿更新於｜・–×　'+(o.note||'')+(o.foot||'')+(o.lines||'');
-  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'],['400 99px Iansui',zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],['400 99px Huninn',zh],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六']].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
+  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六']].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
   // 網路慢就先用手機內建的字畫，字體到了會再畫一次
   return Promise.race([load,new Promise(function(r){setTimeout(r,2500);})]);
 }
@@ -967,7 +967,7 @@ function drawLook(g,T){
   g.restore();
 }
 // ---- 模板：T.paint 畫背景、T.head 畫標題並回傳表格從哪裡開始、T.grid 是表格的樣子 ----
-var ff={round:"'Chiron GoRound TC', ",cute:'Huninn, ',hand:'Iansui, ',serif:"'Noto Serif TC', ",disp:"'DM Serif Display', 'Noto Serif TC', ",lora:"Lora, 'Noto Serif TC', ",thin:"Italiana, ",pen:'Caveat, Iansui, '};
+var ff={round:"'Chiron GoRound TC', ",hand:"'Fang Hand', ",serif:"'Noto Serif TC', ",disp:"'DM Serif Display', 'Noto Serif TC', ",lora:"Lora, 'Noto Serif TC', ",thin:"Italiana, ",pen:"Caveat, 'Fang Hand', "};
 Object.keys(ff).forEach(function(k){ff[k]+=SYS;});
 function poly(g,pts,c){g.fillStyle=c;g.beginPath();pts.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1]);});g.closePath();g.fill();}
 function dot(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
@@ -1011,11 +1011,11 @@ function doodleKit(g){
 var SEASON=[['lantern','ingot','tangerine'],['lantern','ingot','tangerine'],['sakura','tulip','bee'],['sakura','tulip','bee'],['tulip','bee','sakura'],['melon','sun','ice'],['melon','sun','ice'],['ice','melon','sun'],['moon','maple','tangerine'],['pumpkin','moon','maple'],['maple','mitten','pumpkin'],['tree','gift','mitten']];
 function noteLine(g,T,o,y,size,fam){if(!o.note)return 0;g.textAlign='center';g.fillStyle=T.note;fitText(g,o.note,620,y,940,'500',size||34,fam||T.sans);return 1;}
 Object.assign(EXP_THEMES,{
-  tape:{name:'紙膠帶',tpl:1,note:'#B4664E',time:'#5A4636',date:'#5A4636',sub:'#7B6552',full:'#EFA3A6',off:'#9ECDC2',wm:'rgba(120,95,70,.17)',sans:ff.cute,strike:'#C98C7A',
+  tape:{name:'紙膠帶',tpl:1,note:'#B4664E',time:'#5A4636',date:'#5A4636',sub:'#7B6552',full:'#EFA3A6',off:'#9ECDC2',wm:'rgba(120,95,70,.17)',sans:ff.hand,strike:'#C98C7A',
     paint:function(g){g.fillStyle='#EDE7D8';g.fillRect(0,0,1240,1754);g.save();g.translate(620,877);g.rotate(-.5);for(var i=0;i<26;i++){g.fillStyle=['rgba(214,207,170,.35)','rgba(255,253,246,.55)','rgba(222,205,178,.3)'][i%3];g.fillRect(-1200+(i*97)%340,-1150+i*92,1500+(i*131)%700,26+(i*37)%46);}g.restore();},
     panel:function(g){soft(g,34,'rgba(110,90,60,.35)',function(c){rr(g,70,96,1100,1590,6,c);});g.fillStyle='#FFFEFB';g.fillRect(70,84,1100,1590);g.save();g.translate(620,88);g.rotate(-.025);g.fillStyle='rgba(158,205,194,.88)';g.fillRect(-150,-40,300,80);g.fillStyle='rgba(255,255,255,.28)';for(var i=0;i<8;i++)g.fillRect(-150+i*40,-40,16,80);g.restore();},
-    head:function(g,T,o,Y){var a='400 46px '+ff.cute;txt(g,String(Y.y),180,270,a,T.date,'left');txt(g,String(Y.m),600,292,'400 170px '+ff.cute,T.date);txt(g,EN_CAP(Y.m),1060,270,a,T.date,'right');return noteLine(g,T,o,366)?396:350;},
-    grid:{x:120,w:1000,wd:'en',wdFont:'400 27px '+ff.cute,date:'400 36px '+ff.cute,al:'c'},footY:1636},
+    head:function(g,T,o,Y){var a='400 46px '+ff.hand;txt(g,String(Y.y),180,270,a,T.date,'left');txt(g,String(Y.m),600,292,'400 170px '+ff.hand,T.date);txt(g,EN_CAP(Y.m),1060,270,a,T.date,'right');return noteLine(g,T,o,366)?396:350;},
+    grid:{x:120,w:1000,wd:'en',wdFont:'400 27px '+ff.hand,date:'400 36px '+ff.hand,al:'c'},footY:1636},
   plum:{name:'粉彩花',tpl:1,note:'#A8674C',time:'#54402F',date:'#54402F',sub:'#54402F',full:'#F3D592',off:'#C9D6B4',wm:'rgba(110,90,60,.16)',sans:ff.round,strike:'#C9A27E',shape:'plum',
     paint:function(g){g.fillStyle='#FBF7F0';g.fillRect(0,0,1240,1754);[[205,95,175,'#EBD3C8'],[15,190,130,'#DADDE8'],[930,20,100,'#F4DFA9'],[1150,150,190,'#C6D3B7'],[40,1650,165,'#DADDE8'],[300,1735,95,'#F4DFA9'],[1165,1610,180,'#EBD3C8'],[930,1745,100,'#C6D3B7']].forEach(function(p){plum(g,p[0],p[1],p[2],p[3]);});},
     head:function(g,T,o,Y){txt(g,String(Y.y),620,130,'500 46px '+ff.round,T.date,'center',20);g.font='700 150px '+ff.round;var a=g.measureText(String(Y.m)).width;g.font='700 80px '+ff.round;var b=g.measureText('月').width,x=620-(a+b+16)/2;txt(g,String(Y.m),x,280,'700 150px '+ff.round,T.date,'left');txt(g,'月',x+a+16,276,'700 80px '+ff.round,T.date,'left');seg2(g,x-56,190,x-56,262,'#8D7862',3);seg2(g,x+a+b+72,190,x+a+b+72,262,'#8D7862',3);return noteLine(g,T,o,348)?380:330;},
