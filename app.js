@@ -583,7 +583,7 @@ function entrySlots(){
     (d.addOpen?addCandRow('d',d.cands.length?d.cands[d.cands.length-1].d:S.month+'-01'):'')+'</div>';
 }
 function partBtns(o,prefix){
-  return PARTS.map(function(p){var on=o.parts[0]===p;return '<button type="button" data-act="'+prefix+'Part" data-v="'+p+'" aria-pressed="'+on+'" aria-label="'+(p==='手'?'做手':'做足')+'" title="'+p+'" style="width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid '+(on?'#A0623F':'#E6D6C3')+'; background: '+(on?'#A0623F':'#F1EBE0')+'; color: '+(on?'#FFFCF7':'#85705F')+'">'+(p==='手'?I.hand:I.foot)+'</button>';}).join('');
+  return PARTS.map(function(p){var on=o.parts[0]===p;return '<button type="button" data-act="'+prefix+'Part" data-v="'+p+'" aria-pressed="'+on+'" aria-label="'+(p==='手'?'做手':'做足')+'" title="'+p+'" style="width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid '+(on?'#A0623F':'#E6D6C3')+'; background: '+(on?'#A0623F':'#F1EBE0')+'; color: '+(on?'#FFFCF7':'#C39A7C')+'">'+(on?(p==='手'?I.hand:I.foot):(p==='手'?I.hand:I.foot).replace('#EBB59C','#FFF3E8'))+'</button>';}).join('');
 }
 function typeChips(o,prefix){
   return '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">'+TYPESF().map(function(t){return chip(prefix+'Type',t,tl(t),o.types.indexOf(t)>-1);}).join('')+(o.types.indexOf('延甲')>-1?cntStepper(prefix+'Ext',o.ext||1):'')+'</div>';
@@ -821,8 +821,9 @@ var EXP_THEMES={
 var EXP_LIST=['beige','pink','milk','flora','month'],EN_MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 function expOpt(){if(!S.exp)S.exp={theme:'beige',note:'#不定期休假，請提前預約',foot:'固定休：週日晚上時段',spill:true,wm:false};return S.exp;}
 function spillN(){var o=expOpt(),Y=ym(),first=new Date(Y.y,Y.m-1,1).getDay(),days=new Date(Y.y,Y.m,0).getDate(),max=6-((first+days-1)%7);if(o.spillN==null)return o.spill===false?0:max;return Math.min(o.spillN,max);}
+function themeBtn(act,v,cur){var on=cur===v;return '<button type="button" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'" style="flex: none; width: 74px; padding: 0; border: 0; background: none; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><canvas data-thumb="'+v+'" width="186" height="263" aria-hidden="true" style="display: block; width: 100%; height: auto; box-sizing: border-box; border-radius: 9px; border: '+(on?'2.5px solid #A0623F':'1px solid #E2CDB5')+'; margin-bottom: 4px"></canvas>'+EXP_THEMES[v].name+'</button>';}
 function exportDialog(){
-  var o=expOpt(),cur=EXP_THEMES[o.theme]?o.theme:'beige',seg=function(v){var on=cur===v;return '<button type="button" data-act="expTheme" data-v="'+v+'" aria-pressed="'+on+'" style="flex: none; width: 74px; padding: 0; border: 0; background: none; font-size: 12px; color: '+(on?'#4A382E; font-weight: 700':'#735F50')+'"><canvas data-thumb="'+v+'" width="186" height="263" aria-hidden="true" style="display: block; width: 100%; height: auto; box-sizing: border-box; border-radius: 9px; border: '+(on?'2.5px solid #A0623F':'1px solid #E2CDB5')+'; margin-bottom: 4px"></canvas>'+EXP_THEMES[v].name+'</button>';};
+  var o=expOpt(),cur=EXP_THEMES[o.theme]?o.theme:'beige',seg=function(v){return themeBtn('expTheme',v,cur);};
   var inp='width: 100%; box-sizing: border-box; height: 40px; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 0 10px; font-size: 16px; color: #4A382E; margin-top: 6px; '+F.hand;
   return dlgShell('匯出月曆','照芬芳的預約表格式。第一次公告選「照常顯示」；20 號更新時選「不顯示」或「劃掉」，再標上更新日期。',
     '<div style="border: 1.5px solid #A0623F; border-radius: 10px; overflow: hidden; background: #F1EBE0"><canvas id="exp-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
@@ -848,8 +849,9 @@ function tplFonts(){
 }
 function exportFontsReady(){
   if(!document.fonts||!document.fonts.load)return Promise.resolve();
-  var o=expOpt(),en=EN_MONTHS.join('')+EN_MONTHS.map(function(m,i){return EN_CAP(i+1);}).join('')+'FANG NAILS STUDIO Fang Nails 0123456789:/',zh=en+'日一二三四五六月預約表時段休假額滿更新於｜・–×　'+(o.note||'')+(o.foot||'')+(o.lines||'');
-  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六']].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
+  var o=expOpt(),en=EN_MONTHS.join('')+EN_MONTHS.map(function(m,i){return EN_CAP(i+1);}).join('')+'FANG NAILS STUDIO Fang Nails 0123456789:/',zh=en+'日一二三四五六月預約表時段休假額滿更新於｜・–×　'+(o.note||'')+(o.foot||'')+(o.lines||'')+(modalState&&modalState.kind==='notice'?noticeOpt().title+noticeOpt().items+noticeOpt().foot:'');
+  var no=noticeOpt(),nt=modalState&&modalState.kind==='notice'?no.title+String(no.foot).split('\n')[0]:'';
+  var load=tplFonts().then(function(){return Promise.all([['400 99px Italiana',en],["700 99px 'LXGW WenKai TC'",'0123456789月預約表休滿'+nt],["400 99px 'Fang Hand'",zh],["500 99px 'Noto Serif TC'",zh],["700 99px 'Noto Serif TC'",'0123456789月休滿'+nt],["400 99px 'DM Serif Display'",en],['italic 500 99px Lora',en],['600 99px Caveat',en],["500 99px 'Chiron GoRound TC'",zh],["700 99px 'Chiron GoRound TC'",'0123456789月休滿日一二三四五六'+nt]].map(function(f){return document.fonts.load(f[0],f[1]).catch(function(){});}));});
   // 網路慢也不卡住；字體晚到時再補畫
   var late=false;load.then(function(){tplReady=!!tplCss;if(!late||!modalState)return;if(modalState.kind==='export')drawExportNow();if(modalState.kind==='notice')drawNoticeNow();});
   return Promise.race([load,new Promise(function(r){setTimeout(function(){late=true;r();},2500);})]);
@@ -900,12 +902,8 @@ function sprig(g,x,y,rot,sc,leafCol,stemCol,berry){
   g.fillStyle=leafCol;leaf(g,-6,-346,-Math.PI/2-.1,60,17);g.restore();
 }
 function blossom(g,x,y,r,col,mid){g.fillStyle=col;for(var i=0;i<5;i++){var a=i*Math.PI*2/5-.3;g.beginPath();g.arc(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,0,7);g.fill();}g.fillStyle=mid;g.beginPath();g.arc(x,y,r*.32,0,7);g.fill();}
-function drawLook(g,T){
-  var o=expOpt(),Y=ym(),W=1240,H=1754,SANS=SYS,DISP='Italiana, "Didot", "Times New Roman", serif',HAND="'LXGW WenKai TC', "+SYS,look=T.look,EN=EN_MONTHS[Y.m-1];
-  var ell=function(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill();};
-  g.save();g.clearRect(0,0,W,H);g.textBaseline='alphabetic';
-  if(bgImg){var sc=Math.max(W/bgImg.width,H/bgImg.height),iw=bgImg.width*sc,ih=bgImg.height*sc;g.drawImage(bgImg,(W-iw)/2,(H-ih)/2,iw,ih);}
-  else{
+function paintLook(g,T){
+    var W=1240,H=1754,look=T.look,ell=function(x,y,a,b,r,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill();};
     g.fillStyle=T.bg;g.fillRect(0,0,W,H);
     if(look==='milk'){ell(1130,120,430,330,.4,'#DDB996');ell(60,1650,430,300,.5,'#D3A17C');ell(1190,1560,260,330,-.2,'#F4E8D8');sprig(g,1150,330,.3,.72,'#8A8259','#7A744B');}
     if(look==='flora'){ell(120,150,380,270,-.4,'#E8E3CC');ell(1160,1640,400,280,-.4,'#EFD9C6');
@@ -913,6 +911,13 @@ function drawLook(g,T){
       sprig(g,1205,400,-.36,.95,'#A9A67C','#7F845C','#C98058');sprig(g,1075,150,-1.35,.42,'#C2BF98','#8F9068');
       sprig(g,1215,1740,-.75,.62,'#9AA07A','#7F845C');sprig(g,25,1740,.75,.62,'#A9A67C','#7F845C');
       blossom(g,120,120,44,'#E3AE93','#A0623F');blossom(g,1130,112,38,'#EBC7AE','#A0623F');blossom(g,60,205,26,'#F0D5BF','#B06B48');}
+}
+function drawLook(g,T){
+  var o=expOpt(),Y=ym(),W=1240,H=1754,SANS=SYS,DISP='Italiana, "Didot", "Times New Roman", serif',HAND="'LXGW WenKai TC', "+SYS,look=T.look,EN=EN_MONTHS[Y.m-1];
+  g.save();g.clearRect(0,0,W,H);g.textBaseline='alphabetic';
+  if(bgImg){var sc=Math.max(W/bgImg.width,H/bgImg.height),iw=bgImg.width*sc,ih=bgImg.height*sc;g.drawImage(bgImg,(W-iw)/2,(H-ih)/2,iw,ih);}
+  else{
+    paintLook(g,T);
   }
   // 字後面墊一層淡色，換成自己的背景也看得清楚
   if(bgImg){g.fillStyle='rgba(255,252,247,'+(look==='month'?.9:.78)+')';roundRect(g,40,40,W-80,H-80,36);g.fill();}
@@ -1204,11 +1209,11 @@ var NOTICE_DEFAULT={theme:'pink',title:'年前預約須知',
   foot:'【年前加成服務公告】\n為維持服務品質與工作量安排，年前高峰期，單項目加收__$100 服務費__'};
 function noticeOpt(){if(!S.notice)S.notice=clone(NOTICE_DEFAULT);return S.notice;}
 function noticeDialog(){
-  var o=noticeOpt(),seg=function(v){var on=o.theme===v;return '<button type="button" data-act="noticeTheme" data-v="'+v+'" aria-pressed="'+on+'" style="flex: 1; height: 34px; border-radius: 9px; border: 1.5px '+(on?'solid #A0623F; background: #A0623F; color: #FFFCF7; font-weight: 600':'dashed #D9C0A6; background: transparent; color: #735F50')+'; font-size: 14px">'+EXP_THEMES[v].name+'</button>';};
+  var o=noticeOpt(),cur=EXP_THEMES[o.theme]?o.theme:'pink',seg=function(v){return themeBtn('noticeTheme',v,cur);};
   var box='width: 100%; box-sizing: border-box; border: 1.5px dashed #CDB49B; border-radius: 10px; background: #FFFCF7; padding: 8px 10px; font-size: 16px; line-height: 1.5; color: #4A382E; margin-top: 6px; resize: vertical; '+F.hand;
-  return dlgShell('預約須知','改下面的字，圖會跟著變。一行一條；**兩個星號**夾住＝粉色標記，__兩個底線__夾住＝畫底線。',
+  return dlgShell('預約須知','改下面的字，圖會跟著變。一行一條；**兩個星號**夾住＝螢光標記，__兩個底線__夾住＝畫底線。',
     '<div style="border: 1.5px solid #A0623F; border-radius: 10px; overflow: hidden; background: #F1EBE0"><canvas id="notice-canvas" width="1240" height="1754" style="display: block; width: 100%; height: auto"></canvas></div>'+
-    label('顏色','margin: 14px 0 6px')+'<div style="display: flex; gap: 8px">'+seg('beige')+seg('pink')+'</div>'+
+    label('樣式','margin: 14px 0 6px')+'<div role="group" aria-label="樣式" class="scroll-x" data-gal style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px">'+EXP_LIST.map(seg).join('')+'</div>'+
     '<label style="display: block; margin-top: 12px">'+label('標題')+'<input data-f="nTitle" value="'+esc(o.title)+'" autocomplete="off" style="'+box+'; height: 40px; padding: 0 10px"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('須知（一行一條）')+'<textarea data-f="nItems" rows="9" style="'+box+'">'+esc(o.items)+'</textarea></label>'+
     '<label style="display: block; margin-top: 12px">'+label('分隔線下面的公告')+'<textarea data-f="nFoot" rows="3" style="'+box+'">'+esc(o.foot)+'</textarea></label>'+
@@ -1223,15 +1228,16 @@ function richRuns(text){
   if(last<text.length)out.push({t:text.slice(last)});return out;
 }
 // 一個字一個字排版，超過寬度就換行；回傳每行的字
+var NOCUT=/[A-Za-z0-9$+%:.\/]/;// 金額、時間不拆成兩行
 function layoutRich(g,text,maxW){
   var lines=[[]],w=0;
-  richRuns(text).forEach(function(r){Array.from(r.t).forEach(function(ch){var cw=g.measureText(ch).width;if(w+cw>maxW&&lines[lines.length-1].length){lines.push([]);w=0;}lines[lines.length-1].push({ch:ch,w:cw,mk:r.mk,u:r.u});w+=cw;});});
+  richRuns(text).forEach(function(r){Array.from(r.t).forEach(function(ch){var cw=g.measureText(ch).width;if(w+cw>maxW&&lines[lines.length-1].length&&!/[，。、！？；：）」』】]/.test(ch)){var pv=lines[lines.length-1],n=pv.length;if(NOCUT.test(ch))while(n&&NOCUT.test(pv[n-1].ch))n--;var mv=n?pv.splice(n):[];lines.push(mv);w=mv.reduce(function(a,c){return a+c.w;},0);}lines[lines.length-1].push({ch:ch,w:cw,mk:r.mk,u:r.u});w+=cw;});});
   return lines;
 }
 function drawRichLine(g,line,x,y,fs,T,align,maxW){
   var tw=line.reduce(function(a,c){return a+c.w;},0),cx=align==='center'?x+(maxW-tw)/2:x;
   line.forEach(function(c){
-    if(c.mk){g.fillStyle='rgba(236,150,170,.55)';g.fillRect(cx,y-fs*.42,c.w,fs*.5);}
+    if(c.mk){g.fillStyle=T.mk||'rgba(236,150,170,.55)';g.fillRect(cx,y-fs*.42,c.w,fs*.5);}
     g.fillStyle=T.time;g.fillText(c.ch,cx,y);
     if(c.u){g.fillStyle=T.note;g.fillRect(cx,y+fs*.14,c.w,Math.max(2,fs*.06));}
     cx+=c.w;
@@ -1245,45 +1251,89 @@ function drawCloud(g,x,y,r,col){
 function drawNotice(){if(!tplReady)drawNoticeNow();exportFontsReady().then(drawNoticeNow);}
 function drawNoticeNow(){
   var cv=document.getElementById('notice-canvas');if(!cv||!cv.getContext)return;
+  paintNotice(cv,noticeOpt().theme);
+  // 打字時只重畫大圖；縮圖在剛打開和字體到了才畫
+  var v=tplReady?'2':'1';document.querySelectorAll('#dialog canvas[data-thumb]').forEach(function(c){if(c.dataset.done===v)return;c.dataset.done=v;paintNotice(c,c.dataset.thumb);});
+}
+// 須知的樣式：f 內文字體、t 標題字體、tc 標題顏色、ty 標題位置、sub 小字、mk 螢光標記、b 每條前面的小圖、card 底卡、box 文字範圍［左,右,上,下］
+var NOTICE_LOOK=(function(){
+  var lf=function(c){return function(g,x,y,r){g.fillStyle=c;leaf(g,x-r*1.1,y+r*.7,-.6,r*2.6,r*.95);};},
+    dt=function(c){return function(g,x,y,r){dot(g,x,y,r*.42,c);};},
+    pl=function(cs){return function(g,x,y,r,i){plum(g,x,y,r*1.15,cs[i%cs.length]);};};
+  return {
+    milk:{f:SYS,t:"700 96px 'LXGW WenKai TC', "+SYS,ty:206,sub:[268,'#A0623F'],mk:'rgba(226,178,136,.55)',b:lf('#8A8259'),card:[70,330,1100,1340,44,'rgba(255,252,247,.94)'],box:[128,1112,384,1626]},
+    flora:{f:SYS,t:"700 96px 'LXGW WenKai TC', "+SYS,ty:206,sub:[268,'#8A8259'],mk:'rgba(227,174,147,.5)',b:function(g,x,y,r){blossom(g,x,y,r*1.15,'#E3AE93','#A0623F');},card:[70,330,1100,1340,30,'rgba(255,253,248,.93)','#A9A67C'],box:[134,1106,390,1620]},
+    month:{f:SYS,t:"700 92px "+ff.serif,ty:210,sub:[276,'#8B7768'],mk:'rgba(228,190,170,.55)',b:dt('#A8553A'),line:330,box:[96,1144,372,1672]},
+    tape:{f:ff.hand,t:'400 96px '+ff.hand,ty:268,mk:'rgba(158,205,194,.55)',b:dt('#E39B92'),box:[134,1106,330,1622]},
+    plum:{f:ff.round,t:'700 84px '+ff.round,ty:212,sub:[272,'#8D7862'],mk:'rgba(243,213,146,.65)',b:pl(['#E3B7A6','#B9C8A4','#EBC873','#B7BDD4']),card:[76,326,1088,1330,40,'rgba(255,253,249,.9)'],box:[132,1108,380,1612]},
+    light:{f:ff.serif,t:'700 92px '+ff.serif,ty:200,sub:[262,'#4A413A'],mk:'rgba(214,170,150,.5)',b:lf('#8C7F70'),panel:[318,1684],box:[126,1114,374,1642]},
+    branch:{f:ff.serif,t:'700 104px '+ff.serif,tc:'#4A2D18',ty:250,al:'left',sub:[122,'#5C4A3C'],mk:'rgba(222,190,155,.55)',b:lf('#A39A82'),line:304,box:[84,1150,350,1676]},
+    arch:{f:ff.serif,t:'700 84px '+ff.serif,tc:'#3E4238',ty:262,tw:760,sub:[322,'#777B6C'],mk:'rgba(174,190,152,.55)',b:lf('#8C9C7C'),deco:function(g){sprig(g,560,140,1.45,.3,'#A5AF95','#8C967C');},box:[128,1112,392,1690]},
+    daisy:{f:ff.round,t:'700 88px '+ff.round,tc:'#4C6A4A',ty:206,tw:700,sub:[264,'#FFFFFF'],mk:'rgba(240,195,107,.6)',b:function(g,x,y,r){petals(g,x,y,r*1.1,'#ECA552',6);dot(g,x,y,r*.32,'#FFFDF6');},card:[70,340,1100,1290,34,'rgba(255,254,248,.92)'],box:[126,1114,392,1588]},
+    star:{f:ff.round,t:'700 88px '+ff.round,tc:'#42362F',ty:214,tw:760,sub:[272,'#D79A78'],mk:'rgba(246,205,178,.75)',b:function(g,x,y,r){spark(g,x,y,r*1.35,'#F2A97F');},card:[66,336,1108,1310,28,'rgba(255,255,255,.9)','#F2C9AE'],box:[126,1114,390,1602]},
+    doodle:{f:ff.hand,t:'400 100px '+ff.hand,ty:312,mk:'rgba(242,196,88,.45)',b:function(g,x,y,r){g.save();g.strokeStyle='#B4584A';g.lineWidth=r*.28;g.lineCap='round';g.beginPath();g.moveTo(x-r*.7,y);g.lineTo(x-r*.1,y+r*.6);g.lineTo(x+r*.9,y-r*.8);g.stroke();g.restore();},
+      deco:function(g){var k=doodleKit(g),s=SEASON[ym().m-1];[[420,122,.78,-.12,0],[620,112,.78,.05,1],[820,122,.78,.12,2]].forEach(function(p){g.save();g.translate(p[0],p[1]);g.rotate(p[3]);g.scale(p[2],p[2]);k[s[p[4]]]();g.restore();});},
+      card:[66,366,1108,1322,26,'rgba(255,255,255,.72)','#6B5A51'],box:[124,1116,414,1648]}
+  };
+})();
+function paintNotice(cv,key){
   var g=cv.getContext('2d');if(!g)return;
-  var o=noticeOpt(),T=EXP_THEMES[o.theme]||EXP_THEMES.pink,W=1240,H=1754,k=W/906,SANS=SYS;
-  g.save();g.clearRect(0,0,W,H);
+  if(!EXP_THEMES[key])key='pink';
+  var o=noticeOpt(),T=EXP_THEMES[key],N=NOTICE_LOOK[key],W=1240,H=1754,k=W/906,SANS=SYS;
+  g.save();g.scale(cv.width/W,cv.height/H);g.clearRect(0,0,W,H);g.textBaseline='alphabetic';
   if(noticeBg){var sc=Math.max(W/noticeBg.width,H/noticeBg.height),iw=noticeBg.width*sc,ih=noticeBg.height*sc;g.drawImage(noticeBg,(W-iw)/2,(H-ih)/2,iw,ih);}
-  else{var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,T.bg);gr.addColorStop(.55,T.bg2);gr.addColorStop(1,T.bg);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+  if(N){
+    if(noticeBg)rr(g,40,40,W-80,H-80,36,'rgba(255,252,247,.86)');
+    else{
+      if(T.look)paintLook(g,T);else T.paint(g);
+      if(N.panel)T.panel(g,N.panel[0],N.panel[1]);else if(T.panel)T.panel(g);
+      if(N.card){var c=N.card;rr(g,c[0],c[1],c[2],c[3],c[4],c[5]);if(c[6]){g.strokeStyle=c[6];g.lineWidth=3;roundRect(g,c[0]+12,c[1]+12,c[2]-24,c[3]-24,Math.max(4,c[4]-8));g.stroke();}}
+    }
+    if(N.deco)N.deco(g);
+    var tc=N.tc||T.title||T.date,al=N.al||'center',tx=al==='left'?N.box[0]:W/2;
+    g.textAlign=al;g.fillStyle=tc;var tm=N.t.match(/^(\d+) (\d+)px (.*)$/);fitText(g,o.title||'',tx,N.ty,N.tw||(al==='left'?900:820),tm[1],+tm[2],tm[3]);
+    if(N.sub)txt(g,'FANG NAILS STUDIO',tx,N.sub[0],'400 32px '+ff.thin,noticeBg?T.sub:N.sub[1],al,7);
+    if(N.line)seg2(g,N.box[0],N.line,N.box[1],N.line,T.grid?T.grid.line:T.title,2.5);
+    noticeBody(g,o,{time:T.time,note:T.note,title:tc,line:T.line||T.sub,mk:N.mk},N.box,46,N.f,N.b,true);
+    g.restore();return;
+  }
+  if(!noticeBg){var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,T.bg);gr.addColorStop(.55,T.bg2);gr.addColorStop(1,T.bg);g.fillStyle=gr;g.fillRect(0,0,W,H);}
   // 底卡與白框
   var cx0=70*k,cy0=90*k,cw0=W-140*k,ch0=H-180*k;
   g.fillStyle='rgba(255,252,250,.86)';roundRect(g,cx0,cy0,cw0,ch0,28*k);g.fill();
   g.strokeStyle=T.frame;g.lineWidth=3;roundRect(g,cx0+14*k,cy0+14*k,cw0-28*k,ch0-28*k,20*k);g.stroke();
   // 標題
-  g.textBaseline='alphabetic';g.textAlign='center';g.fillStyle=T.title;g.font='700 '+(52*k)+'px '+SANS;
+  g.textAlign='center';g.fillStyle=T.title;g.font='700 '+(52*k)+'px '+SANS;
   g.fillText(o.title||'',W/2,cy0+110*k);
   g.fillStyle=T.side[0];g.font='400 '+(20*k)+'px Italiana, "Didot", "Times New Roman", serif';g.fillText('FANG NAILS STUDIO',W/2,cy0+150*k);
-  // 內容：字太多就自動縮小
-  var items=(o.items||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);
-  var foot=(o.foot||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);
-  var left=cx0+70*k,textX=left+46*k,maxW=cx0+cw0-60*k-textX,top=cy0+200*k,bottom=cy0+ch0-50*k;
+  noticeBody(g,o,T,[cx0+70*k,cx0+cw0-60*k,cy0+200*k,cy0+ch0-50*k],34*k,SANS,function(g,x,y,r){drawCloud(g,x,y,r,T.date);});
+  g.restore();
+}
+// 須知內容：字太多就自動縮小
+function noticeBody(g,o,T,box,max,fam,bullet,mid){
+  var trim=function(s){return (s||'').split('\n').map(function(t){return t.trim();}).filter(Boolean);},items=trim(o.items),foot=trim(o.foot),k=1240/906;
+  var left=box[0],right=box[1],top=box[2],bottom=box[3],textX=left+46*k,maxW=right-textX;
   var plan=function(fs){
-    g.font='500 '+fs+'px '+SANS;var lh=fs*1.5,gap=fs*.55,y=0,blocks=[];
+    g.font='500 '+fs+'px '+fam;var lh=fs*1.5,gap=fs*.55,y=0,blocks=[];
     items.forEach(function(t){var ls=layoutRich(g,t,maxW);blocks.push({ls:ls,y:y});y+=ls.length*lh+gap;});
-    var fb=[];if(foot.length){y+=fs*.6;var sepY=y;y+=fs*1.1;foot.forEach(function(t){var ls=layoutRich(g,t,maxW+(textX-left));fb.push({ls:ls,y:y});y+=ls.length*lh;});}
+    var fb=[],sepY;if(foot.length){y+=fs*.6;sepY=y;y+=fs*1.1;foot.forEach(function(t){var ls=layoutRich(g,t,right-left);fb.push({ls:ls,y:y});y+=ls.length*lh;});}
     return {fs:fs,lh:lh,blocks:blocks,fb:fb,sepY:sepY,h:y};
   };
-  var fs=34*k,P=plan(fs);while(P.h>bottom-top&&fs>14*k){fs-=1*k;P=plan(fs);}
-  g.textAlign='left';g.font='500 '+P.fs+'px '+SANS;
-  P.blocks.forEach(function(b){
-    drawCloud(g,left+16*k,top+b.y+P.fs*.62,P.fs*.42,T.date);
+  var fs=max,P=plan(fs);while(P.h>bottom-top&&fs>14*k){fs-=k;P=plan(fs);}
+  if(mid)top+=Math.max(0,Math.min(90,(bottom-top-P.h)/2));
+  g.textAlign='left';g.font='500 '+P.fs+'px '+fam;
+  P.blocks.forEach(function(b,n){
+    bullet(g,left+16*k,top+b.y+P.fs*.62,P.fs*.42,n);g.textAlign='left';
     b.ls.forEach(function(line,i){drawRichLine(g,line,textX,top+b.y+P.fs+i*P.lh,P.fs,T,'left',maxW);});
   });
   if(P.fb.length){
-    var sy=top+P.sepY;g.strokeStyle=T.line;g.lineWidth=2;g.setLineDash([10*k,8*k]);g.beginPath();g.moveTo(left,sy);g.lineTo(cx0+cw0-60*k,sy);g.stroke();g.setLineDash([]);
-    var fw=cx0+cw0-60*k-left;
+    var sy=top+P.sepY,fw=right-left;g.strokeStyle=T.line;g.lineWidth=2;g.setLineDash([10*k,8*k]);g.beginPath();g.moveTo(left,sy);g.lineTo(right,sy);g.stroke();g.setLineDash([]);
     P.fb.forEach(function(b,bi){b.ls.forEach(function(line,i){
-      if(bi===0){g.save();g.font='700 '+P.fs+'px '+SANS;}
-      drawRichLine(g,line,left,top+b.y+P.fs+i*P.lh,P.fs,bi===0?{time:T.title,note:T.note}:T,'center',fw);
+      if(bi===0){g.save();g.font='700 '+P.fs+'px '+fam;}
+      drawRichLine(g,line,left,top+b.y+P.fs+i*P.lh,P.fs,bi===0?{time:T.title,note:T.note,mk:T.mk}:T,'center',fw);
       if(bi===0)g.restore();
     });});
   }
-  g.restore();
 }
 function icsGroups(){
   var g={};KINDS.forEach(function(k){g[k[0]]={all:[],todo:[]};});
@@ -1327,7 +1377,7 @@ function statData(){
 }
 function statCard(kind,num,label,warn,tape){
   return '<button type="button" data-act="statOpen" data-v="'+kind+'" style="position: relative; text-align: left; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 14px 16px; height: 104px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 16px -12px rgba(60,48,38,.35); color: #4A382E">'+(tape?'<span aria-hidden="true" style="position: absolute; right: 14px; top: -8px; width: 46px; height: 14px; transform: rotate(6deg); background: repeating-linear-gradient(90deg, rgba(216,178,146,.6) 0 6px, rgba(228,197,168,.6) 6px 12px)"></span>':'')+
-    '<b style="'+F.sora+'; font-size: 40px; font-weight: 300; line-height: 1; color: '+(warn&&num?'#A8432F':'#4A382E')+'">'+num+'</b><span style="display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 14px; color: #6F5B4C">'+label+'<span aria-hidden="true" style="color: #B39C88">›</span></span></button>';
+    '<b style="'+F.sora+'; font-size: 40px; font-weight: 300; line-height: 1; color: '+(warn&&num?'#A8432F':'#4A382E')+'">'+num+'</b><span style="display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 14px; color: #6F5B4C">'+label+'</span></button>';
 }
 function renderStats(){
   var D=statData(),Y=ym(),tab=ui.statTab||'cust',dist='';
