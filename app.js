@@ -31,7 +31,7 @@ S.customers.forEach(function(c){
   if(c.parts.length>1)c.parts=[c.parts[0]];
   if(c.a&&c.st==='todo')c.tried=true;
 });
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('存不進去，可能是私密瀏覽模式');}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('存不進去，可能是私密瀏覽模式');}syncSoon();}
 save();
 var ui={tab:'main',open:null,day:null,draft:null,edit:null,expShowNames:false};
 
@@ -233,7 +233,7 @@ function icsFor(list){
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FANG NAILS//Booking 1.0//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH'];if(list.length&&list.every(function(c){return icsKind(c)===icsKind(list[0]);}))L.push(icsFold('X-WR-CALNAME:'+icsEsc(calName(icsKind(list[0])))));
   list.forEach(function(c){
     var st=toMin(c.a.t),dur=durMin(c);
-    var desc='服務：'+services(c,'、')+'\n客人：'+(c.isNew?'新客':'舊客')+(c.isNew?'（訂金'+(c.paid?'已收':'未收')+'）':'')+'\n預計：'+(dur/60)+' 小時'+(c.note?'\n備註：'+c.note:'');
+    var desc=custDesc(c);
     L.push('BEGIN:VEVENT','UID:'+c.id+'@fang-nails.booking','DTSTAMP:'+stamp,'SEQUENCE:'+(c.icsSeq||0),
       'DTSTART:'+icsUTC(c.a.d,st),'DTEND:'+icsUTC(c.a.d,st+dur),
       icsFold('SUMMARY:'+icsEsc(c.name+' '+services(c,'・'))),
@@ -262,6 +262,95 @@ function shareIcs(list,name){
   var file=new File([icsFor(list)],name||'fang-nails.ics',{type:'text/calendar'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'FANG NAILS 預約'}).catch(function(){});
   else{var url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+}
+
+// ================= Google 試算表同步 =================
+// 本機 localStorage 永遠先存；連得上網路時再送到試算表，由 google/Code.gs 寫進 5 個 Google 日曆
+var SYNCKEY='fang-sync',SYNCBAK='fang-sync-backup',syncCfg=null,syncT=null,syncBusy=false,syncState='',syncHeld=null,syncReady=false;
+try{syncCfg=JSON.parse(localStorage.getItem(SYNCKEY));}catch(e){}
+function syncStore(){try{if(syncCfg)localStorage.setItem(SYNCKEY,JSON.stringify(syncCfg));else localStorage.removeItem(SYNCKEY);}catch(e){}}
+// 正在看哪個月是每台裝置自己的，不同步
+function syncPayload(){var o={};Object.keys(S).forEach(function(k){if(k!=='month')o[k]=S[k];});return JSON.stringify(o);}
+function syncHash(t){var a=5381,b=52711;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0;}return t.length+'-'+a.toString(36)+b.toString(36);}
+function syncDirty(){return syncCfg&&syncHash(syncPayload())!==syncCfg.hash;}
+function syncSoon(){if(!syncReady||!syncCfg)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500);}
+function custDesc(c){return '服務：'+services(c,'、')+'\n客人：'+(c.isNew?'新客':'舊客')+(c.isNew?'（訂金'+(c.paid?'已收':'未收')+'）':'')+'\n預計：'+(durMin(c)/60)+' 小時'+(c.note?'\n備註：'+c.note:'');}
+function syncEvents(){
+  return S.customers.filter(function(c){return c.a&&c.st!=='todo';}).map(function(c){
+    var p=c.a.d.split('-'),st=Date.UTC(+p[0],+p[1]-1,+p[2])+(toMin(c.a.t)-480)*60000;
+    return {id:c.id,kind:icsKind(c),title:c.name+' '+services(c,'・'),start:st,end:st+durMin(c)*60000,desc:custDesc(c)};
+  });
+}
+function syncCall(cfg,body){
+  body.key=cfg.key;
+  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},60000);
+  // 用純文字送，瀏覽器才不會先發 Apps Script 不支援的 OPTIONS 請求
+  return fetch(cfg.url,{method:'POST',body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(r){return r.text();}).then(function(t2){
+    clearTimeout(t);try{return JSON.parse(t2);}catch(e){return {ok:false,error:'reply'};}
+  },function(){clearTimeout(t);return {ok:false,error:'net'};});
+}
+var SYNC_ERR={net:'連不上網路，資料先存在這台，連上後會自動補傳',key:'連線密碼不對，請重新連線',reply:'網址沒有正常回應，請檢查部署時「誰可以存取」有沒有選「所有人」',busy:'試算表正在忙，等一下會自動再試',server:'試算表那邊出錯了',data:'資料格式不對',action:'試算表的程式版本不對'};
+function syncErrText(r){return (SYNC_ERR[r.error]||'同步失敗')+(r.message?'：'+r.message:'');}
+function syncPaint(){
+  if(modalState&&modalState.kind==='sync'&&syncCfg){var dt=dlg.querySelector('details'),op=dt&&dt.open;paintModal();dt=dlg.querySelector('details');if(op&&dt)dt.open=true;}
+  if(current==='stats'&&!modalState)render();
+}
+function syncApply(text,rev){
+  var d;try{d=JSON.parse(text);}catch(e){d=null;}
+  if(!d||!Array.isArray(d.customers)){syncState='試算表裡的資料讀不出來，先保留這台的';return false;}
+  try{localStorage.setItem(SYNCBAK,JSON.stringify(S));}catch(e){}
+  d.month=S.month;
+  ['off','slot','types','typesV','colors','tpls','nextNo'].forEach(function(k){if(d[k]==null)d[k]=S[k];});
+  S=d;U=[];syncCfg.rev=rev;syncCfg.hash=syncHash(text);syncCfg.at=Date.now();syncStore();save();
+  ui.open=null;if(current)render();return true;
+}
+// 正在新增客人或開著彈窗時不換資料，免得打到一半不見
+function syncIdle(){return !modalState&&current!=='entry';}
+function syncNow(){
+  clearTimeout(syncT);if(!syncCfg||syncBusy||syncHeld)return Promise.resolve();
+  var cfg=syncCfg,sent=syncPayload(),hash=syncHash(sent),push=hash!==cfg.hash;
+  if(push&&!cfg.rev&&!cfg.checked)push=false;// 第一次連線先看試算表有沒有資料
+  syncBusy=true;syncState='同步中…';syncPaint();
+  return syncCall(cfg,push?{action:'push',base:cfg.rev||0,data:sent,events:syncEvents()}:{action:'pull',rev:cfg.rev||0}).then(function(r){
+    syncBusy=false;if(syncCfg!==cfg)return;
+    if(push&&r.ok){cfg.rev=r.rev;cfg.hash=hash;cfg.at=Date.now();cfg.warn=r.warn||'';syncState='';syncStore();if(syncDirty())syncSoon();}
+    else if(push&&r.error==='conflict'){syncState='';syncAsk(r);}
+    else if(r.ok){
+      syncState='';cfg.checked=true;
+      if(!r.data){if(!r.rev)cfg.rev=0;cfg.at=Date.now();syncStore();if(syncDirty())syncSoon();}
+      else if(syncDirty()&&(cfg.hash||S.customers.length))syncAsk(r);
+      else if(cfg.hash&&!syncIdle())syncHeld=null;// 等有空再拿
+      else syncApply(r.data,r.rev);
+    }else{syncState=syncErrText(r);if(r.error==='busy')syncT=setTimeout(syncNow,8000);}
+    syncPaint();
+  });
+}
+// 兩台都改過：讓她選要留哪一份
+function syncAsk(r){syncHeld={data:r.data,rev:r.rev};syncTryAsk();}
+function syncTryAsk(){if(syncHeld&&(syncIdle()||(modalState&&modalState.kind==='sync'))){if(modalState)closeModal(true);openModal('syncAsk');}}
+function syncTick(){if(!syncCfg)return;if(syncHeld)syncTryAsk();else if(document.visibilityState!=='hidden')syncNow();}
+function syncAgo(){if(!syncCfg||!syncCfg.at)return '還沒同步過';var m=Math.floor((Date.now()-syncCfg.at)/60000);return m<1?'剛剛同步過':m<60?m+' 分鐘前同步':m<1440?Math.floor(m/60)+' 小時前同步':Math.floor(m/1440)+' 天前同步';}
+function syncLine(){return syncState||(syncDirty()?'有修改等著上傳':syncAgo());}
+function syncDialog(){
+  var box='display: block; width: 100%; box-sizing: border-box; height: 42px; border: 1.5px dashed #BFB2A3; border-radius: 10px; background: #FFFDF9; padding: 0 10px; font-size: 16px; color: #3F3833; margin-top: 6px; '+F.hand;
+  if(!syncCfg)return dlgShell('連接 Google 試算表','連上之後，預約會自動存到試算表，也會出現在 iPhone 行事曆。',
+    '<label style="display: block">'+label('連線網址')+'<input data-f="syncUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" style="'+box+'"></label>'+
+    '<label style="display: block; margin-top: 12px">'+label('連線密碼')+'<input data-f="syncKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="試算表選單「顯示連線密碼」那一串" style="'+box+'"></label>'+
+    '<p style="font-size: 12px; color: #8C7F74; line-height: 1.6; margin: 10px 0 0">從另一台複製來的「連線碼」，整串貼在第一格就好。</p>'+
+    '<div style="margin-top: 10px">'+linkBtn('icsBack','','還沒架好，先用檔案匯入行事曆','#75695F')+'</div>',
+    dlgBtn('closeModal','取消')+dlgBtn('syncConnect','連線',true));
+  return dlgShell('Google 同步','改了預約會自動上傳，不用再匯入行事曆。',
+    '<div class="row"><span style="min-width: 0"><b style="font-size: 15px">'+esc(syncLine())+'</b>'+(syncCfg.warn?'<span style="display: block; font-size: 12px; color: #A2564C">資料已存好，但有一部分沒更新成功：'+esc(syncCfg.warn)+'</span>':'')+'</span><span style="margin-left: auto">'+darkBtn('syncGo','','立即同步','height: 34px')+'</span></div>'+
+    '<details style="margin-top: 14px"><summary style="font-size: 14px; font-weight: 600">在 iPhone 行事曆看到預約</summary><ol style="font-size: 13px; color: #5E544B; line-height: 1.7; padding-left: 20px; margin: 8px 0 0"><li>打開「設定」→「App」→「行事曆」→「行事曆帳號」（舊版 iOS 在「設定」→「行事曆」→「帳號」）</li><li>「加入帳號」選 Google，登入工作室的帳號</li><li>只打開「行事曆」，其他關掉</li><li>打開「行事曆」App，點下方「行事曆」，在「芬芳・…」旁邊的 ⓘ 選顏色</li></ol><p style="font-size: 12px; color: #8C7F74; margin: 6px 0 0">iPhone 隔一段時間才會抓新資料，最新的以小幫手為準。</p></details>'+
+    '<div style="margin-top: 12px; display: flex; gap: 14px; flex-wrap: wrap">'+linkBtn('syncCode','','複製連線碼給另一台','#5E544B')+linkBtn('colorsOpen','','調整小幫手的顏色','#5E544B')+linkBtn('syncOff','','中斷連線','#A2564C')+'</div>',
+    dlgBtn('closeModal','完成',true));
+}
+function syncAskDialog(){
+  var d={};try{d=JSON.parse(syncHeld.data);}catch(e){}
+  return dlgShell('要留哪一份？','這台和試算表的資料不一樣，可能是另一台也改過。',
+    '<div class="row"><span><b style="font-size: 15px">這台</b><span style="display: block; font-size: 12px; color: #8C7F74">'+S.customers.length+' 位客人</span></span></div><div class="row"><span><b style="font-size: 15px">試算表</b><span style="display: block; font-size: 12px; color: #8C7F74">'+((d.customers||[]).length)+' 位客人</span></span></div>'+
+    '<p style="font-size: 12px; color: #8C7F74; line-height: 1.6; margin: 10px 0 0">沒選的那一份會被蓋掉。不確定的話先關掉這個視窗，兩邊都不會動。</p>',
+    dlgBtn('syncMine','用這台的')+dlgBtn('syncTheirs','用試算表的',true));
 }
 
 // ================= toast =================
@@ -593,6 +682,8 @@ function paintModal(){
   else if(k==='tpl')html=tplDialog();
   else if(k==='pickCust')html=pickCustDialog();
   else if(k==='ics')html=icsDialog();
+  else if(k==='sync')html=syncDialog();
+  else if(k==='syncAsk')html=syncAskDialog();
   else if(k==='stat')html=statDialog(modalState.arg);
   else if(k==='types')html=typesDialog();
   else if(k==='colors')html=colorsDialog();
@@ -883,7 +974,7 @@ function icsDialog(){
 }
 function colorsDialog(){
   var rows=KINDS.map(function(k){return '<div class="row"><label style="display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer"><input type="color" data-f="color" data-k="'+k[0]+'" value="'+S.colors[k[0]]+'" style="width: 40px; height: 40px; border: 0; padding: 0; background: none; border-radius: 50%"><span style="font-size: 15px">'+k[1]+'</span></label><span style="font-family: Sora, sans-serif; font-size: 13px; color: #8C7F74">'+S.colors[k[0]].toUpperCase()+'</span></div>';}).join('');
-  return dlgShell('行事曆顏色','小幫手裡的月曆會跟著變。iPhone 行事曆要自己改成一樣的顏色。',rows+'<div style="margin-top: 10px">'+linkBtn('colorsReset','','恢復預設顏色','#8C7F74')+'</div>',dlgBtn('icsBack','回匯入')+dlgBtn('closeModal','完成',true));
+  return dlgShell('行事曆顏色','小幫手裡的月曆會跟著變。iPhone 行事曆要自己改成一樣的顏色。',rows+'<div style="margin-top: 10px">'+linkBtn('colorsReset','','恢復預設顏色','#8C7F74')+'</div>',dlgBtn('icsBack','返回')+dlgBtn('closeModal','完成',true));
 }
 function icsList(){var a=S.customers.filter(function(c){return c.a&&c.st!=='todo';});return a.sort(byTime);}
 
@@ -921,13 +1012,12 @@ function renderStats(){
   }
   var seg=function(v,t){var on=tab===v;return '<button type="button" data-act="statTab" data-v="'+v+'" aria-pressed="'+on+'" style="flex: 1; height: 30px; border-radius: 8px; border: 0; font-size: 13px; background: '+(on?'#3F3833':'transparent')+'; color: '+(on?'#FFFDF9':'#6E6258')+'">'+t+'</button>';};
   var unpaid=D.unpaid.length?D.unpaid.map(function(c){return '<div style="display: flex; align-items: center; gap: 10px; min-height: 42px; border-top: 1px dashed #E2D8CC"><button type="button" data-act="detail" data-id="'+c.id+'" style="border: 0; background: none; padding: 0; color: #3F3833; font-size: 15px; font-weight: 600">'+esc(c.name)+'</button><span style="font-size: 12px; color: #75695F">'+fmtD(c.a.d)+' '+c.a.t+'</span><span style="margin-left: auto">'+linkBtn('paid',c.id,'收到訂金')+'</span></div>';}).join(''):'<div style="font-size: 13px; color: #8C7F74; padding: 10px 0 6px; border-top: 1px dashed #E2D8CC; margin-top: 6px">訂金都收齊了</div>';
-  var icsN=D.icsPend.length+D.icsAdj.length;
   var smb='width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #3F3833; background: #FFFDF9; color: #3F3833; font-size: 16px; display: flex; align-items: center; justify-content: center; flex: none';
   return '<div class="scr">'+headerBlock(monthTitle('月統計'),'<button type="button" data-act="month" data-v="-1" aria-label="上個月" style="'+smb+'">‹</button><button type="button" data-act="month" data-v="1" aria-label="下個月" style="'+smb+'">›</button>')+'<div class="body" style="padding-bottom: 16px">'+
     '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px 14px 0">'+statCard('done',D.done.length,'本月已約',false,true)+statCard('free',D.free.length,'剩餘空位')+statCard('new',D.newc.length,'新客數')+statCard('unpaid',D.unpaid.length,'待收訂金',true)+'</div>'+
     '<section style="margin: 12px 14px 0; background: #FFFDF9; border: 1px solid #EAE1D5; border-radius: 14px; padding: 12px 16px 14px"><div style="display: flex; align-items: center; gap: 10px"><b style="font-size: 16px">分布</b><div style="margin-left: auto; display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: #F1ECE4; width: 150px">'+seg('cust','客群')+seg('type','類型')+'</div></div>'+dist+'</section>'+
     '<section style="margin: 12px 14px 0; background: #FFFDF9; border: 1px solid #EAE1D5; border-radius: 14px; padding: 12px 16px 6px"><b style="font-size: 16px">尚未收訂金</b><div style="margin-top: 6px">'+unpaid+'</div></section>'+
-    '<section style="margin: 12px 14px 0; background: #FFFDF9; border: 1px solid #EAE1D5; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px"><div style="flex: 1"><b style="font-size: 16px">iPhone 行事曆</b><div style="font-size: 12px; color: #75695F; margin-top: 2px">待匯入 '+D.icsPend.length+(D.icsAdj.length?'・<span style="color: #A2564C">要更新 '+D.icsAdj.length+'</span>':'')+'</div></div>'+darkBtn('icsPending','',I.cal+(icsN?'匯入':'分色匯入'))+'</section>'+
+    '<section style="margin: 12px 14px 0; background: #FFFDF9; border: 1px solid #EAE1D5; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px"><div style="flex: 1"><b style="font-size: 16px">iPhone 行事曆</b><div style="font-size: 12px; color: #75695F; margin-top: 2px">'+(syncCfg?esc(syncLine()):'還沒連接 Google 試算表')+'</div></div>'+darkBtn('icsPending','',I.cal+(syncCfg?'同步':'連接'))+'</section>'+
     '</div>'+navBar('stats')+'</div>';
 }
 function statDialog(kind){
@@ -1098,14 +1188,27 @@ var handlers={
   typeDel:function(el){var i=+el.dataset.id,t=S.types[i];act('刪除類型 '+t,function(){S.types.splice(i,1);},'已刪除類型「'+t+'」');return 'modal';},
   typeUp:function(el){var i=+el.dataset.id;act('調整類型順序',function(){var t=S.types.splice(i,1)[0];S.types.splice(i-1,0,t);});return 'modal';},
   typeReset:function(){act('恢復預設類型',function(){S.types=DEFAULT_TYPES.slice();});return 'modal';},
-  icsPending:function(){openModal('ics');return 'none';},
+  icsPending:function(){openModal('sync');return 'none';},
+  syncConnect:function(){
+    var u=dlg.querySelector('[data-f="syncUrl"]').value.trim(),k=dlg.querySelector('[data-f="syncKey"]').value.trim(),h=u.indexOf('#');
+    if(h>-1){k=k||u.slice(h+1);u=u.slice(0,h);}
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('網址要是 script.google.com 開頭、/exec 結尾');return 'none';}
+    if(!k){toast('還沒填連線密碼');return 'none';}
+    var cfg={url:u,key:k,rev:0,hash:''};toast('連線中…');
+    syncCall(cfg,{action:'pull',rev:0}).then(function(r){if(!r.ok){toast(syncErrText(r));return;}syncCfg=cfg;syncHeld=null;syncState='';syncStore();if(modalState&&modalState.kind==='sync')paintModal();toast('連上了');syncNow();});
+    return 'none';},
+  syncGo:function(){syncNow();return 'none';},
+  syncCode:function(){copy(syncCfg.url+'#'+syncCfg.key,'連線碼已複製，只傳給自己的裝置');return 'none';},
+  syncOff:function(){if(!confirm('中斷連線？這台的資料會留著，但不再同步。'))return 'none';clearTimeout(syncT);syncCfg=null;syncHeld=null;syncState='';syncStore();return 'modal';},
+  syncMine:function(){syncCfg.rev=syncHeld.rev;syncCfg.checked=true;syncCfg.hash='';syncHeld=null;syncStore();closeModal();syncNow();return 'none';},
+  syncTheirs:function(){var h=syncHeld;syncHeld=null;closeModal();if(syncApply(h.data,h.rev))toast('已換成試算表的資料');return 'none';},
   icsKind:function(el){var l=icsGroups()[el.dataset.id].todo.sort(byTime);openIcs(l,'fang-'+el.dataset.id+'.ics');paintModal();render();toast('加入時選「'+calName(el.dataset.id)+'」');return 'none';},
   icsKindAll:function(el){var l=icsGroups()[el.dataset.id].all.sort(byTime);openIcs(l,'fang-'+el.dataset.id+'.ics');paintModal();toast('加入時選「'+calName(el.dataset.id)+'」');return 'none';},
   calSetupDone:function(){S.calSetup=true;save();return 'modal';},
   colorsOpen:function(){closeModal(true);openModal('colors');return 'none';},
-  icsBack:function(){closeModal(true);openModal('ics');return 'none';},
+  icsBack:function(){closeModal(true);openModal(syncCfg?'sync':'ics');return 'none';},
   colorsReset:function(){act('恢復預設顏色',function(){KINDS.forEach(function(k){S.colors[k[0]]=k[2];});});render();return 'modal';},
-  icsAll:function(){openModal('ics');return 'none';},
+  icsAll:function(){openModal('sync');return 'none';},
   icsGo:function(){openIcs(icsList(),'fang-nails-'+S.month+'.ics');closeModal();return 'none';},
   icsShare:function(){shareIcs(icsList(),'fang-nails-'+S.month+'.ics');return 'none';},
   icsOne:function(el){var c=byId(el.dataset.id);openIcs([c],'fang-'+c.name+'.ics');toast('加入時選「'+calName(icsKind(c))+'」');return 'none';},
@@ -1207,6 +1310,8 @@ setInterval(function(){if((current==='list'&&ui.tab==='wait'&&!ui.open||current=
 ui.draft=blankDraft();
 try{history.replaceState({p:'list'},'');}catch(e){}
 go('list',true);
+syncReady=true;syncTick();setInterval(syncTick,60000);
+window.addEventListener('online',syncTick);document.addEventListener('visibilitychange',syncTick);
 window.addEventListener('popstate',function(e){
   if(skipPop){skipPop=false;return;}
   if(modalState){closeModal('pop');return;}
