@@ -39,6 +39,11 @@ th{width:36%;font-weight:600}
 .btn{display:block;text-align:center;padding:13px;border-radius:14px;background:var(--accent);color:var(--paper);text-decoration:none;font-weight:700;margin:14px 0}
 details{border-top:1px solid #E2CDB5;padding:4px 0}details:last-of-type{border-bottom:1px solid #E2CDB5}
 summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
+.toc{grid-auto-flow:dense}.toc .hot{grid-column:1/-1}.toc .hot a{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.way{margin:22px 0;padding:18px 18px 8px;background:var(--paper);border:1.5px solid var(--accent);border-radius:18px}
+.way h3{margin:0 0 4px;font-size:21px;line-height:1.4}.way h3 small{display:block;font-size:14px;color:var(--accent);font-weight:700}
+.crop{display:block;width:100%;height:auto;object-fit:cover;border-radius:12px;margin:12px 0 4px}
+.cap{margin:0 0 12px;font-size:15px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -49,7 +54,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
 <a class="btn" href="./?demo">用假資料練習看看</a>
 <p style="font-size:15px;color:var(--muted)">練習時怎麼按都不會動到真的客人。練完點右上角「示範・離開」。</p>
 <ul class="toc" id="toc" style="scroll-margin-top:76px">
-<li><a href="#flow">先看懂流程</a></li><li><a href="#first">第一次使用</a></li><li><a href="#add">新增客人</a></li><li><a href="#list">名單</a></li>
+<li><a href="#flow">先看懂流程</a></li><li><a href="#first">第一次使用</a></li><li><a href="#add">新增客人</a></li><li class="hot"><a href="#two">排時間的兩種方法</a></li><li><a href="#list">名單</a></li>
 <li><a href="#cal">月曆和休假</a></li><li><a href="#msg">訊息和範本</a></li><li><a href="#img">月曆圖、須知圖</a></li><li><a href="#stat">統計和訂金</a></li>
 <li><a href="#sync">Google 備份</a></li><li><a href="#qa">常見問題</a></li></ul>
 
@@ -74,10 +79,28 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
 <div class="tip">以前來過的客人，打名字時會跳出來給你選。</div>
 <p>訊息只寫日期、沒寫幾點時，格子會先空著，等你自己點。被別人約走的時段會劃掉。</p></section>
 
+<section><h2 id="two">排時間的兩種方法</h2>
+<p>兩種都不會讓兩位客人撞到同一個時段，看當下哪種方便就用哪種。</p>
+<div class="way"><h3><small>方法一</small>手動：一位一位排</h3>
+<p>輸入客人時，當場決定時間。</p>
+<ol><li>按 <span class="k">＋</span>，貼上客人的訊息。</li><li>在「候選時段」把要的那格點到出現「✓ 敲定」。</li><li>按「存好，下一位」，再排下一位。</li></ol>
+<img class="crop" style="aspect-ratio:780/270;object-position:0 49%" src="guide/hand.jpg" width="780" height="1688" loading="lazy" alt="候選時段：1/5 14:00 已敲定，其他被約走的時段劃掉">
+<p class="cap">例如 1/5 的 10:00 已經給怡君，17:30 已經給小晴。</p>
+<div class="tip"><b>已經被約走的時段會劃掉，並寫上「誰 約走」，不能敲定。</b>只要從沒劃掉的格子裡挑就好。</div></div>
+<div class="way"><h3><small>方法二</small>自動：全部輸入完，一次排好</h3>
+<p>開放預約那天訊息很多時，用這個最快。</p>
+<ol><li>照訊息的先後順序，一位一位貼上，<b>不用敲定</b>，直接按「存好，下一位」。</li><li>全部輸入完，回到「名單」的「待我處理」。</li><li>按右上角的 <span class="k">自動排定</span>。</li></ol>
+<img class="crop" style="aspect-ratio:780/530;object-position:0 24.6%" src="guide/todo.jpg" width="780" height="1688" loading="lazy" alt="自動排定前：子晴和小夏還在待排">
+<p class="cap">按之前：子晴和小夏還是「待排」。</p>
+<img class="crop" style="aspect-ratio:780/530;object-position:0 24.6%" src="guide/auto.jpg" width="780" height="1688" loading="lazy" alt="自動排定後：子晴和小夏都有時間了">
+<p class="cap">按之後：兩位都排好時間了。</p>
+<div class="tip"><b>先輸入的客人先排。</b>小幫手會從客人給的時段裡，照順序挑第一個還空著的。</div>
+<ul><li>已經敲定的客人不會被動到，所以兩種方法可以混著用。</li><li>給的時段都沒空的客人會變成紅框，複製訊息請他再給其他時間。</li><li>排完不滿意，按 ↶ 就能整批復原。</li></ul></div></section>
+
 <section><h2 id="list">名單</h2>
 <h3>待我處理</h3>
 <img class="shot" src="guide/todo.jpg" width="780" height="1688" loading="lazy" alt="待我處理的名單">
-<ol><li>還沒排時間的客人，按 <span class="k">自動排定</span>，會照先來後到排進第一個有空的時段。</li>
+<ol><li>還沒排時間的客人，按 <span class="k">自動排定</span>，會照先來後到排進第一個有空的時段。詳細看<a href="#two" style="color:var(--accent)">排時間的兩種方法</a>。</li>
 <li>按複製，把確認訊息貼到 LINE 傳給客人。</li><li>傳完按 ✓，客人會移到「待客回覆」。</li></ol>
 <p>給的時段都滿了，卡片會變紅框，複製出來的就是「時段已滿」的回覆。</p>
 <h3>待客回覆</h3>
