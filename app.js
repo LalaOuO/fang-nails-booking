@@ -70,7 +70,7 @@ function numFix(){
   });
   if(top&&S.nextNo-1>top.no)S.nos[top.nm]=Math.max(S.nos[top.nm],S.nextNo-1);// 舊版刪掉過的號碼也不要再用
 }
-function nextNum(nm){return (S.nos[nm]||0)+1;}
+function nextNum(nm){return S.customers.some(function(c){return c.nm===nm;})?(S.nos[nm]||0)+1:1;}// 那個月的客人全刪完就從 1 重新開始
 // 不是正在看的那個月，號碼前面標上月份，才不會有兩個 01
 function noText(c){return (c.nm&&c.nm!==S.month?+c.nm.slice(5)+'月 ':'')+pad(c.no);}
 function byNew(a,b){return (a.created||0)-(b.created||0)||a.no-b.no;}
