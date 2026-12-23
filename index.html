@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="fonts/fang-hand.css?v=1">
 <style>
 :root{--accent:#A0623F;--ink:#4A382E;--paper:#FFFCF7;--cream:#F1EBE0;--muted:#735F50;--line:#D9C0A6;--sage:#A09D74;--sage-d:#636039;--rose:#C06A48;--rose-d:#A8432F;--honey:#E6BB90}
-html,body{margin:0;height:100%;background-color:var(--cream);background-image:radial-gradient(130vw 60vh at 110% -8%,#EAD9C4 0 52%,transparent 52.4%),radial-gradient(110vw 46vh at -25% 104%,#EADDCB 0 52%,transparent 52.4%);background-repeat:no-repeat;background-attachment:fixed;overscroll-behavior:none}
+html,body{margin:0;height:100%;background-color:var(--cream);background-image:linear-gradient(var(--cream),rgba(241,235,224,0) calc(72px + env(safe-area-inset-top))),radial-gradient(130vw 60vh at 110% -8%,#EAD9C4 0 52%,transparent 52.4%),radial-gradient(110vw 46vh at -25% 104%,#EADDCB 0 52%,transparent 52.4%);background-repeat:no-repeat;background-attachment:fixed;overscroll-behavior:none}
 body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;touch-action:manipulation;font-family:'Chiron GoRound TC',-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC',sans-serif;color:var(--ink)}
 input,textarea{-webkit-user-select:text;user-select:text}
 a{color:var(--ink)}
@@ -165,7 +165,7 @@ details summary{cursor:pointer}
 .tag button{height:100%;border:0;background:none;color:inherit;font:inherit;font-size:15px}
 .tag .tn{display:flex;align-items:center;gap:6px;padding:0 12px 0 10px}.tag .tn i{width:9px;height:9px;border-radius:50%}
 .tag .tx{margin-left:-8px;padding:0 11px 2px 6px;font-size:18px;color:#8F5433}
-#s-calendar .body{position:relative;overflow-x:hidden}
+#s-calendar .body{position:relative;overflow-x:hidden;padding-bottom:calc(66px + env(safe-area-inset-bottom) / var(--s,1))!important}
 .cgrid{will-change:transform}
 .tick{background:#E8E6D3!important;border-color:#73703F!important;color:#636039!important}
 .dialog.grow>*{animation:growin .22s ease-out .13s both}
@@ -199,6 +199,6 @@ article.glow{animation:glow 1.6s ease-out}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1799500000"></script>
+<script src="app.js?v=1799600000"></script>
 </body>
 </html>

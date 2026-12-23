@@ -1008,10 +1008,16 @@ function oaInput(f,v){
   if(f==='oaDay'||f==='oaTime'){q('[data-f="oaExD"]').value=a.d;q('[data-f="oaExT"]').value=a.t;}
   q('[data-part="oaState"]').textContent=a.ex?'這個月單獨調整':'照平常的時間';q('[data-part="oaBack"]').style.display=a.ex?'':'none';
 }
+// 想約的日子裡，今天以後剛好是休假日的那幾天；已經排到別天的就不算
+function offHits(c){
+  var t=ymdOf(new Date()),l=c.a?[c.a.d]:(c.cands||[]).map(function(x){return x.d;}).concat(c.days||[]);
+  return l.filter(function(d,i){return d&&d>=t&&S.off[d]&&l.indexOf(d)===i;}).sort();
+}
 function pickCustDialog(){
-  var i=modalState.arg,x=S.tpls[i],list=S.customers.filter(function(c){return c.a;}).sort(function(a,b){return (a.a.d+a.a.t)<(b.a.d+b.a.t)?-1:1;});
+  var i=modalState.arg,x=S.tpls[i],rem=x.k==='remind',off=x.k==='off';
+  var list=rem?tomorrowList():off?S.customers.filter(function(c){return offHits(c).length;}).sort(function(a,b){return offHits(a)[0]<offHits(b)[0]?-1:1;}):S.customers.filter(function(c){return c.a;}).sort(function(a,b){return (a.a.d+a.a.t)<(b.a.d+b.a.t)?-1:1;});
   return dlgShell('要給哪位客人？','「'+esc(x.name)+'」裡有客人的資料，選一位就會帶入她的時間和項目。',
-    (list.length?list.map(function(c){return '<div class="row"><button type="button" data-act="tplCopyFor" data-id="'+c.id+'" style="border: 0; background: none; padding: 0; text-align: left; color: #4A382E; flex: 1; min-width: 0"><b style="font-size: 16px">'+esc(c.name)+'</b> <span style="font-size: 12px; color: #735F50">'+fmtD(c.a.d,true)+c.a.t+'・'+esc(services(c))+'</span></button></div>';}).join(''):'<div style="font-size: 14px; color: #85705F">目前沒有排好時間的客人</div>'),
+    (list.length?list.map(function(c){return '<div class="row"><button type="button" data-act="tplCopyFor" data-id="'+c.id+'" style="border: 0; background: none; padding: 0; text-align: left; color: #4A382E; flex: 1; min-width: 0"><b style="font-size: 16px">'+esc(c.name)+'</b> <span style="font-size: 12px; color: #735F50">'+(off?'想約 '+offHits(c).map(function(d){return fmtD(d,true);}).join('、'):fmtD(c.a.d,true)+c.a.t)+'・'+esc(services(c))+'</span></button></div>';}).join(''):'<div style="font-size: 14px; color: #85705F">'+(rem?'明天沒有預約的客人':off?'沒有客人想約在休假日':'目前沒有排好時間的客人')+'</div>'),
     dlgBtn('tplCopyBlank','不選，空著複製')+dlgBtn('closeModal','取消'));
 }
 
@@ -1793,7 +1799,8 @@ function icsList(){var a=S.customers.filter(function(c){return c.a&&c.st!=='todo
 var TYPE_COLORS=['#C9B8D8','#E8C7A8','#BFD3C8','#D9A79E','#CDAE8B','#B9C7DA','#E4D3A0','#D3B3C4','#A9C2B8'];
 function inMonth(c){return c.a&&c.a.d.slice(0,7)===S.month;}
 function monthDays(){var Y=ym(),n=new Date(Y.y,Y.m,0).getDate(),a=[];for(var i=1;i<=n;i++)a.push(Y.y+'-'+pad(Y.m)+'-'+pad(i));return a;}
-function freeSlots(){var a=[];monthDays().forEach(function(d){if(S.off[d])return;SLOTS.forEach(function(s){if(slotOpen(d,s)&&!occupant(d,s))a.push({d:d,s:s});});});return a;}
+// 過去的日子、今天已經過了的時段都不算
+function freeSlots(){var a=[],n=new Date(),t=ymdOf(n),m=n.getHours()*60+n.getMinutes();monthDays().forEach(function(d){if(S.off[d]||d<t)return;SLOTS.forEach(function(s){if((d>t||toMin(s)>m)&&slotOpen(d,s)&&!occupant(d,s))a.push({d:d,s:s});});});return a;}
 function statData(){
   var mon=S.customers.filter(inMonth);
   var done=mon.filter(function(c){return c.st==='done';});
@@ -1814,6 +1821,7 @@ function renderStats(){
   }else{
     var rows=[],tot2=0;
     S.types.forEach(function(t,i){var k=D.mon.filter(function(c){return c.types.indexOf(t)>-1;}).length;tot2+=k;rows.push([k,TYPE_COLORS[i%TYPE_COLORS.length],t]);});
+    var pl=D.mon.filter(function(c){return !c.types.some(function(t){return S.types.indexOf(t)>-1;});}).length;tot2+=pl;rows.push([pl,'#D6CBBE','一般']);// 沒選特殊類型的，只在統計出現
     dist=bar(rows,tot2)+'<div style="display: flex; justify-content: flex-end; margin-top: 8px">'+linkBtn('typesOpen','','編輯類型標籤','#735F50')+'</div>';
   }
   function bar(rows,tot){
@@ -2094,7 +2102,7 @@ var handlers={
   copyRemind:function(el){var c=byId(el.dataset.id);if(shopMiss(tplBody('remind')))return 'none';copy(fillTpl(tplBody('remind'),c),'提醒已複製，貼到 LINE 給 '+c.name);c.remind=tomorrowStr();save();},
   tplMode:function(){ui.tplEdit=!ui.tplEdit;},
   tplCopy:function(el){var i=+el.dataset.id,x=S.tpls[i];if(shopMiss(x.body))return 'none';if(hasCustTag(x.body)){openModal('pickCust',i);return 'none';}copy(fillTpl(x.body,null),x.name+' 已複製');return 'none';},
-  tplCopyFor:function(el){var x=S.tpls[modalState.arg],c=byId(el.dataset.id);copy(fillTpl(x.body,c),x.name+' 已複製，貼到 LINE 給 '+c.name);closeModal();return 'none';},
+  tplCopyFor:function(el){var x=S.tpls[modalState.arg],c=byId(el.dataset.id);copy(fillTpl(x.k==='off'?x.body.replace(/\{日期\}/g,offHits(c).map(function(d){return fmtD(d,true);}).join('、')):x.body,c),x.name+' 已複製，貼到 LINE 給 '+c.name);closeModal();return 'none';},
   tplCopyBlank:function(){var x=S.tpls[modalState.arg];copy(fillTpl(x.body,null),x.name+' 已複製');closeModal();return 'none';},
   tplEdit:function(el){var i=+el.dataset.id;if(!ui.tplEdit){handlers.tplCopy(el);return 'none';}ui.tpl=clone(S.tpls[i]);openModal('tpl',i);return 'none';},
   tplNew:function(){ui.tpl={k:'u'+Date.now().toString(36),name:'新範本',body:''};openModal('tpl',null);return 'none';},
@@ -2272,7 +2280,8 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){if(e.target.dataset&&e.target.dataset.f==='hex'){if(!ui.col||e.target.dataset.k!==ui.col.k)return;if(!colHex(e.target.value,true)){colPaint();toast('色碼要 6 碼，例如 #9CB59A');}return;}if(e.target.dataset&&e.target.dataset.f==='bgFile'){readBg(e.target.files&&e.target.files[0]);e.target.value='';}if(e.target.dataset&&e.target.dataset.f==='nBgFile'){readBg(e.target.files&&e.target.files[0],NBGKEY,function(im){noticeBg=im;});e.target.value='';}});
 document.addEventListener('focusout',function(e){if(current==='entry'&&e.target.dataset&&e.target.dataset.f==='name'){setTimeout(function(){if(ui.draft){ui.draft.nameFocus=false;refreshSuggest();}},250);}});
 document.addEventListener('compositionend',function(e){if(current==='entry'&&e.target.dataset&&e.target.dataset.f==='msg'){onDraftMsg(e.target.value);refreshEntry();}});
-window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
+window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);// Android 的狀態列、導覽列高度可能晚一點才算好
+window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(modalState&&modalState.kind==='export')drawExport();if(modalState&&modalState.kind==='notice')drawNotice();});
 setInterval(todayTick,60000);document.addEventListener('visibilitychange',todayTick);
 setInterval(function(){if((current==='list'&&ui.tab==='wait'&&!ui.open||current==='messages')&&!modalState)render();},60000);
