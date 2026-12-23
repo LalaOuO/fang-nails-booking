@@ -1027,16 +1027,14 @@ var ART={
   moon:'<svg width="62" height="62" viewBox="-70 -70 140 140" stroke="#4B3A33" stroke-width="4.5" stroke-linejoin="round" aria-hidden="true"><path d="M41 35A54 54 0 1 1 10-53Q-30 8 41 35Z" fill="#F5CF73"/><path d="M42-40q3 14 16 16-13 3-16 16-3-13-16-16 13-2 16-16Z" fill="#F2C458" stroke-width="3"/></svg>',
   sun:'<svg width="62" height="62" viewBox="-70 -70 140 140" stroke="#4B3A33" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="#E9A94B" stroke-width="7">'+[0,45,90,135,180,225,270,315].map(function(a){return '<path d="M0-49V-61" transform="rotate('+a+')"/>';}).join('')+'</g><circle r="36" fill="#F5CF73"/><g fill="#4B3A33" stroke="none"><circle cx="-12" cy="-4" r="4.2"/><circle cx="12" cy="-4" r="4.2"/></g><path d="M-9 9a10 10 0 0 0 18 0" fill="none"/></svg>'
 };
+// 今天還沒開始的客人；都開始了就換成明天的。時段時間一到，那位就消失
 function todayCard(){
-  var now=new Date(),h=now.getHours(),t=ymdOf(now),tm=tomorrowStr(),n=counts();
-  var list=S.customers.filter(function(c){return c.a&&c.a.d===t;}).sort(function(a,b){return a.a.t<b.a.t?-1:1;});
-  var left=list.some(function(c){return +c.a.t.split(':')[0]>=h;}),night=h<5||h>=17,hi=h<5?'夜深了，早點休息':h<11?'早安，芳芳':h<17?'午安，芳芳':h>=21||!left?'今天辛苦了':'晚安，芳芳';
-  var sub=list.length?'今天 '+list.length+' 位':S.off[t]?'今天休假，好好休息':night?'今天沒有預約，好好休息':'今天沒有預約';
-  var rem=S.customers.filter(function(c){return c.a&&c.a.d===tm&&c.st==='done'&&c.remind!==tm;}).length;
-  var link=function(go,x){return '<a href="#" data-go="'+go+'">'+x+'</a>';};
-  return '<section class="tcard" aria-label="今天"><div class="art">'+(night?ART.moon:now.getMonth()===11&&now.getDate()<=25?ART.tree:ART.sun)+'</div><h2>'+hi+'</h2><p class="d">'+fmtD(t,true)+'・'+sub+'</p>'+
-    (list.length?'<div class="who">'+list.map(function(c){return '<button type="button" data-act="detail" data-id="'+c.id+'"><span>'+c.a.t+'</span><b>'+esc(c.name)+'</b><i>'+(c.st==='done'?esc(c.parts[0]||''):'未確認')+'</i></button>';}).join('')+'</div>':'')+
-    (n.todo||rem?'<div class="ln">'+(n.todo?link('list','待處理 '+n.todo):'')+(rem?link('messages','明天要提醒 '+rem):'')+'</div>':'')+'</section>';
+  var now=new Date(),h=now.getHours(),m=h*60+now.getMinutes(),t=ymdOf(now),tm=tomorrowStr(),night=h<5||h>=17;
+  var on=function(d){return S.customers.filter(function(c){return c.st==='done'&&c.a&&c.a.d===d;}).sort(function(a,b){return toMin(a.a.t)-toMin(b.a.t);});};
+  var all=on(t),left=all.filter(function(c){return toMin(c.a.t)>m;}),list=left.length?left:on(tm);
+  var sub=left.length?fmtD(t,true)+'・今天還有 '+left.length+' 位':list.length?fmtD(tm,true)+'・明天 '+list.length+' 位':fmtD(t,true)+'・'+(all.length?'今天的客人都來過了，好好休息':S.off[t]?'今天休假，好好休息':'今天沒有預約，好好休息');
+  return '<section class="tcard" aria-label="今天"><div class="art">'+(night?ART.moon:now.getMonth()===11&&now.getDate()<=25?ART.tree:ART.sun)+'</div><h2>'+(left.length?'今天加油':'今天辛苦了')+'</h2><p class="d">'+sub+'</p>'+
+    (list.length?'<div class="ln">'+list.slice(0,3).map(function(c){return '<button type="button" data-act="detail" data-id="'+c.id+'">'+c.a.t+' '+esc(c.name)+'</button>';}).join('')+'</div>':'')+'</section>';
 }
 // 時間到了換問候語：只換小卡，月曆不會跳回最上面
 function todayTick(){if(current!=='calendar'||document.hidden)return;var el=live.calendar.querySelector('.tcard');if(!el)return;var x=document.createElement('div');x.innerHTML=todayCard();if(x.innerHTML!==el.outerHTML)el.replaceWith(x.firstChild);}
@@ -2244,7 +2242,7 @@ function flipSwitch(el){
 }
 document.addEventListener('click',function(e){
   var g=e.target.closest('[data-go]');
-  if(g){e.preventDefault();if(g.closest('.tcard'))ui.tab='main';go(g.dataset.go);return;}
+  if(g){e.preventDefault();go(g.dataset.go);return;}
   var el=e.target.closest('[data-act]');if(!el||!handlers[el.dataset.act]&&!switchHandlers[el.dataset.act])return;
   if(el.disabled)return;
   e.preventDefault();
