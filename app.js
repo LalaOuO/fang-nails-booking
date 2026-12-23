@@ -48,7 +48,7 @@ if(!S.typesV){S.types=DEFAULT_TYPES.concat(S.types.filter(function(t){return DEF
 var KINDS=[['pending','未確認','#BFB8B1'],['old','舊客','#9CB59A'],['newUnpaid','新客未付訂','#EBC3C3'],['newPaid','新客已付訂','#C98B8F'],['remove','卸甲/保養','#CDAE8B']];
 if(!S.colors){S.colors={};KINDS.forEach(function(k){S.colors[k[0]]=k[2];});}
 function kindName(k){for(var i=0;i<KINDS.length;i++)if(KINDS[i][0]===k)return KINDS[i][1];return k;}
-function calName(k){return '芳芳・'+kindName(k);}
+function calName(k){return kindName(k);}
 function TYPESF(){return S.types;}
 if(S.closed){Object.keys(S.closed).forEach(function(k){if(S.closed[k])S.slot[k]=false;});delete S.closed;}
 S.customers.forEach(function(c){
@@ -461,7 +461,7 @@ function syncDialog(){
     dlgBtn('closeModal','取消')+dlgBtn('syncConnect','連線',true));
   return dlgShell('Google 同步','改了預約會自動上傳，不用再匯入行事曆。',
     '<div class="row"><span style="min-width: 0"><b style="font-size: 15px">'+esc(syncLine())+'</b>'+(syncCfg.warn?'<span style="display: block; font-size: 12px; color: #A8432F">資料已存好，但有一部分沒更新成功：'+esc(syncCfg.warn)+'</span>':'')+'</span><span style="margin-left: auto">'+darkBtn('syncGo','','立即同步','height: 34px')+'</span></div>'+
-    '<details style="margin-top: 14px"><summary style="font-size: 14px; font-weight: 600">在 iPhone 行事曆看到預約</summary><ol style="font-size: 13px; color: #5F4B3D; line-height: 1.7; padding-left: 20px; margin: 8px 0 0"><li>打開「設定」→「App」→「行事曆」→「行事曆帳號」（舊版 iOS 在「設定」→「行事曆」→「帳號」）</li><li>「加入帳號」選 Google，登入工作室的帳號</li><li>只打開「行事曆」，其他關掉</li><li>打開「行事曆」App，點下方「行事曆」，在「芳芳・…」旁邊的 ⓘ 選顏色</li></ol><p style="font-size: 12px; color: #85705F; margin: 6px 0 0">iPhone 隔一段時間才會抓新資料，最新的以小幫手為準。</p></details>'+
+    '<details style="margin-top: 14px"><summary style="font-size: 14px; font-weight: 600">在 iPhone 行事曆看到預約</summary><ol style="font-size: 13px; color: #5F4B3D; line-height: 1.7; padding-left: 20px; margin: 8px 0 0"><li>打開「設定」→「App」→「行事曆」→「行事曆帳號」（舊版 iOS 在「設定」→「行事曆」→「帳號」）</li><li>「加入帳號」選 Google，登入工作室的帳號</li><li>只打開「行事曆」，其他關掉</li><li>打開「行事曆」App，點下方「行事曆」，在「舊客」「未確認」等 5 個旁邊的 ⓘ 選顏色</li></ol><p style="font-size: 12px; color: #85705F; margin: 6px 0 0">iPhone 隔一段時間才會抓新資料，最新的以小幫手為準。</p></details>'+
     '<div style="margin-top: 12px; display: flex; gap: 14px; flex-wrap: wrap">'+linkBtn('syncCode','','複製連線碼給另一台','#5F4B3D')+linkBtn('colorsOpen','','調整小幫手的顏色','#5F4B3D')+linkBtn('syncOff','','中斷連線','#A8432F')+'</div>',
     dlgBtn('closeModal','完成',true));
 }
