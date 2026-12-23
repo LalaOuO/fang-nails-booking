@@ -457,9 +457,9 @@ function syncDialog(){
     '<label style="display: block">'+label('連線網址')+'<input data-f="syncUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" style="'+box+'"></label>'+
     '<label style="display: block; margin-top: 12px">'+label('連線密碼')+'<input data-f="syncKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="試算表選單「顯示連線密碼」那一串" style="'+box+'"></label>'+
     '<p style="font-size: 12px; color: #85705F; line-height: 1.6; margin: 10px 0 0">從另一台複製來的「連線碼」，整串貼在第一格就好。</p>'+
-    '<div style="margin-top: 10px">'+linkBtn('icsBack','','還沒架好，先用檔案匯入行事曆','#735F50')+'</div>',
+    '<div style="margin-top: 10px">'+linkBtn('colorsOpen','','調整小幫手的顏色','#735F50')+'</div>',
     dlgBtn('closeModal','取消')+dlgBtn('syncConnect','連線',true));
-  return dlgShell('Google 同步','改了預約會自動上傳，不用再匯入行事曆。',
+  return dlgShell('Google 同步','改了預約會自動上傳，行事曆也會跟著更新。',
     '<div class="row"><span style="min-width: 0"><b style="font-size: 15px">'+esc(syncLine())+'</b>'+(syncCfg.warn?'<span style="display: block; font-size: 12px; color: #A8432F">資料已存好，但有一部分沒更新成功：'+esc(syncCfg.warn)+'</span>':'')+'</span><span style="margin-left: auto">'+darkBtn('syncGo','','立即同步','height: 34px')+'</span></div>'+
     '<details style="margin-top: 14px"><summary style="font-size: 14px; font-weight: 600">在 iPhone 行事曆看到預約</summary><ol style="font-size: 13px; color: #5F4B3D; line-height: 1.7; padding-left: 20px; margin: 8px 0 0"><li>打開「設定」→「App」→「行事曆」→「行事曆帳號」（舊版 iOS 在「設定」→「行事曆」→「帳號」）</li><li>「加入帳號」選 Google，登入工作室的帳號</li><li>只打開「行事曆」，其他關掉</li><li>打開「行事曆」App，點下方「行事曆」，在「舊客」「未確認」等 5 個旁邊的 ⓘ 選顏色</li></ol><p style="font-size: 12px; color: #85705F; margin: 6px 0 0">iPhone 隔一段時間才會抓新資料，最新的以小幫手為準。</p></details>'+
     '<div style="margin-top: 12px; display: flex; gap: 14px; flex-wrap: wrap">'+linkBtn('syncCode','','複製連線碼給另一台','#5F4B3D')+linkBtn('colorsOpen','','調整小幫手的顏色','#5F4B3D')+linkBtn('syncOff','','中斷連線','#A8432F')+'</div>',
@@ -1100,7 +1100,6 @@ function paintModal(){
   else if(k==='pickCust')html=pickCustDialog();
   else if(k==='oa')html=oaDialog();
   else if(k==='shop')html=shopDialog();
-  else if(k==='ics')html=icsDialog();
   else if(k==='sync')html=syncDialog();
   else if(k==='syncAsk')html=syncAskDialog();
   else if(k==='stat')html=statDialog(modalState.arg);
@@ -1732,21 +1731,6 @@ function icsGroups(){
   S.customers.forEach(function(c){if(!c.a||c.st==='todo')return;var k=icsKind(c),cur=c.a.d+' '+c.a.t;g[k].all.push(c);if(c.ics!==cur||c.icsKind!==k)g[k].todo.push(c);});
   return g;
 }
-function icsDialog(){
-  var G=icsGroups(),moved=S.customers.filter(function(c){return c.a&&c.icsKind&&c.st!=='todo'&&c.icsKind!==icsKind(c);});
-  var rows=KINDS.map(function(k){var n=G[k[0]].todo.length,all=G[k[0]].all.length;
-    return '<div class="row"><i style="flex: none; width: 14px; height: 14px; border-radius: 50%; background: '+S.colors[k[0]]+'"></i><span style="min-width: 0"><b style="font-size: 15px">'+k[1]+'</b><span style="display: block; font-size: 12px; color: #85705F">'+(n?n+' 筆要匯入':'都匯入了')+'・共 '+all+' 筆</span></span><span style="margin-left: auto; display: flex; gap: 2px; flex: none">'+
-      (n?darkBtn('icsKind',k[0],'匯入','height: 34px'):'')+(all&&!n?linkBtn('icsKindAll',k[0],'全部重匯','#85705F'):'')+'</span></div>';}).join('');
-  var warn=moved.length?'<p style="font-size: 13px; color: #A8432F; margin: 10px 0 0">'+moved.map(function(c){return esc(c.name);}).join('、')+' 的類型改過了，iPhone 上「'+moved.map(function(c){return calName(c.icsKind);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join('、')+'」裡的舊預約請手動刪掉。</p>':'';
-  return dlgShell('匯入 iPhone 行事曆','每種客人分開匯入，加入時選同名的行事曆，顏色就會分開。',rows+warn+
-    '<details style="margin-top: 14px"'+(S.calSetup?'':' open')+'><summary style="font-size: 14px; font-weight: 600">第一次用：在 iPhone 先建好 5 個行事曆</summary><ol style="font-size: 13px; color: #5F4B3D; line-height: 1.7; padding-left: 20px; margin: 8px 0 0">'+
-      '<li>打開「行事曆」App，點下方「行事曆」，再點左下「加入行事曆」</li><li>名字照下面打，顏色點「自訂」，選和小幫手一樣的顏色</li><li>'+KINDS.map(function(k){return '<span style="display: inline-flex; align-items: center; gap: 4px; margin-right: 8px"><i style="width: 9px; height: 9px; border-radius: 50%; background: '+S.colors[k[0]]+'"></i>'+calName(k[0])+' <span style="font-family: Sora, sans-serif; font-size: 11px; color: #85705F">'+S.colors[k[0]].toUpperCase()+'</span></span>';}).join('')+'</li>'+
-      '<li>之後在這裡按某一類的「匯入」，iPhone 問要加到哪個行事曆時，選同名的那個</li></ol>'+
-      '<div style="margin-top: 8px">'+linkBtn('calSetupDone','','我建好了，收起來','#5F4B3D')+'</div></details>'+
-    '<div style="margin-top: 10px">'+linkBtn('colorsOpen','',I.image+' 調整顏色','#5F4B3D')+'</div>'+
-    '<p style="font-size: 12px; color: #85705F; margin: 8px 0 0">預約完成的照客人類型分，待客回覆的放在「未確認」。</p>',
-    dlgBtn('closeModal','完成',true));
-}
 // ---- 調色盤：點一種客人打開，拖色塊、拖彩虹條、點現成的顏色，或直接打色碼 ----
 var SWATCH=['#9CB59A','#BFD3C8','#A09D74','#E4D3A0','#E8C7A8','#CDAE8B','#D9A79E','#EBC3C3','#C98B8F','#C9B8D8','#B9C7DA','#BFB8B1'];
 function hex3(v){return [1,3,5].map(function(i){return parseInt(v.substr(i,2),16);});}
@@ -2178,7 +2162,7 @@ var handlers={
   colorsOpen:function(){closeModal(true);colOpen('old');openModal('colors');return 'none';},
   colPick:function(el){colOpen(ui.col&&ui.col.k===el.dataset.id?null:el.dataset.id);return 'modal';},
   colSet:function(el){colHex(el.dataset.v);return 'none';},
-  icsBack:function(){closeModal(true);openModal(syncCfg?'sync':'ics');return 'none';},
+  icsBack:function(){closeModal(true);openModal('sync');return 'none';},
   colorsReset:function(){act('恢復預設顏色',function(){KINDS.forEach(function(k){S.colors[k[0]]=k[2];});});if(ui.col)colOpen(ui.col.k);render();return 'modal';},
   icsAll:function(){openModal('sync');return 'none';},
   icsGo:function(){openIcs(icsList(),'fang-nails-'+S.month+'.ics');closeModal();return 'none';},
