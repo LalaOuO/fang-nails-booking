@@ -56,7 +56,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
 <ul class="toc" id="toc" style="scroll-margin-top:76px">
 <li><a href="#flow">先看懂流程</a></li><li><a href="#first">第一次使用</a></li><li><a href="#add">新增客人</a></li><li class="hot"><a href="#two">排時間的兩種方法</a></li><li><a href="#list">名單</a></li>
 <li><a href="#cal">月曆和休假</a></li><li><a href="#msg">訊息和範本</a></li><li><a href="#img">月曆圖、須知圖</a></li><li><a href="#stat">統計和訂金</a></li>
-<li><a href="#sync">Google 備份</a></li><li><a href="#qa">常見問題</a></li></ul>
+<li><a href="#both">手機、平板一起用</a></li><li><a href="#sync">Google 備份</a></li><li><a href="#qa">常見問題</a></li></ul>
 
 <section><h2 id="flow">先看懂流程</h2>
 <p>每位客人都會走過這四步：</p>
@@ -64,10 +64,27 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
 <div class="tip">按錯不用緊張，<b>左彎的箭頭 ↶ 是「復原上一步」</b>，在月曆和名單的右上方。</div></section>
 
 <section><h2 id="first">第一次使用</h2>
-<ol><li>iPhone 用 Safari 打開小幫手，按「分享」→「加入主畫面」。以後從主畫面的圖示打開。</li>
-<li>到「訊息」→「工作室資料」，填上地址和匯款帳號。範本會自動帶入。</li>
-<li>到「訊息」→「預約開放時間」，確認每個月幾號、幾點開放。</li>
-<li>到「統計」最下面連接 Google，資料才有<mark>備份</mark>。</li></ol></section>
+<p>先準備好<b>「連線碼」</b>：幫你架設的人會用 LINE 傳給你，是很長的一串字。手機和平板都用同一串，資料就會互通。</p>
+<div class="tip warn"><b>連線碼就像鑰匙，拿到的人看得到所有客人資料。</b>不要傳到群組或給別人。</div>
+<div class="way"><h3><small>第一步</small>放到主畫面</h3>
+<ol><li>用瀏覽器打開小幫手的網址。iPhone、iPad 用 <b>Safari</b>，Android 用 <b>Chrome</b>。</li>
+<li>iPhone、iPad：按「分享」→「加入主畫面」。<br>Android：按右上角 ⋮ →「加到主畫面」或「安裝應用程式」。</li>
+<li><b>從主畫面的圖示打開</b>，後面的步驟都在這裡做。</li></ol>
+<div class="tip">在 LINE 裡直接點網址，會用 LINE 自己的瀏覽器打開，加不了主畫面。請先選「用預設瀏覽器開啟」，或把網址複製到 Safari、Chrome。</div></div>
+<div class="way"><h3><small>第二步</small>貼上連線碼</h3>
+<ol><li>在 LINE 長按連線碼，按「複製」。</li><li>打開小幫手的「統計」，滑到最下面按 <span class="k">連接</span>。</li><li>把整串貼在<b>第一格</b>「連線網址」，第二格空著。</li><li>按「連線」。看到「剛剛同步過」就完成了。</li></ol>
+<img class="crop" style="aspect-ratio:780/800;object-position:0 50%" src="guide/sync.jpg" width="780" height="1688" loading="lazy" alt="連接 Google 試算表的視窗，有連線網址和連線密碼兩格">
+<div class="tip"><b>先連線，再輸入客人。</b>連線前就輸入過客人，會問你「要留哪一份？」，沒選的那份會被蓋掉。</div></div>
+<div class="way"><h3><small>第三步</small>另一台再做一次</h3>
+<p>在平板（或手機）重複第一步和第二步，<b>貼同一串連線碼</b>。原本的客人會自己出現，不用重新輸入。</p></div>
+<h3>連好之後檢查一次</h3>
+<ol><li>「訊息」→「工作室資料」：地址和匯款帳號有沒有填。</li><li>「訊息」→「預約開放時間」：每個月幾號、幾點開放。</li></ol>
+<p>這些在其中一台改好就行，另一台會跟著變。</p></section>
+
+<section><h2 id="both">手機、平板一起用</h2>
+<ul><li>在一台改好，大約幾秒會存到雲端。另一台<b>打開著的話，大約一分鐘內</b>會更新。</li><li>想馬上看到：把小幫手切出去再切回來，或到「統計」按「同步」→「立即同步」。</li><li>正在新增客人或開著視窗時不會更新，關掉後才會換成最新的。</li></ul>
+<div class="tip"><b>一次用一台輸入最安全。</b>換另一台之前，先等到「剛剛同步過」。</div>
+<p>兩台同時改，或其中一台沒網路時改過，就會問「要留哪一份？」。這時<b>只能留一份，不會自動合併</b>。不確定就先關掉視窗，兩邊都不會動。</p></section>
 
 <section><h2 id="add">新增客人</h2>
 <p>在「名單」按右下角的 <span class="k">＋</span>。</p>
@@ -140,7 +157,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px}
 <section><h2 id="sync">Google 備份</h2>
 <p>連上之後，每次修改都會自動存到 Google 試算表，也會出現在手機行事曆。</p>
 <div class="tip warn"><b>沒有連 Google 時，資料只在這支手機裡。</b>刪掉主畫面圖示或清除 Safari 資料，都可能讓資料不見。</div>
-<ul><li>只在小幫手裡修改。<b>直接改手機行事曆，不會傳回小幫手。</b></li><li>換手機或多一台：在舊的那台按「複製連線碼給另一台」，貼到新的那台。連線碼只傳給自己。</li><li>跳出「要留哪一份？」時，沒選的那份會被蓋掉。不確定就先關掉視窗。</li></ul></section>
+<ul><li>只在小幫手裡修改。<b>直接改手機行事曆，不會傳回小幫手。</b></li><li>找不到連線碼：在已經連上的那台，到「統計」按「同步」→「複製連線碼給另一台」。</li><li>換手機：在新手機照<a href="#first" style="color:var(--accent)">第一次使用</a>做一次，客人就會回來。</li></ul></section>
 
 <section><h2 id="qa">常見問題</h2>
 <details><summary>按錯了怎麼辦？</summary><p>按 ↶ 復原，可以連續按好幾次。把小幫手整個關掉後就不能復原了，所以要趁當下。</p></details>
