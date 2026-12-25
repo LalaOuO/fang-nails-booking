@@ -8,6 +8,14 @@ var WD=['日','一','二','三','四','五','六'];
 var PARTS=['手','足'];
 var DEFAULT_TYPES=['複雜款','卸甲/保養','延甲'];var OLD_STYLES=['貓眼','暈染','純色'];
 var TL={'複雜款':'複雜','卸甲/保養':'保養/卸甲'};function tl(t){return TL[t]||t;}
+function untl(v){for(var k in TL)if(TL[k]===v)return k;return v;}
+// 有特別用途的標籤：rm 會放進「卸甲/保養」行事曆，cx 會從訊息裡認出來。改名後記在 S.roles，刪掉也留著，舊客人才對得上
+var ROLE0={cx:'複雜款',rm:'卸甲/保養'};
+function role(k){return S.roles&&S.roles[k]||ROLE0[k];}
+function retag(a,b){
+  var fix=function(o){if(o&&o.types&&o.types.indexOf(a)>-1)o.types=o.types.map(function(t){return t===a?b:t;}).filter(function(t,i,l){return l.indexOf(t)===i;});};
+  S.customers.forEach(fix);(S.people||[]).forEach(fix);fix(ui.draft);fix(ui.edit);
+}
 var SLOTS=['10:00','14:00','17:30'];
 function pad(n){return (n<10?'0':'')+n;}
 function nextMonth(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1);}
@@ -44,6 +52,7 @@ function demoData(){
 // 舊資料升級
 if(!S.slot)S.slot={};
 if(!S.types)S.types=DEFAULT_TYPES.slice();
+var oldTypes=!S.typesV;// 早期的貓眼、暈染、純色搬去備註，只在舊資料第一次打開時做
 if(!S.typesV){S.types=DEFAULT_TYPES.concat(S.types.filter(function(t){return DEFAULT_TYPES.indexOf(t)<0&&OLD_STYLES.indexOf(t)<0;}));S.typesV=2;}
 var KINDS=[['pending','未確認','#BFB8B1'],['old','舊客','#9CB59A'],['newUnpaid','新客未付訂','#EBC3C3'],['newPaid','新客已付訂','#C98B8F'],['remove','卸甲/保養','#CDAE8B']];
 if(!S.colors){S.colors={};KINDS.forEach(function(k){S.colors[k[0]]=k[2];});}
@@ -55,7 +64,7 @@ S.customers.forEach(function(c){
   if(!c.parts){c.parts=c.part?[c.part]:['手'];delete c.part;}
   if(!c.types){c.types=c.type?[c.type]:[];delete c.type;}
   if(c.ext==null)c.ext=0;
-  var oldSt=c.types.filter(function(t){return OLD_STYLES.indexOf(t)>-1;});
+  var oldSt=!oldTypes?[]:c.types.filter(function(t){return OLD_STYLES.indexOf(t)>-1;});
   if(oldSt.length){c.types=c.types.filter(function(t){return OLD_STYLES.indexOf(t)<0;});if((c.note||'').indexOf(oldSt.join('、'))<0)c.note=((c.note?c.note+'・':'')+oldSt.join('、')).trim();}
   if(c.parts.length>1)c.parts=[c.parts[0]];
   if(c.a&&c.st==='todo')c.tried=true;
@@ -81,10 +90,10 @@ var ui={tab:'main',open:null,day:null,draft:null,edit:null,expShowNames:false};
 
 // ---- 復原 ----
 var U=[];
-function snap(label){U.push({label:label,data:JSON.stringify({customers:S.customers,off:S.off,slot:S.slot,nextNo:S.nextNo,nos:S.nos,types:S.types,colors:S.colors})});if(U.length>40)U.shift();}
+function snap(label){U.push({label:label,data:JSON.stringify({customers:S.customers,off:S.off,slot:S.slot,nextNo:S.nextNo,nos:S.nos,types:S.types,roles:S.roles,people:S.people,colors:S.colors})});if(U.length>40)U.shift();}
 function undo(){
   var u=U.pop();if(!u){toast('沒有可以復原的');return;}
-  var d=JSON.parse(u.data);S.customers=d.customers;S.off=d.off;S.slot=d.slot;S.nextNo=d.nextNo;S.nos=d.nos;if(d.types)S.types=d.types;if(d.colors)S.colors=d.colors;save();
+  var d=JSON.parse(u.data);S.customers=d.customers;S.off=d.off;S.slot=d.slot;S.nextNo=d.nextNo;S.nos=d.nos;if(d.types)S.types=d.types;S.roles=d.roles;if(d.people)S.people=d.people;if(d.colors)S.colors=d.colors;save();
   closeModal(true);ui.open=null;render();toast('已復原：'+u.label);
 }
 
@@ -230,7 +239,7 @@ function parseMsg(text){
     if(pre&&pre.length<=10&&!/[想約可以預要做嗎吧～~!！?？]/.test(pre))out.name=pre;}
   if(/腳|足/.test(t)&&!/手/.test(t))out.parts.push('足');else if(/手/.test(t))out.parts.push('手');
   if(/第一次|新客|初次|沒做過/.test(t))out.isNew=true;else if(/舊客|老客|上次|一樣的/.test(t))out.isNew=false;
-  [['複雜款','複雜|彩繪'],['卸甲/保養','卸甲|保養'],['延甲','延甲|延長']].forEach(function(p){if(S.types.indexOf(p[0])>-1&&new RegExp(p[1]).test(t))out.types.push(p[0]);});
+  [[role('cx'),'複雜|彩繪'],[role('rm'),'卸甲|保養'],['延甲','延甲|延長']].forEach(function(p){if(S.types.indexOf(p[0])>-1&&new RegExp(p[1]).test(t))out.types.push(p[0]);});
   var ex=t.match(/(?:延甲|延長)[^\d]{0,4}(\d{1,2})\s*指/)||t.match(/(\d{1,2})\s*指\s*(?:延甲|延長)/);
   if(ex){var n=+ex[1];if(n>=1&&n<=10){out.ext=n;if(out.types.indexOf('延甲')<0)out.types.push('延甲');}}
   return out;
@@ -291,7 +300,9 @@ function icsFold(line){
   for(var i=0;i<chars.length;i++){var ch=chars[i],b=enc.encode(ch).length;if(len+b>(out.length?74:75)){out.push(cur);cur=' ';len=1;}cur+=ch;len+=b;}
   out.push(cur);return out.join('\r\n');
 }
-function durMin(c){return (c.types.indexOf('複雜款')>-1||c.types.indexOf('延甲')>-1)?210:180;}
+// 先一律 2 小時。之後有各類型的施作時間，改這裡就好
+function durMin(c){return 120;}
+function evTitle(c){return c.name+' '+c.parts.join('・');}
 function icsUTC(d,min){var p=d.split('-'),dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],0,0,0)+(min-480)*60000);return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+'T'+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+'00Z';}
 function icsFor(list){
   var now=new Date(),stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
@@ -301,7 +312,7 @@ function icsFor(list){
     var desc=custDesc(c);
     L.push('BEGIN:VEVENT','UID:'+c.id+'@fang-nails.booking','DTSTAMP:'+stamp,'SEQUENCE:'+(c.icsSeq||0),
       'DTSTART:'+icsUTC(c.a.d,st),'DTEND:'+icsUTC(c.a.d,st+dur),
-      icsFold('SUMMARY:'+icsEsc(c.name+' '+services(c,'・'))),
+      icsFold('SUMMARY:'+icsEsc(evTitle(c))),
       icsFold('DESCRIPTION:'+icsEsc(desc)),'STATUS:CONFIRMED','TRANSP:OPAQUE','END:VEVENT');
   });
   L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
@@ -395,10 +406,12 @@ function syncImages(){
   var end=function(){imgBusy=false;};return p.then(end,end);
 }
 function custDesc(c){return '服務：'+services(c,'、')+'\n客人：'+(c.isNew?'新客':'舊客')+(c.isNew?'（訂金'+(c.paid?'已收':'未收')+'）':'')+'\n預計：'+(durMin(c)/60)+' 小時'+(c.note?'\n備註：'+c.note:'');}
+// 送去行事曆的寫法改了就加 1：資料沒變也會重送一次，舊活動才會原地更新
+var EVV=2;
 function syncEvents(){
   return S.customers.filter(function(c){return c.a&&c.st!=='todo';}).map(function(c){
     var p=c.a.d.split('-'),st=Date.UTC(+p[0],+p[1]-1,+p[2])+(toMin(c.a.t)-480)*60000;
-    return {id:c.id,kind:icsKind(c),title:c.name+' '+services(c,'・'),start:st,end:st+durMin(c)*60000,desc:custDesc(c)};
+    return {id:c.id,kind:icsKind(c),title:evTitle(c),start:st,end:st+durMin(c)*60000,desc:custDesc(c)};
   });
 }
 function syncCall(cfg,body){
@@ -428,16 +441,16 @@ function syncApply(text,rev,again){
 function syncIdle(){return !modalState&&current!=='entry';}
 function syncNow(){
   clearTimeout(syncT);if(!syncCfg||syncBusy||syncHeld)return Promise.resolve();
-  var cfg=syncCfg,sent=syncPayload(),hash=syncHash(sent),push=hash!==cfg.hash;
+  var cfg=syncCfg,sent=syncPayload(),hash=syncHash(sent),push=hash!==cfg.hash||!!cfg.force;
   if(push&&!cfg.rev&&!cfg.checked)push=false;// 第一次連線先看試算表有沒有資料
   syncBusy=true;syncState='同步中…';syncPaint();
   return syncCall(cfg,push?{action:'push',base:cfg.rev||0,data:sent,events:syncEvents()}:{action:'pull',rev:cfg.rev||0}).then(function(r){
     syncBusy=false;if(syncCfg!==cfg)return;
-    if(push&&r.ok){cfg.rev=r.rev;cfg.hash=hash;cfg.at=Date.now();cfg.warn=r.warn||'';syncState='';syncStore();if(syncDirty())syncSoon();}
-    else if(push&&r.error==='conflict'){syncState='';syncAsk(r);}
+    if(push&&r.ok){cfg.rev=r.rev;cfg.hash=hash;cfg.ev=EVV;cfg.force=0;cfg.at=Date.now();cfg.warn=r.warn||'';syncState='';syncStore();if(syncDirty())syncSoon();}
+    else if(push&&r.error==='conflict'){syncState='';cfg.force=0;if(syncDirty())syncAsk(r);else if(syncIdle())syncApply(r.data,r.rev,r.again);}
     else if(r.ok){
       syncState='';cfg.checked=true;
-      if(!r.data){if(!r.rev)cfg.rev=0;cfg.at=Date.now();syncStore();if(syncDirty())syncSoon();}
+      if(!r.data){if(!r.rev)cfg.rev=0;cfg.at=Date.now();if(r.rev&&!syncDirty()&&cfg.ev!==EVV)cfg.force=1;syncStore();if(syncDirty()||cfg.force)syncSoon();}
       else if(syncDirty()&&(cfg.hash||S.customers.length))syncAsk(r);
       else if(cfg.hash&&!syncIdle())syncHeld=null;// 等有空再拿
       else syncApply(r.data,r.rev,r.again);
@@ -521,8 +534,9 @@ var ROT=[-0.6,0.5,-0.4,0.4,-0.3];
 var TAPE=['right: 22px; transform: rotate(5deg); background: repeating-linear-gradient(45deg, rgba(192,106,72,.45) 0 5px, rgba(214,160,130,.45) 5px 10px)','left: 26px; transform: rotate(-4deg); background: repeating-linear-gradient(90deg, rgba(160,157,116,.5) 0 6px, rgba(186,183,146,.5) 6px 12px)'];
 function pill(text,bg,fg){return '<span style="font-size: 12px; padding: 2px 9px; border-radius: 99px; background: '+bg+'; color: '+fg+'; white-space: nowrap">'+esc(text)+'</span>';}
 function kindPill(c){if(!c.isNew)return pill('舊客','#E8E6D3','#636039');return pill(c.paid?'新客・已付訂':'新客・未付訂','#F6DED1','#95492F');}
-function svcPills(c){return c.parts.map(function(p){return pill(p,'#F2E9DD','#5F4B3D');}).join('')+c.types.map(function(t){return t==='卸甲/保養'?pill(tl(t),'#F0E4D4','#7A5A34'):t==='延甲'?pill(c.ext?'延甲 '+c.ext+'指':'延甲','#E6EEF3','#43606F'):pill(tl(t),'#EEE7F3','#5D4F6B');}).join('');}
-function baseKind(c){if(c.types.indexOf('卸甲/保養')>-1&&c.types.length===1)return 'remove';if(!c.isNew)return 'old';return c.paid?'newPaid':'newUnpaid';}
+function svcPills(c){return c.parts.map(function(p){return pill(p,'#F2E9DD','#5F4B3D');}).join('')+c.types.map(function(t){return t===role('rm')?pill(tl(t),'#F0E4D4','#7A5A34'):t==='延甲'?pill(c.ext?'延甲 '+c.ext+'指':'延甲','#E6EEF3','#43606F'):pill(tl(t),'#EEE7F3','#5D4F6B');}).join('');}
+// 只做卸甲/保養才放那個行事曆；有加複雜或延甲就照客人分。她自己新增的標籤不影響
+function baseKind(c){var rm=role('rm');if(c.types.indexOf(rm)>-1&&c.types.indexOf(role('cx'))<0&&c.types.indexOf('延甲')<0)return 'remove';if(!c.isNew)return 'old';return c.paid?'newPaid':'newUnpaid';}
 function icsKind(c){return c.st==='done'?baseKind(c):'pending';}
 function kindColor(c){return S.colors[baseKind(c)];}
 function stamp(text,color){return '<span style="'+F.title+'; font-size: 14px; color: '+color+'; font-weight: 700; border: 1.5px solid '+color+'; border-radius: 6px; padding: 0 6px; white-space: nowrap; display: inline-block">'+text+'</span>';}
@@ -878,10 +892,10 @@ function partBtns(o,prefix){
   return PARTS.map(function(p){var on=o.parts[0]===p;return '<button type="button" data-act="'+prefix+'Part" data-v="'+p+'" aria-pressed="'+on+'" aria-label="'+(p==='手'?'做手':'做足')+'" title="'+p+'" style="width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid '+(on?'#A0623F':'#E6D6C3')+'; background: '+(on?'#A0623F':'#F1EBE0')+'; color: '+(on?'#FFFCF7':'#C39A7C')+'">'+(on?(p==='手'?I.hand:I.foot):(p==='手'?I.hand:I.foot).replace('#EBB59C','#FFF3E8'))+'</button>';}).join('');
 }
 function typeChips(o,prefix){
-  return '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">'+TYPESF().map(function(t){return chip(prefix+'Type',t,tl(t),o.types.indexOf(t)>-1);}).join('')+(o.types.indexOf('延甲')>-1?cntStepper(prefix+'Ext',o.ext||1):'')+'</div>';
+  return '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">'+TYPESF().concat(o.types.filter(function(t){return S.types.indexOf(t)<0;})).map(function(t){return chip(prefix+'Type',t,tl(t)+(S.types.indexOf(t)<0?'（已刪除）':''),o.types.indexOf(t)>-1);}).join('')+(o.types.indexOf('延甲')>-1?cntStepper(prefix+'Ext',o.ext||1):'')+'</div>';
 }
 function svcEditor(o,prefix){
-  return '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">'+partBtns(o,prefix)+'<span aria-hidden="true" style="width: 1px; height: 26px; background: #E6D6C3; margin: 0 2px"></span>'+TYPESF().map(function(t){return chip(prefix+'Type',t,tl(t),o.types.indexOf(t)>-1);}).join('')+(o.types.indexOf('延甲')>-1?cntStepper(prefix+'Ext',o.ext||1):'')+'</div>';
+  return '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">'+partBtns(o,prefix)+'<span aria-hidden="true" style="width: 1px; height: 26px; background: #E6D6C3; margin: 0 2px"></span>'+TYPESF().concat(o.types.filter(function(t){return S.types.indexOf(t)<0;})).map(function(t){return chip(prefix+'Type',t,tl(t)+(S.types.indexOf(t)<0?'（已刪除）':''),o.types.indexOf(t)>-1);}).join('')+(o.types.indexOf('延甲')>-1?cntStepper(prefix+'Ext',o.ext||1):'')+'</div>';
 }
 function entryOpts(){
   var d=ui.draft;
@@ -900,7 +914,8 @@ function custBook(){
   var m={};
   S.customers.slice().sort(function(a,b){return (a.created||0)-(b.created||0);}).forEach(function(c){if(!c.name||/^客人 \d+$/.test(c.name))return;var k=c.name.trim();var o=m[k]||{name:k,n:0};o.n++;o.isNew=false;o.parts=c.parts.slice();o.types=c.types.slice();o.ext=c.ext;o.last=c.a?c.a.d:o.last;m[k]=o;});
   (S.people||[]).forEach(function(p){if(!m[p.name])m[p.name]=p;});
-  return Object.keys(m).map(function(k){return m[k];});
+  // 已經刪掉的標籤不要帶進新的預約
+  return Object.keys(m).map(function(k){return Object.assign({},m[k],{types:(m[k].types||[]).filter(function(t){return S.types.indexOf(t)>-1;})});});
 }
 function rememberPerson(c){
   if(!S.people)S.people=[];if(!c.name||/^客人 \d+$/.test(c.name))return;
@@ -1802,9 +1817,11 @@ function renderStats(){
     dist=bar([[o,'#A09D74','舊客'],[n,'#C98B8F','新客']],tot);
   }else{
     var rows=[],tot2=0;
-    S.types.forEach(function(t,i){var k=D.mon.filter(function(c){return c.types.indexOf(t)>-1;}).length;tot2+=k;rows.push([k,TYPE_COLORS[i%TYPE_COLORS.length],t]);});
-    var pl=D.mon.filter(function(c){return !c.types.some(function(t){return S.types.indexOf(t)>-1;});}).length;tot2+=pl;rows.push([pl,'#D6CBBE','一般']);// 沒選特殊類型的，只在統計出現
-    dist=bar(rows,tot2)+'<div style="display: flex; justify-content: flex-end; margin-top: 8px">'+linkBtn('typesOpen','','編輯類型標籤','#735F50')+'</div>';
+    // 刪掉的標籤，這個月有客人用過就照算
+    var gone=[];D.mon.forEach(function(c){c.types.forEach(function(t){if(S.types.indexOf(t)<0&&gone.indexOf(t)<0)gone.push(t);});});
+    S.types.concat(gone).forEach(function(t,i){var k=D.mon.filter(function(c){return c.types.indexOf(t)>-1;}).length;tot2+=k;rows.push([k,TYPE_COLORS[i%TYPE_COLORS.length],tl(t)]);});
+    var pl=D.mon.filter(function(c){return !c.types.length;}).length;tot2+=pl;rows.push([pl,'#D6CBBE','一般']);// 沒選特殊類型的，只在統計出現
+    dist=bar(rows,tot2)+'<div style="display: flex; justify-content: flex-end; margin-top: 8px">'+linkBtn('typesOpen','','管理標籤','#735F50')+'</div>';
   }
   function bar(rows,tot){
     var b='<div class="sbar" style="display: flex; gap: 3px; height: 12px; margin-top: 12px">'+(tot?rows.filter(function(r){return r[0];}).map(function(r){return '<i style="flex: '+r[0]+'; border-radius: 99px; background: '+r[1]+'"></i>';}).join(''):'<i style="flex: 1; border-radius: 99px; background: #EEE7DD"></i>')+'</div>';
@@ -1817,6 +1834,7 @@ function renderStats(){
     '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px 14px 0">'+statCard('done',D.done.length,'本月已約',false,true)+statCard('free',D.free.length,'剩餘空位')+statCard('new',D.newc.length,'新客數')+statCard('unpaid',D.unpaid.length,'待收訂金',true)+'</div>'+
     '<section style="margin: 12px 14px 0; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 12px 16px 14px"><div style="display: flex; align-items: center; gap: 10px"><b style="font-size: 16px">分布</b><div style="margin-left: auto; display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: #F2E9DD; width: 150px">'+seg('cust','客群')+seg('type','類型')+'</div></div>'+dist+'</section>'+
     '<section style="margin: 12px 14px 0; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 12px 16px 6px"><b style="font-size: 16px">尚未收訂金</b><div style="margin-top: 6px">'+unpaid+'</div></section>'+
+    '<section style="margin: 12px 14px 0; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><b style="font-size: 16px">類型標籤</b><div style="font-size: 12px; color: #735F50; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">'+esc(S.types.map(tl).join('、'))+'</div></div>'+darkBtn('typesOpen','','管理標籤')+'</section>'+
     '<section style="margin: 12px 14px 0; background: #FFFCF7; border: 1px solid #EEE2D3; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px"><div style="flex: 1"><b style="font-size: 16px">iPhone 行事曆</b><div style="font-size: 12px; color: #735F50; margin-top: 2px">'+(syncCfg?esc(syncLine()):'還沒連接 Google 試算表')+'</div></div>'+darkBtn('icsPending','',I.cal+(syncCfg?'同步':'連接'))+'</section>'+
     '<a class="glink" href="guide.html">使用說明書</a>'+
     '</div>'+navBar('stats')+'</div>';
@@ -1837,30 +1855,46 @@ function statDialog(kind){
 }
 function byTime(a,b){return a.a.d+a.a.t<b.a.d+b.a.t?-1:1;}
 // 打字按 Enter、逗號或「新增」就變成一顆標籤；空白時按倒退鍵先選到最後一顆，再按一次才刪
-function tagHtml(t,i){return '<span class="tag'+(ui.tsel===t?' on':'')+'" data-t="'+esc(t)+'"><button type="button" class="tn" data-act="typePick" data-v="'+esc(t)+'"><i style="background: '+TYPE_COLORS[i%TYPE_COLORS.length]+'"></i>'+esc(t)+'</button>'+(t==='延甲'?'':'<button type="button" class="tx" data-act="typeDel" data-v="'+esc(t)+'" aria-label="刪除 '+esc(t)+'">×</button>')+'</span>';}
+function tagHtml(t,i){return '<span class="tag'+(ui.tsel===t?' on':'')+'" data-t="'+esc(t)+'"><button type="button" class="tn" data-act="typePick" data-v="'+esc(t)+'"><i style="background: '+TYPE_COLORS[i%TYPE_COLORS.length]+'"></i>'+esc(tl(t))+'</button>'+(t==='延甲'?'':'<button type="button" class="tx" data-act="typeDel" data-v="'+esc(t)+'" aria-label="刪除 '+esc(tl(t))+'">×</button>')+'</span>';}
 function tagInfo(){
-  var t=ui.tsel,i=S.types.indexOf(t);if(i<0)return '點一顆標籤可以看有幾位客人、調整順序';
-  return '「'+esc(t)+'」'+S.customers.filter(function(c){return c.types.indexOf(t)>-1;}).length+' 位客人'+(t==='延甲'?'・要選指數，不能刪':'')+(i>0?' '+linkBtn('typeUp','','往前移','#95492F'):'');
+  var t=ui.tsel,i=S.types.indexOf(t);if(i<0)return '點一顆標籤，可以改名或調整順序';
+  if(ui.tren===t)return '<span style="display: flex; align-items: center; gap: 8px"><input data-f="typeRen" value="'+esc(tl(t))+'" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="新的名字" style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; border: 1.5px solid #A0623F; border-radius: 10px; background: #FFFFFF; padding: 0 10px; font: inherit; font-size: 16px; color: #4A382E">'+darkBtn('typeRenOk','','儲存')+linkBtn('typeRenNo','','取消','#85705F')+'</span>';
+  return '「'+esc(tl(t))+'」'+S.customers.filter(function(c){return c.types.indexOf(t)>-1;}).length+' 位客人'+(t==='延甲'?'・要選指數，不能改名或刪除':'')+'<span style="display: flex; gap: 14px">'+(t==='延甲'?'':linkBtn('typeRen','','改名','#95492F'))+(i>0?linkBtn('typeUp','-1','往前移','#95492F'):'')+(i<S.types.length-1?linkBtn('typeUp','1','往後移','#95492F'):'')+'</span>';
 }
 function typesDialog(){
-  return dlgShell('編輯類型標籤','打字後按 Enter 或「新增」，就會多一顆標籤。刪掉的類型，已經標過的客人還是會保留。',
+  return dlgShell('管理標籤','打字後按「新增」就會多一顆。刪掉的標籤，已經標過的客人還是會保留。',
     '<div style="display: flex; gap: 8px; align-items: flex-end"><div class="tagbox">'+S.types.map(tagHtml).join('')+'<input data-f="typeNew" placeholder="例如：法式" maxlength="13" autocomplete="off" enterkeyhint="done" aria-label="新的類型"></div></div>'+
-    '<div style="display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 8px"><span data-part="tagInfo" style="font-size: 13px; color: #735F50">'+tagInfo()+'</span><span style="margin-left: auto">'+darkBtn('typeAdd','','新增')+'</span></div>'+
-    '<div style="margin-top: 4px">'+linkBtn('typeReset','','恢復預設類型','#85705F')+'</div>',dlgBtn('closeModal','完成',true));
+    '<div style="display: flex; align-items: center; margin-top: 8px">'+linkBtn('typeReset','','恢復預設標籤','#85705F')+'<span style="margin-left: auto">'+darkBtn('typeAdd','','新增')+'</span></div>'+
+    '<div data-part="tagInfo" style="margin-top: 8px; padding-top: 10px; border-top: 1px dashed #E6D6C3; min-height: 66px; box-sizing: border-box; font-size: 13px; color: #735F50">'+tagInfo()+'</div>',dlgBtn('closeModal','完成',true));
 }
 function tagEl(t){return [].filter.call(dlg.querySelectorAll('.tag:not(.bye)'),function(x){return x.dataset.t===t;})[0];}
 function tagSync(){dlg.querySelectorAll('.tag:not(.bye)').forEach(function(x){var i=S.types.indexOf(x.dataset.t);x.classList.toggle('on',ui.tsel===x.dataset.t);x.querySelector('i').style.background=TYPE_COLORS[i%TYPE_COLORS.length];});dlg.querySelector('[data-part="tagInfo"]').innerHTML=tagInfo();}
 function tagAdd(raw){
   var inp=dlg.querySelector('[data-f="typeNew"]'),v=raw.replace(/[,，、]/g,'').trim().slice(0,12);if(!inp)return;
   if(!v){inp.value='';return;}
-  if(S.types.indexOf(v)>-1){inp.value='';toast('已經有「'+v+'」了');mo(tagEl(v),[{transform:'none'},{transform:'scale(1.12)'},{transform:'none'}],{duration:320});return;}
-  act('新增類型 '+v,function(){S.types.push(v);});ui.tsel=null;inp.value='';
+  if(v==='一般'){toast('「一般」是沒選標籤的客人，請換一個名字');return;}
+  v=untl(v);ui.tren=null;
+  if(S.types.indexOf(v)>-1){inp.value='';toast('已經有「'+tl(v)+'」了');mo(tagEl(v),[{transform:'none'},{transform:'scale(1.12)'},{transform:'none'}],{duration:320});return;}
+  act('新增標籤 '+tl(v),function(){S.types.push(v);});ui.tsel=null;inp.value='';
   inp.insertAdjacentHTML('beforebegin',tagHtml(v,S.types.length-1));mo(tagEl(v),[{transform:'scale(0)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.6,.5,1)'});
+  tagSync();render();
+}
+function tagRen(){
+  var t=ui.tsel,inp=dlg.querySelector('[data-f="typeRen"]');if(!inp||!t||t==='延甲')return;
+  var i=S.types.indexOf(t),v=untl(inp.value.replace(/[,，、]/g,'').trim().slice(0,12));if(i<0)return;
+  if(!v){toast('名字不能空白');return;}
+  if(v==='一般'){toast('「一般」是沒選標籤的客人，請換一個名字');return;}
+  if(v!==t&&S.types.indexOf(v)>-1){toast('已經有「'+tl(v)+'」了');return;}
+  ui.tren=null;
+  if(v!==t){
+    act('標籤改名 '+tl(t),function(){S.types[i]=v;retag(t,v);Object.keys(ROLE0).forEach(function(k){if(role(k)===t)(S.roles=S.roles||{})[k]=v;});},'已改成「'+tl(v)+'」');
+    ui.tsel=v;tagEl(t).outerHTML=tagHtml(v,i);
+  }
   tagSync();render();
 }
 function tagDel(t){
   var i=S.types.indexOf(t),el=tagEl(t);if(i<0||t==='延甲')return;
-  act('刪除類型 '+t,function(){S.types.splice(i,1);},'已刪除類型「'+t+'」');if(ui.tsel===t)ui.tsel=null;
+  act('刪除標籤 '+tl(t),function(){S.types.splice(i,1);},'已刪除標籤「'+tl(t)+'」');if(ui.tsel===t){ui.tsel=null;ui.tren=null;}
   if(el){el.classList.add('bye');var a=mo(el,[{transform:'none',opacity:1,marginRight:'0px'},{transform:'scale(0)',opacity:0,marginRight:-(el.offsetWidth+7)+'px'}],{duration:260,easing:'ease-in-out',fill:'forwards'});if(a){a.onfinish=function(){el.remove();};setTimeout(function(){el.remove();},600);}else el.remove();}
   tagSync();render();
 }
@@ -1868,6 +1902,7 @@ dlgKeys();
 function dlgKeys(){
   var d=document.getElementById('dialog'),is=function(e){return e.target.dataset&&e.target.dataset.f==='typeNew';};
   d.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f==='typeRen'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();tagRen();return;}
     if(!is(e)||e.isComposing||e.keyCode===229)return;
     if(e.key==='Enter'){e.preventDefault();tagAdd(e.target.value);}
     else if(e.key==='Backspace'&&!e.target.value&&!e.repeat){e.preventDefault();var l=S.types[S.types.length-1];if(!l)return;if(ui.tsel===l&&l!=='延甲')tagDel(l);else{ui.tsel=l;tagSync();}}
@@ -2113,17 +2148,20 @@ var handlers={
   bgClear:function(){if(!imgSafe('bg'))return 'none';try{localStorage.removeItem(BGKEY);}catch(e){}bgImg=null;imgChanged(BGKEY);paintModal();return 'none';},
   statOpen:function(el){openModal('stat',el.dataset.v);return 'none';},
   statTab:function(el){ui.statTab=el.dataset.v;setTimeout(barGrow,0);},
-  typesOpen:function(){ui.tsel=null;openModal('types');return 'none';},
+  typesOpen:function(){ui.tsel=null;ui.tren=null;openModal('types');return 'none';},
   typeAdd:function(){var x=dlg.querySelector('[data-f="typeNew"]');tagAdd(x.value);x.focus();return 'none';},
   typeDel:function(el){tagDel(el.dataset.v);return 'none';},
-  typePick:function(el){ui.tsel=ui.tsel===el.dataset.v?null:el.dataset.v;tagSync();return 'none';},
-  typeUp:function(){
-    var t=ui.tsel,i=S.types.indexOf(t);if(i<1)return 'none';var a=tagEl(t),b=tagEl(S.types[i-1]),p=[a,b].map(function(x){return x.getBoundingClientRect();});
-    act('調整類型順序',function(){S.types.splice(i,1);S.types.splice(i-1,0,t);});b.parentNode.insertBefore(a,b);
+  typePick:function(el){ui.tren=null;ui.tsel=ui.tsel===el.dataset.v?null:el.dataset.v;tagSync();return 'none';},
+  typeRen:function(){ui.tren=ui.tsel;tagSync();var x=dlg.querySelector('[data-f="typeRen"]');if(x){x.focus();x.select();}return 'none';},
+  typeRenOk:function(){tagRen();return 'none';},
+  typeRenNo:function(){ui.tren=null;tagSync();return 'none';},
+  typeUp:function(el){
+    var t=ui.tsel,i=S.types.indexOf(t),n=+el.dataset.id,j=i+n;if(i<0||j<0||j>=S.types.length)return 'none';var a=tagEl(t),b=tagEl(S.types[j]),p=[a,b].map(function(x){return x.getBoundingClientRect();});
+    act('調整標籤順序',function(){S.types.splice(i,1);S.types.splice(j,0,t);});b.parentNode.insertBefore(a,n<0?b:b.nextSibling);
     [a,b].forEach(function(x,k){var r=x.getBoundingClientRect();mo(x,[{transform:'translate('+(p[k].left-r.left)+'px,'+(p[k].top-r.top)+'px)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,.8,.3,1)'});});
     tagSync();render();return 'none';
   },
-  typeReset:function(){act('恢復預設類型',function(){S.types=DEFAULT_TYPES.slice();});ui.tsel=null;render();return 'modal';},
+  typeReset:function(){act('恢復預設標籤',function(){Object.keys(ROLE0).forEach(function(k){if(role(k)!==ROLE0[k])retag(role(k),ROLE0[k]);});S.roles=undefined;S.types=DEFAULT_TYPES.slice();},'已恢復預設標籤');ui.tsel=null;ui.tren=null;render();return 'modal';},
   icsPending:function(){openModal('sync');return 'none';},
   syncConnect:function(){
     var u=dlg.querySelector('[data-f="syncUrl"]').value.trim(),k=dlg.querySelector('[data-f="syncKey"]').value.trim(),h=u.indexOf('#');
