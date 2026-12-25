@@ -63,6 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .sw[aria-checked="true"][data-tone="rose"]{border-color:var(--rose-d);background:var(--rose)}
 .sw[aria-checked="true"] .knob{left:25px}
 /* ---- 時間滾輪 ---- */
+.fxt{position:absolute;top:4px;right:3px;max-width:calc(100% - 21px);box-sizing:border-box;height:15px;padding:0 3px;border-radius:5px;font-size:9.5px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wheel{position:relative;display:inline-flex;align-items:center;gap:2px;height:96px;padding:0 8px;border:1.5px solid #D9C0A6;border-radius:14px;background:var(--paper);flex:none}
 .wband{position:absolute;left:5px;right:5px;top:31px;height:32px;border-radius:8px;background:#F5E3CE;pointer-events:none}
 .wcol{position:relative;z-index:1;height:96px;width:46px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:32px 0;box-sizing:border-box;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
@@ -195,6 +196,6 @@ article.glow{animation:glow 1.6s ease-out}
 <div class="mask" id="mask" hidden></div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=1800200000"></script>
+<script src="app.js?v=1800300100"></script>
 </body>
 </html>
