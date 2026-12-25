@@ -300,9 +300,10 @@ function icsFold(line){
   for(var i=0;i<chars.length;i++){var ch=chars[i],b=enc.encode(ch).length;if(len+b>(out.length?74:75)){out.push(cur);cur=' ';len=1;}cur+=ch;len+=b;}
   out.push(cur);return out.join('\r\n');
 }
-// 先一律 2 小時。之後有各類型的施作時間，改這裡就好
-function durMin(c){return 120;}
-function evTitle(c){return c.name+' '+c.parts.join('・');}
+// 複雜或延甲 3.5 小時，其他 3 小時
+function durMin(c){return c.types.indexOf(role('cx'))>-1||c.types.indexOf('延甲')>-1?210:180;}
+// iPhone 行事曆的月曆縮圖只顯示標題，所以時間要寫在標題最前面
+function evTitle(c){return c.a.t+' '+c.name+' '+c.parts.join('・');}
 function icsUTC(d,min){var p=d.split('-'),dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],0,0,0)+(min-480)*60000);return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+'T'+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+'00Z';}
 function icsFor(list){
   var now=new Date(),stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
@@ -416,7 +417,7 @@ function syncEvents(){
 }
 function syncCall(cfg,body){
   body.key=cfg.key;
-  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},60000);
+  var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort();},body.action==='push'?180000:60000);// 一次更新很多筆行事曆會比較久
   // 用純文字送，瀏覽器才不會先發 Apps Script 不支援的 OPTIONS 請求
   return fetch(cfg.url,{method:'POST',body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(r){return r.text();}).then(function(t2){
     clearTimeout(t);try{return JSON.parse(t2);}catch(e){return {ok:false,error:'reply'};}
