@@ -7,10 +7,12 @@
 var KINDS = [
   ['pending', '未確認', '#BFB8B1'],
   ['old', '舊客', '#9CB59A'],
+  ['oldPaid', '舊客已付訂', '#6E8C6B'],
   ['newUnpaid', '新客未付訂', '#EBC3C3'],
   ['newPaid', '新客已付訂', '#C98B8F'],
   ['remove', '卸甲/保養', '#CDAE8B']
 ];
+var VERSION = 2; // 小幫手靠這個知道有沒有「舊客已付訂」日曆
 var SHEET_LIST = '預約表', SHEET_SYS = '系統資料（請勿修改）', SHEET_BAK = '備份（請勿修改）', IMG_FOLDER = 'FANG NAILS 背景圖';
 var CHUNK = 40000, KEEP_BACKUPS = 14;
 
@@ -24,7 +26,7 @@ function onOpen() {
     .addToUi();
 }
 
-/** 建立分頁、5 個日曆和連線密碼。重複執行也不會重複建立。 */
+/** 建立分頁、6 個日曆和連線密碼。重複執行也不會重複建立。 */
 function setup() {
   var p = PropertiesService.getScriptProperties();
   p.setProperty('SHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
@@ -77,7 +79,7 @@ function doPost(e) {
     var rev = +(p.getProperty('REV') || 0);
     var again = p.getProperty('RESTORED') === '1';
     if (/^(get|put|del)Image$/.test(q.action)) return out_(image_(q));
-    if (q.action === 'pull') return out_({ ok: true, rev: rev, again: again, data: rev && rev !== q.rev ? read_(1) : null });
+    if (q.action === 'pull') return out_({ ok: true, v: VERSION, rev: rev, again: again, data: rev && rev !== q.rev ? read_(1) : null });
     if (q.action !== 'push') return out_({ ok: false, error: 'action' });
     // 別台裝置先存過了：不覆蓋，把目前的資料還回去讓她選
     if (q.base !== rev) return out_({ ok: false, error: 'conflict', rev: rev, again: again, data: read_(1) });
@@ -89,7 +91,7 @@ function doPost(e) {
     var warn = [];
     try { writeList_(data.customers); } catch (err) { warn.push('預約表：' + err.message); }
     try { syncCalendars_(q.events); } catch (err) { warn.push('日曆：' + err.message); }
-    return out_({ ok: true, rev: rev, warn: warn.join('；') });
+    return out_({ ok: true, v: VERSION, rev: rev, warn: warn.join('；') });
   } catch (err) {
     return out_({ ok: false, error: 'server', message: String(err && err.message || err) });
   } finally {
@@ -138,7 +140,7 @@ function writeList_(list) {
   }).forEach(function (c) {
     rows.push([c.no || '', c.name, ST[c.st] || '', c.a ? c.a.d : '', c.a ? c.a.t : '', (c.parts || []).join('、'),
       (c.types || []).map(function (t) { return t === '延甲' && c.ext ? '延甲 ' + c.ext + ' 指' : t; }).join('、'),
-      c.isNew ? '新客' : '舊客', c.isNew ? (c.paid ? '已收' : '未收') : '', c.note || ''].map(text_));
+      c.isNew ? '新客' : '舊客', c.paid ? '已收' : c.isNew ? '未收' : '', c.note || ''].map(text_));
   });
   var sh = sheet_(SHEET_LIST);
   sh.clearContents();
