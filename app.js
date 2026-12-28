@@ -555,7 +555,7 @@ var F={sora:"font-family: Asap, "+UI,hand:"font-family: "+UI,title:"font-family:
 var ROT=[-0.6,0.5,-0.4,0.4,-0.3];
 var TAPE=['right: 22px; transform: rotate(5deg); background: repeating-linear-gradient(45deg, rgba(192,106,72,.45) 0 5px, rgba(214,160,130,.45) 5px 10px)','left: 26px; transform: rotate(-4deg); background: repeating-linear-gradient(90deg, rgba(160,157,116,.5) 0 6px, rgba(186,183,146,.5) 6px 12px)'];
 function pill(text,bg,fg){return '<span style="font-size: 12px; padding: 2px 9px; border-radius: 99px; background: '+bg+'; color: '+fg+'; white-space: nowrap">'+esc(text)+'</span>';}
-function kindPill(c){if(!c.isNew)return pill(c.paid?'舊客・已付訂':'舊客','#E8E6D3','#636039');return pill(c.paid?'新客・已付訂':'新客・未付訂','#F6DED1','#95492F');}
+function kindPill(c){if(!c.isNew)return pill('舊客','#E8E6D3','#636039');return pill(c.paid?'新客':'新客・未付訂','#F6DED1','#95492F');}
 function svcPills(c){return c.parts.map(function(p){return pill(p,'#F2E9DD','#5F4B3D');}).join('')+c.types.map(function(t){return t===role('rm')?pill(tl(t),'#F0E4D4','#7A5A34'):t==='延甲'?pill(c.ext?'延甲 '+c.ext+'指':'延甲','#E6EEF3','#43606F'):pill(tl(t),'#EEE7F3','#5D4F6B');}).join('');}
 // 只做卸甲/保養才放那個行事曆；有加複雜或延甲就照客人分。她自己新增的標籤不影響
 function baseKind(c){var rm=role('rm');if(c.types.indexOf(rm)>-1&&c.types.indexOf(role('cx'))<0&&c.types.indexOf('延甲')<0)return 'remove';if(!c.isNew)return c.paid?'oldPaid':'old';return c.paid?'newPaid':'newUnpaid';}
@@ -1904,7 +1904,7 @@ function statDialog(kind){
   var D=statData(),title,desc,body='';
   function custRow(c,extra){return '<div class="row"><button type="button" data-act="detail" data-id="'+c.id+'" style="border: 0; background: none; padding: 0; text-align: left; color: #4A382E; min-width: 0; flex: 1"><b style="font-size: 16px">'+esc(c.name)+'</b> <span style="font-size: 12px; color: #735F50">'+fmtD(c.a.d,true)+c.a.t+'・'+esc(services(c))+'</span></button>'+(extra||'')+'</div>';}
   if(kind==='done'){title='本月已約';desc=ym().m+' 月預約完成的 '+D.done.length+' 位，點名字可以看詳細。';body=D.done.sort(byTime).map(function(c){return custRow(c);}).join('');}
-  else if(kind==='new'){title='新客';desc=ym().m+' 月有 '+D.newc.length+' 位新客。';body=D.newc.sort(byTime).map(function(c){return custRow(c,'<span style="font-size: 12px; color: '+(c.paid?'#636039':'#A8432F')+'; flex: none">'+(c.paid?'已付訂':'未付訂')+'</span>');}).join('');}
+  else if(kind==='new'){title='新客';desc=ym().m+' 月有 '+D.newc.length+' 位新客。';body=D.newc.sort(byTime).map(function(c){return custRow(c,'<span style="font-size: 12px; color: '+'#A8432F'+'; flex: none">'+(c.paid?'':'未付訂')+'</span>');}).join('');}
   else if(kind==='unpaid'){title='待收訂金';desc='收到後按「收到訂金」。';body=D.unpaid.sort(byTime).map(function(c){return custRow(c,linkBtn('paid',c.id,'收到訂金'));}).join('');}
   else if(kind==='free'){
     title='剩餘空位';desc=ym().m+' 月還有 '+D.free.length+' 個空時段，點一下可以直接新增客人。';
