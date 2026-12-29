@@ -555,7 +555,7 @@ var F={sora:"font-family: Asap, "+UI,hand:"font-family: "+UI,title:"font-family:
 var ROT=[-0.6,0.5,-0.4,0.4,-0.3];
 var TAPE=['right: 22px; transform: rotate(5deg); background: repeating-linear-gradient(45deg, rgba(192,106,72,.45) 0 5px, rgba(214,160,130,.45) 5px 10px)','left: 26px; transform: rotate(-4deg); background: repeating-linear-gradient(90deg, rgba(160,157,116,.5) 0 6px, rgba(186,183,146,.5) 6px 12px)'];
 function pill(text,bg,fg){return '<span style="font-size: 12px; padding: 2px 9px; border-radius: 99px; background: '+bg+'; color: '+fg+'; white-space: nowrap">'+esc(text)+'</span>';}
-function kindPill(c){if(!c.isNew)return pill('舊客','#E8E6D3','#636039');return pill(c.paid?'新客':'新客・未付訂','#F6DED1','#95492F');}
+function kindPill(c){if(!c.isNew)return pill(c.paid?'舊客':'舊客・未付訂','#E8E6D3','#636039');return pill(c.paid?'新客':'新客・未付訂','#F6DED1','#95492F');}
 function svcPills(c){return c.parts.map(function(p){return pill(p,'#F2E9DD','#5F4B3D');}).join('')+c.types.map(function(t){return t===role('rm')?pill(tl(t),'#F0E4D4','#7A5A34'):t==='延甲'?pill(c.ext?'延甲 '+c.ext+'指':'延甲','#E6EEF3','#43606F'):pill(tl(t),'#EEE7F3','#5D4F6B');}).join('');}
 // 只做卸甲/保養才放那個行事曆；有加複雜或延甲就照客人分。她自己新增的標籤不影響
 function baseKind(c){var rm=role('rm');if(c.types.indexOf(rm)>-1&&c.types.indexOf(role('cx'))<0&&c.types.indexOf('延甲')<0)return 'remove';if(!c.isNew)return c.paid?'oldPaid':'old';return c.paid?'newPaid':'newUnpaid';}
